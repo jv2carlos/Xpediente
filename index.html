@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · Xped-X</title>
+  <link rel="stylesheet" href="./estilos.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <script defer src="./sesion.js"></script>
+</head>
+<body>
+  <main class="ventana">
+    <div class="barra">Xped-X</div>
+    <header><h1>Bienvenido</h1></header>
+    <div class="contenido">
+      <form id="acceso">
+        <section class="entidad" aria-labelledby="titulo-entidad">
+          <h2 id="titulo-entidad">Seleccione su entidad</h2>
+          <label for="ruc">RUC de la entidad</label>
+          <input id="ruc" name="ruc" type="text" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" aria-describedby="ayuda-ruc">
+          <p id="ayuda-ruc" class="ayuda">Ingrese 11 dígitos o elija una entidad después de iniciar sesión.</p>
+        </section>
+        <section class="credenciales" aria-label="Credenciales">
+          <label for="correo">Usuario (correo electrónico)</label>
+          <input id="correo" type="email" name="username" autocomplete="username" required>
+          <label for="clave">Ingrese clave</label>
+          <input id="clave" type="password" name="password" autocomplete="current-password" required>
+          <div class="acciones">
+            <button id="ingresar" type="submit" disabled>Ingresar <span aria-hidden="true">→</span></button>
+            <button class="secundario" type="reset">Limpiar</button>
+          </div>
+        </section>
+      </form>
+      <section id="sesion" class="sesion" aria-labelledby="titulo-sesion" hidden>
+        <h2 id="titulo-sesion" tabindex="-1">Seleccione su entidad</h2>
+        <form id="seleccion" hidden>
+          <label for="entidades">Entidad autorizada</label>
+          <select id="entidades" required></select>
+          <button type="submit">Seleccionar</button>
+        </form>
+        <p id="entidad-activa" hidden></p>
+        <button id="salir" class="secundario" type="button">Cerrar sesión</button>
+      </section>
+      <p id="estado" role="status" aria-live="polite">Conectando con Supabase…</p>
+    </div>
+  </main>
+</body>
+</html>

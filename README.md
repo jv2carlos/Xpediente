@@ -1,3 +1,19 @@
 # Xped-X
 
-Aplicativo privado para el registro y consulta de procedimientos de contratación.
+Aplicativo privado para registrar y consultar procedimientos de contratación. Esta entrega incluye el formulario de inicio de sesión y la selección de entidad.
+
+## Abrir el formulario
+
+Sirva esta carpeta por HTTP local, por ejemplo con `py -m http.server 8000 --bind 127.0.0.1`, y abra `http://127.0.0.1:8000/`. El navegador necesita conexión a Supabase y a jsDelivr para cargar la versión fijada de Supabase JS. La URL y la clave publicable del proyecto se configuran en `sesion.js`.
+
+## Habilitar una cuenta
+
+1. Registre la entidad en `public.entidad`, con su RUC de 11 dígitos, nombre y siglas.
+2. Cree o invite la cuenta por correo mediante Supabase Authentication.
+3. Desde un entorno administrativo, utilice Supabase Auth Admin `updateUserById` para guardar los RUC asignados en el atributo `app_metadata.entidades_ruc` como una lista de cadenas. Conserve los demás atributos de la cuenta y solicite que el usuario vuelva a iniciar sesión después de un cambio de asignación.
+
+La política por fila de `entidad` permite consultar solo las entidades asignadas. Las siete tablas de Access conservan su acceso restringido hasta definir los permisos por expediente. Los perfiles históricos importados y las cuentas de Supabase Auth se administran por separado.
+
+## Base de datos
+
+Las migraciones de esquema están en `supabase/migrations`. El archivo de Access, los registros importados y las credenciales se mantienen fuera de GitHub. La importación de registros se realizó en XpedienteDB como una operación de datos independiente.
