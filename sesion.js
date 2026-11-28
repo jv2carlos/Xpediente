@@ -37,8 +37,40 @@ async function iniciar() {
   let perfilSesion;
   const verificacion = get('verificacion');
   let destino = new URLSearchParams(location.search).get('abrir');
-  get('buscar-entidad').addEventListener('click', () => location.assign('./entidades.html'));
-  get('buscar-usuario').addEventListener('click', () => location.assign('./usuarios.html'));
+  const control = get('control-gestion');
+  function pedirClave(tipo) {
+    destino = tipo;
+    get('control-titulo').textContent = tipo === 'usuarios' ? 'Gestionar usuarios' : 'Gestionar entidades';
+    get('control-clave').value = '';
+    get('control-estado').textContent = '';
+    control.showModal();
+    get('control-clave').focus();
+  }
+  get('buscar-entidad').addEventListener('click', () => pedirClave('entidades'));
+  get('buscar-usuario').addEventListener('click', () => pedirClave('usuarios'));
+  get('cancelar-control').onclick = () => control.close();
+  control.addEventListener('close', () => {get('control-clave').value = '';});
+  get('control-form').addEventListener('submit',async event => {
+    event.preventDefault();
+    const boton = event.submitter;
+    if (boton.disabled) return;
+    boton.disabled = true;
+    try {
+      const {data:token,error} = await cliente.rpc('abrir_sesion_directorio',{
+        entidad:'20172474501', perfil:59, clave:get('control-clave').value
+      });
+      if (error || !token) throw new Error();
+      if (!control.open) { await cliente.rpc('cerrar_sesion_directorio',{token}); return; }
+      sessionStorage.setItem('xped-perfil',token);
+      control.close();
+      await restaurar(token);
+    } catch {
+      get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
+    } finally {
+      get('control-clave').value = '';
+      boton.disabled = false;
+    }
+  });
   cliente.rpc('catalogo_entidades_acceso').then(({data,error}) => {
     const selector = get('ruc');
     if (error) {
@@ -121,7 +153,7 @@ async function iniciar() {
         return;
       }
       sessionStorage.setItem('xped-perfil',token);
-      await restaurar(token);
+      location.assign('./principal.html');
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
@@ -209,7 +241,8 @@ async function iniciar() {
       if (error) throw error;
     }
     const token = sessionStorage.getItem('xped-perfil');
-    if (token) await restaurar(token);
+    if (token && ['usuarios','entidades'].includes(destino)) await restaurar(token);
+    else if (token) location.replace('./principal.html');
     else estado.textContent = '';
     ingresar.disabled = false;
   } catch {
