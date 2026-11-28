@@ -57,3 +57,24 @@ td { background: #fff; overflow-wrap: anywhere; }
   #estado { order: 3; }
 }
 
+
+.usuarios-gestion { width: min(100%, 900px); background: #0d77a7; color: white; }
+.usuarios-gestion .barra { color: #153245; }
+.usuarios-gestion header { background: #14526a; }
+.usuarios-gestion h1 { font-size: clamp(1.25rem, 3vw, 1.8rem); }
+.usuarios-gestion input, .usuarios-gestion select, .usuarios-gestion table { color: #153245; }
+.panel-usuarios, #usuario-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 1.25rem; align-items: start; }
+#usuario-form { grid-template-columns: minmax(0, 1fr) auto; }
+.acciones-usuarios { display: grid; margin: 0; padding: .65rem; border: 1px solid #9ad8ed; border-radius: 4px; }
+.usuarios-gestion button, .usuarios-gestion .boton { background: #5652a4; border-color: #9f9ade; color: white; }
+.usuarios-gestion .grid-usuarios button { color: inherit; }
+.pie-usuarios { display: flex; align-items: center; justify-content: space-between; margin-top: .65rem; gap: .5rem; }
+#usuario-dni { max-width: 10rem; }
+#usuario-iniciales { max-width: 6rem; }
+@media (max-width: 690px) {
+  .panel-usuarios { grid-template-columns: 1fr; }
+}
+@media (max-width: 430px) {
+  #usuario-form { grid-template-columns: 1fr; }
+  .acciones-usuarios { display: flex; }
+}

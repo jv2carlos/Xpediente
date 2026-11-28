@@ -62,6 +62,7 @@ async function mostrarSesion(cliente, usuario, ruc) {
   acceso.hidden = true;
   sesion.hidden = false;
   get('administrar').hidden = !administraEntidades(usuario);
+  get('gestionar-usuarios').hidden = !administraUsuarios(usuario);
   get('titulo-sesion').focus();
   estado.textContent = '';
 
@@ -189,3 +190,4 @@ async function iniciar() {
 }
 
 iniciar();
+

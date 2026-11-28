@@ -22,3 +22,7 @@ Las migraciones de esquema están en `supabase/migrations`. El archivo de Access
 ## Gestionar entidades
 
 Las cuentas con el atributo administrativo `app_metadata.admin_entidades` en `true` pueden abrir Entidades desde Xped-X. Use Nuevo y Agregar para registrar una entidad. Seleccione una fila para editar el nombre y las siglas o eliminarla si no tiene usuarios vinculados. El RUC es el identificador estable de una entidad.
+
+## Gestionar usuarios
+
+Las cuentas con `app_metadata.admin_usuarios` en `true` pueden abrir Gestionar usuarios. El formulario permite guardar, actualizar y eliminar perfiles del directorio. Seleccione una entidad por su nombre para guardar el RUC y actualizar el vínculo que usa el directorio. Las cuentas y contraseñas se administran en Supabase Auth.
