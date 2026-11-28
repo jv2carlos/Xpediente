@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entidades · Xped-X</title>
+  <link rel="stylesheet" href="./estilos.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <script defer src="./conexion.js"></script>
+  <script defer src="./entidades.js"></script>
+</head>
+<body>
+  <main class="ventana">
+    <div class="barra">Xped-X</div>
+    <header><h1>Entidades</h1><a class="boton" href="./index.html">Volver</a></header>
+    <div class="gestion">
+      <form id="entidad-form" hidden>
+        <div class="campos">
+          <div><label for="nombre">Nombre de entidad</label><input id="nombre" name="nombre" required></div>
+          <div><label for="ruc">RUC</label><input id="ruc" name="ruc" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required></div>
+          <div><label for="siglas">Siglas</label><input id="siglas" name="siglas" required></div>
+        </div>
+        <div class="acciones">
+          <button id="nuevo" type="button">Nuevo</button>
+          <button id="agregar" type="submit">Agregar</button>
+          <button id="editar" type="button" disabled>Editar</button>
+          <button id="eliminar" type="button" class="secundario" disabled>Eliminar</button>
+        </div>
+      </form>
+      <div id="lista" class="grid-usuarios" hidden>
+        <table>
+          <thead><tr><th scope="col">RUC</th><th scope="col">Nombre de entidad</th><th scope="col">Siglas</th></tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+      <p id="mensaje" role="status" aria-live="polite">Verificando permisos…</p>
+    </div>
+  </main>
+</body>
+</html>

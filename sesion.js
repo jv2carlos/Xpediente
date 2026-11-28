@@ -1,5 +1,3 @@
-const url = 'https://nctnqitbjxbxlufcltzn.supabase.co';
-const publishableKey = 'sb_publishable_vXaf87WuzVPemRbwltMgBQ_SAo6Dv30';
 const get = (id) => document.getElementById(id);
 const acceso = get('acceso');
 const sesion = get('sesion');
@@ -7,76 +5,112 @@ const seleccion = get('seleccion');
 const entidades = get('entidades');
 const entidadActiva = get('entidad-activa');
 const estado = get('estado');
+const estadoUsuarios = get('estado-usuarios');
+const filas = get('filas-usuarios');
 const ingresar = get('ingresar');
 const salir = get('salir');
-let autorizadas = [];
 let revision = 0;
 
 function mostrarAcceso() {
   revision += 1;
-  autorizadas = [];
   entidades.replaceChildren();
-  entidadActiva.textContent = '';
+  filas.replaceChildren();
   entidadActiva.hidden = true;
   seleccion.hidden = true;
   sesion.hidden = true;
   acceso.hidden = false;
   estado.textContent = '';
+  estadoUsuarios.textContent = 'Inicie sesión para consultar los usuarios de su entidad.';
 }
 
-function seleccionarEntidad(entidad) {
-  seleccion.hidden = true;
-  get('titulo-sesion').textContent = 'Sesión iniciada';
-  entidadActiva.textContent = entidad.nombre_entidad + ' (' + entidad.siglas + ') · RUC ' + entidad.ruc;
+async function cargarUsuarios(cliente, ruc) {
+  const solicitud = ++revision;
+  filas.replaceChildren();
+  const opcion = entidades.selectedOptions[0];
+  entidadActiva.textContent = opcion.textContent;
   entidadActiva.hidden = false;
-  estado.textContent = '';
-  get('titulo-sesion').focus();
+  estadoUsuarios.textContent = 'Consultando usuarios…';
+
+  const usuarios = [];
+  const pagina = 100;
+  for (let desde = 0; ; desde += pagina) {
+    const { data, error } = await cliente.from('usuario_entidad')
+      .select('usuario:usuarios(nro_dni,nombre_usuario,iniciales)')
+      .eq('entidad_ruc', ruc).order('usuario_id').range(desde, desde + pagina - 1);
+
+    if (solicitud !== revision) return;
+    if (error) {
+      estadoUsuarios.textContent = 'No se pudo consultar el directorio. Vuelva a filtrar.';
+      return;
+    }
+    usuarios.push(...data.map((fila) => fila.usuario).filter(Boolean));
+    if (data.length < pagina) break;
+  }
+  usuarios.sort((a, b) => (a.nombre_usuario ?? '').localeCompare(b.nombre_usuario ?? '', 'es'));
+
+  for (const usuario of usuarios) {
+    const fila = filas.insertRow();
+    for (const campo of ['nro_dni', 'nombre_usuario', 'iniciales']) {
+      fila.insertCell().textContent = usuario[campo] ?? '';
+    }
+  }
+  estadoUsuarios.textContent = usuarios.length === 0 ? 'Esta entidad aún no tiene usuarios asignados.' : '';
 }
 
-async function mostrarEntidades(cliente, ruc) {
+async function mostrarSesion(cliente, usuario, ruc) {
   const solicitud = ++revision;
   acceso.hidden = true;
   sesion.hidden = false;
-  get('titulo-sesion').textContent = 'Seleccione su entidad';
+  get('administrar').hidden = !administraEntidades(usuario);
   get('titulo-sesion').focus();
-  estado.textContent = 'Consultando entidades autorizadas…';
+  estado.textContent = '';
 
-  const { data, error } = await cliente.from('entidad').select('ruc,nombre_entidad,siglas').order('nombre_entidad');
+  const asignadas = usuario?.app_metadata?.entidades_ruc;
+  if (!Array.isArray(asignadas) || asignadas.length === 0) {
+    estadoUsuarios.textContent = 'Su cuenta aún no tiene una entidad asignada.';
+    return;
+  }
+
+  const { data, error } = await cliente.from('entidad')
+    .select('ruc,nombre_entidad,siglas').in('ruc', asignadas).order('nombre_entidad');
+
   if (solicitud !== revision) return;
-  if (error) {
-    estado.textContent = 'No pudimos consultar sus entidades. Cierre sesión e inténtelo de nuevo.';
+  if (error || data.length === 0) {
+    estadoUsuarios.textContent = error ? 'No se pudo consultar sus entidades.' : 'Su cuenta aún no tiene una entidad disponible.';
     return;
   }
 
-  autorizadas = data;
-  if (autorizadas.length === 0) {
-    estado.textContent = 'Su cuenta todavía no tiene una entidad asignada.';
-    return;
-  }
-
-  const entidad = ruc ? autorizadas.find((item) => item.ruc === ruc) : null;
-  if (entidad || (!ruc && autorizadas.length === 1)) {
-    seleccionarEntidad(entidad ?? autorizadas[0]);
-    return;
-  }
-
-  entidades.replaceChildren(...autorizadas.map((item) => new Option(
-    item.nombre_entidad + ' (' + item.siglas + ') · ' + item.ruc, item.ruc
-  )));
+  entidades.replaceChildren(
+    new Option('Seleccione una entidad', ''),
+    ...data.map((item) => new Option(item.nombre_entidad + ' (' + item.siglas + ') · ' + item.ruc, item.ruc))
+  );
+  entidades.value = '';
   seleccion.hidden = false;
-  estado.textContent = ruc ? 'El RUC indicado no está disponible para su cuenta.' : '';
+  const elegida = ruc ? data.find((item) => item.ruc === ruc) : data.length === 1 ? data[0] : null;
+  if (elegida) {
+    entidades.value = elegida.ruc;
+    await cargarUsuarios(cliente, elegida.ruc);
+  } else {
+    if (ruc) estado.textContent = 'El RUC indicado no está disponible para su cuenta.';
+    estadoUsuarios.textContent = 'Seleccione una entidad para consultar su directorio.';
+  }
 }
 
 async function iniciar() {
-  if (!window.supabase) {
-    estado.textContent = 'No se pudo cargar la conexión. Recargue la página para intentarlo de nuevo.';
+  const cliente = conectarSupabase();
+  if (!cliente) {
+    estado.textContent = 'No se pudo cargar Supabase. Recargue la página.';
     return;
   }
-
-  const cliente = window.supabase.createClient(url, publishableKey);
   cliente.auth.onAuthStateChange((evento) => {
     if (evento === 'SIGNED_OUT') mostrarAcceso();
   });
+
+  get('buscar-entidad').addEventListener('click', () => {
+    if (get('ruc').reportValidity()) get('correo').focus();
+  });
+  get('buscar-usuario').addEventListener('click', () => get('correo').focus());
+  acceso.addEventListener('reset', () => { estado.textContent = ''; });
 
   acceso.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -86,19 +120,17 @@ async function iniciar() {
     const clave = get('clave');
     const ruc = get('ruc').value;
     try {
-      const { error } = await cliente.auth.signInWithPassword({
+      const { data, error } = await cliente.auth.signInWithPassword({
         email: get('correo').value.trim(),
         password: clave.value,
       });
       if (error) {
-        estado.textContent = error.status === 429
-          ? 'Demasiados intentos. Espere un momento y vuelva a intentarlo.'
-          : error.status === 400 || error.status === 401
-            ? 'Revise el correo y la clave, o confirme que su cuenta está activa.'
-            : 'No pudimos iniciar sesión. Inténtelo de nuevo.';
+        estado.textContent = error.status === 429 ? 'Demasiados intentos. Espere un momento.'
+          : error.status === 400 || error.status === 401 ? 'Revise el correo y la clave, o confirme que su cuenta está activa.'
+          : 'No pudimos iniciar sesión. Inténtelo de nuevo.';
         return;
       }
-      await mostrarEntidades(cliente, ruc);
+      await mostrarSesion(cliente, data.user, ruc);
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
@@ -107,11 +139,26 @@ async function iniciar() {
     }
   });
 
-  acceso.addEventListener('reset', () => { estado.textContent = ''; });
+  async function filtrar() {
+    estado.textContent = '';
+    if (!entidades.value) {
+      revision += 1;
+      filas.replaceChildren();
+      entidadActiva.hidden = true;
+      estadoUsuarios.textContent = 'Seleccione una entidad para consultar su directorio.';
+      return;
+    }
+    try {
+      await cargarUsuarios(cliente, entidades.value);
+    } catch {
+      estadoUsuarios.textContent = 'No se pudo consultar el directorio. Vuelva a filtrar.';
+    }
+  }
+
+  entidades.addEventListener('change', filtrar);
   seleccion.addEventListener('submit', (event) => {
     event.preventDefault();
-    const entidad = autorizadas.find((item) => item.ruc === entidades.value);
-    if (entidad) seleccionarEntidad(entidad);
+    void filtrar();
   });
 
   salir.addEventListener('click', async () => {
@@ -132,7 +179,7 @@ async function iniciar() {
   try {
     const { data, error } = await cliente.auth.getSession();
     if (error) throw error;
-    if (data.session) await mostrarEntidades(cliente, '');
+    if (data.session) await mostrarSesion(cliente, data.session.user, '');
     else estado.textContent = '';
   } catch {
     estado.textContent = 'No se pudo recuperar la sesión. Puede volver a ingresar.';

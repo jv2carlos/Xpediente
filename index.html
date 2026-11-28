@@ -3,26 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Iniciar sesión · Xped-X</title>
+  <title>Inicio de sesión · Xped-X</title>
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <script defer src="./conexion.js"></script>
   <script defer src="./sesion.js"></script>
 </head>
 <body>
-  <main class="ventana">
-    <div class="barra">Xped-X</div>
-    <header><h1>Bienvenido</h1></header>
+  <main class="ventana" id="ventana">
+    <div class="barra">♙ Usuarios</div>
+    <header><h1>Bienvenido</h1><span>Xped-X</span></header>
     <div class="contenido">
       <form id="acceso">
         <section class="entidad" aria-labelledby="titulo-entidad">
-          <h2 id="titulo-entidad">Seleccione su entidad</h2>
-          <label for="ruc">RUC de la entidad</label>
-          <input id="ruc" name="ruc" type="text" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" aria-describedby="ayuda-ruc">
-          <p id="ayuda-ruc" class="ayuda">Ingrese 11 dígitos o elija una entidad después de iniciar sesión.</p>
+          <h2 id="titulo-entidad"><label for="ruc">Seleccione su entidad</label></h2>
+          <div class="campo-accion">
+            <input id="ruc" name="ruc" type="text" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="RUC de la entidad">
+            <button id="buscar-entidad" class="buscar" type="button" aria-label="Continuar a las credenciales">…</button>
+          </div>
         </section>
         <section class="credenciales" aria-label="Credenciales">
-          <label for="correo">Usuario (correo electrónico)</label>
-          <input id="correo" type="email" name="username" autocomplete="username" required>
+          <label for="correo">Usuario</label>
+          <div class="campo-accion">
+            <input id="correo" type="email" name="username" autocomplete="username" placeholder="Correo electrónico" required>
+            <button id="buscar-usuario" class="buscar" type="button" aria-label="Ir al campo de correo">…</button>
+          </div>
           <label for="clave">Ingrese clave</label>
           <input id="clave" type="password" name="password" autocomplete="current-password" required>
           <div class="acciones">
@@ -31,18 +36,34 @@
           </div>
         </section>
       </form>
-      <section id="sesion" class="sesion" aria-labelledby="titulo-sesion" hidden>
-        <h2 id="titulo-sesion" tabindex="-1">Seleccione su entidad</h2>
-        <form id="seleccion" hidden>
-          <label for="entidades">Entidad autorizada</label>
+      <form id="seleccion" class="entidad" hidden>
+        <h2><label for="entidades">Seleccione su entidad</label></h2>
+        <div class="campo-accion">
           <select id="entidades" required></select>
-          <button type="submit">Seleccionar</button>
-        </form>
+          <button class="buscar" type="submit">Filtrar</button>
+        </div>
+      </form>
+      <section class="directorio" aria-labelledby="titulo-usuarios">
+        <h2 id="titulo-usuarios">Usuarios</h2>
+        <div class="grid-usuarios">
+          <table>
+            <thead><tr><th scope="col">Nro_Dni</th><th scope="col">Nombre_Usuario</th><th scope="col">Iniciales</th></tr></thead>
+            <tbody id="filas-usuarios"></tbody>
+          </table>
+        </div>
+        <p id="estado-usuarios" class="ayuda" aria-live="polite">Inicie sesión para consultar los usuarios de su entidad.</p>
+      </section>
+      <section id="sesion" class="credenciales" aria-labelledby="titulo-sesion" hidden>
+        <h2 id="titulo-sesion" tabindex="-1">Sesión iniciada</h2>
         <p id="entidad-activa" hidden></p>
-        <button id="salir" class="secundario" type="button">Cerrar sesión</button>
+        <div class="acciones">
+          <a id="administrar" class="boton" href="./entidades.html" hidden>Administrar entidades</a>
+          <button id="salir" class="secundario" type="button">Cerrar sesión</button>
+        </div>
       </section>
       <p id="estado" role="status" aria-live="polite">Conectando con Supabase…</p>
     </div>
   </main>
 </body>
 </html>
+
