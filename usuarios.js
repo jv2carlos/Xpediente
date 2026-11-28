@@ -36,8 +36,7 @@ function seleccionar(usuario, nuevoModo = 'consulta') {
   actual = usuario;
   qs('usuario-clave').value = '';
   dni.value = usuario?.nro_dni ?? '';
-  dni.required = !(altaLimitada && usuario);
-  dni.placeholder = altaLimitada && usuario ? 'Vacío conserva el DNI' : '';
+  dni.required = true;
   const clave = qs('usuario-clave');
   clave.required = altaLimitada && !usuario;
   qs('ayuda-clave').textContent = usuario ? 'La clave actual se conserva.' : 'Clave de ingreso del nuevo usuario.';
@@ -85,7 +84,22 @@ async function listarUsuarios() {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.textContent = usuario.nombre_usuario ?? 'Usuario sin nombre';
-    fila.addEventListener('click', () => { if (!ocupado) seleccionar(usuario); });
+    fila.addEventListener('click', async () => {
+      if (ocupado) return;
+      seleccionar(usuario);
+      if (!altaLimitada) return;
+      const solicitudDni=++revision;
+      qs('actualizar-usuario').disabled=true;
+      try {
+        const {data,error}=await cliente.rpc('dni_ficha_usuario',{token:tokenAlta,perfil:usuario.id,entidad:usuario.ruc});
+        if(solicitudDni!==revision || actual!==usuario || modo!=='consulta') return;
+        if(error) throw error;
+        dni.value=data ?? '';
+        controles();
+      } catch {
+        if(actual===usuario) mensaje.textContent='No se pudo consultar el DNI. Seleccione la fila nuevamente.';
+      }
+    });
     fila.insertCell().append(boton);
     fila.insertCell().textContent = usuario.iniciales ?? '';
   }
@@ -97,7 +111,7 @@ async function modificar(eliminar = false) {
   if (ocupado || !autorizado) return;
   if (eliminar && (!actual || modo !== 'consulta')) return;
   if (!eliminar && modo === 'consulta') return;
-  const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim(), iniciales:iniciales.value.trim(), ruc:entidad.value};
+  const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim().toLocaleUpperCase('es'), iniciales:iniciales.value.trim().toLocaleUpperCase('es'), ruc:entidad.value};
   if (!eliminar && (!form.reportValidity() || !datos.nombre_usuario || !datos.iniciales)) {
     mensaje.textContent = 'Complete los campos del usuario.';
     return;
@@ -244,6 +258,8 @@ async function iniciarUsuarios() {
   }
 }
 
+dni.addEventListener('input',()=>{dni.value=dni.value.replace(/[^0-9]/g,'').slice(0,8);});
+for(const campo of [nombre,iniciales]) campo.addEventListener('blur',()=>{campo.value=campo.value.toLocaleUpperCase('es');});
 filtro.addEventListener('change', async () => {
   seleccionar(null);
   try { await listarUsuarios(); } catch { mensaje.textContent = 'No se pudo cargar el filtro.'; }
