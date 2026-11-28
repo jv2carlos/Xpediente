@@ -7,13 +7,14 @@
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./usuarios.js"></script>
+  <script defer src="./usuarios.js?v=2"></script>
 </head>
 <body>
   <main class="ventana usuarios-gestion">
     <div class="barra">Relación de usuarios</div>
     <header><h1>RELACIÓN DE USUARIOS</h1><a class="boton" href="./index.html">Cerrar</a></header>
     <div class="gestion">
+      <fieldset id="campos-gestion" style="border:0;padding:0;margin:0;min-width:0" disabled>
       <div id="panel-usuarios" class="panel-usuarios" hidden>
         <section aria-labelledby="titulo-lista">
           <h2 id="titulo-lista">Usuarios</h2>
@@ -41,6 +42,8 @@
           </div>
         </form>
       </div>
+      </fieldset>
+      <a id="entrar-gestion" href="./index.html?abrir=usuarios" hidden>Iniciar sesión</a>
       <p id="usuarios-mensaje" role="status">Verificando permisos…</p>
     </div>
   </main>

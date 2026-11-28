@@ -128,6 +128,8 @@ async function iniciarUsuarios() {
     const { data } = await cliente.auth.getUser();
     autorizado = administraUsuarios(data.user);
     if (!autorizado) {
+      panel.hidden = false;
+      document.getElementById('entrar-gestion').hidden = false;
       mensaje.textContent = 'Inicie sesión con una cuenta autorizada para gestionar usuarios.';
       return;
     }
@@ -141,6 +143,7 @@ async function iniciarUsuarios() {
     seleccionar(null);
     await listarUsuarios();
     if (!autorizado) return;
+    document.getElementById('campos-gestion').disabled = false;
     panel.hidden = false;
     mensaje.textContent = entidades.length ? '' : 'Registre una entidad antes de agregar usuarios.';
   } catch {

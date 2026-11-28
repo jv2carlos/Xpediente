@@ -1,0 +1,2 @@
+[functions.ingreso-perfil]
+verify_jwt = false

@@ -139,10 +139,13 @@ async function iniciarGestion() {
   try {
     const { data } = await cliente.auth.getUser();
     if (!administraEntidades(data.user)) {
+      formulario.hidden = false;
+      document.getElementById('entrar-gestion').hidden = false;
       mensaje.textContent = 'Inicie sesión con una cuenta administradora.';
       return;
     }
     await listar();
+    document.getElementById('campos-gestion').disabled = false;
     formulario.hidden = false;
     obtener('lista').hidden = false;
     mensaje.textContent = 'Seleccione una entidad para editarla o eliminarla.';

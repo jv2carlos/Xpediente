@@ -110,14 +110,9 @@ async function iniciar() {
     if (evento === 'SIGNED_OUT') mostrarAcceso();
   });
 
-  let destino = '';
-  function abrirGestion(pagina) {
-    destino = pagina;
-    estado.textContent = 'Inicie sesión para abrir la gestión de ' + pagina + '.';
-    get('correo').focus();
-  }
-  get('buscar-entidad').addEventListener('click', () => abrirGestion('entidades'));
-  get('buscar-usuario').addEventListener('click', () => abrirGestion('usuarios'));
+  const destino = new URLSearchParams(location.search).get('abrir');
+  get('buscar-entidad').addEventListener('click', () => location.assign('./entidades.html'));
+  get('buscar-usuario').addEventListener('click', () => location.assign('./usuarios.html'));
   cliente.rpc('catalogo_entidades_acceso').then(({data,error}) => {
     const selector = get('ruc');
     if (error) {
@@ -152,6 +147,7 @@ async function iniciar() {
         const fila = filas.insertRow();
         const boton = document.createElement('button');
         boton.type = 'button';
+        fila.dataset.perfil = String(usuario.id);
         boton.className = 'perfil-nombre';
         boton.textContent = usuario.nombre;
         fila.classList.add('perfil-acceso');
@@ -181,19 +177,28 @@ async function iniciar() {
   acceso.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (ingresar.disabled || !acceso.reportValidity()) return;
-    if (filaActiva) {
-      estado.textContent = 'Para iniciar sesión en Supabase, escriba el correo de su cuenta en Usuario.';
-      return;
-    }
     ingresar.disabled = true;
     estado.textContent = 'Verificando credenciales…';
     const clave = get('clave');
     const ruc = get('ruc').value;
     try {
-      const { data, error } = await cliente.auth.signInWithPassword({
-        email: get('correo').value.trim(),
-        password: clave.value,
-      });
+      let respuesta;
+      if (filaActiva) {
+        const intercambio = await cliente.functions.invoke('ingreso-perfil', {
+          body: { entidad: ruc, perfil: Number(filaActiva.dataset.perfil), clave: clave.value }
+        });
+        if (intercambio.error) {
+          const status = intercambio.error.context?.status;
+          estado.textContent = status === 429 ? 'Demasiados intentos. Espere un momento.'
+            : status === 401 ? 'Revise la clave o confirme que el perfil tiene una cuenta vinculada.'
+            : 'No se pudo contactar con el servicio de acceso.';
+          return;
+        }
+        respuesta = await cliente.auth.setSession(intercambio.data);
+      } else {
+        respuesta = await cliente.auth.signInWithPassword({email: usuarioEntrada.value.trim(), password: clave.value});
+      }
+      const {data, error} = respuesta;
       if (error) {
         estado.textContent = error.status === 429 ? 'Demasiados intentos. Espere un momento.'
           : error.status === 400 || error.status === 401 ? 'Revise el correo y la clave, o confirme que su cuenta está activa.'
@@ -201,11 +206,10 @@ async function iniciar() {
         return;
       }
       await mostrarSesion(cliente, data.user, ruc);
-      if (destino) {
+      if (destino === 'usuarios' || destino === 'entidades') {
         const permitido = destino === 'usuarios' ? administraUsuarios(data.user) : administraEntidades(data.user);
         if (permitido) window.location.assign('./' + destino + '.html');
         else estado.textContent = 'Su cuenta no tiene permiso para gestionar ' + destino + '.';
-        destino = '';
       }
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
