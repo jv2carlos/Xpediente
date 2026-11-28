@@ -99,7 +99,7 @@ async function modificar(eliminar = false) {
     let resultadoClave = '';
     if (clave) {
       try {
-        const {error} = await cliente.functions.invoke('asignar-clave-perfil', {body:{perfil:data.id, clave}});
+        const {error} = await cliente.rpc('asignar_clave_directorio', {perfil:data.id, clave});
         if (error) {
           let detalle = 'Vuelva a introducir la contraseña e intente actualizar.';
           try { detalle = (await error.context.json()).mensaje || detalle; } catch {}

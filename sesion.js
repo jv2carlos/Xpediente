@@ -24,82 +24,6 @@ function mostrarAcceso() {
   estadoUsuarios.textContent = 'Seleccione una entidad para ver sus usuarios.';
 }
 
-async function cargarUsuarios(cliente, ruc) {
-  const solicitud = ++revision;
-  filas.replaceChildren();
-  const opcion = entidades.selectedOptions[0];
-  entidadActiva.textContent = opcion.textContent;
-  entidadActiva.hidden = false;
-  estadoUsuarios.textContent = 'Consultando usuarios…';
-
-  const usuarios = [];
-  const pagina = 100;
-  for (let desde = 0; ; desde += pagina) {
-    const { data, error } = await cliente.from('usuario_entidad')
-      .select('usuario:usuarios(nro_dni,nombre_usuario,iniciales)')
-      .eq('entidad_ruc', ruc).order('usuario_id').range(desde, desde + pagina - 1);
-
-    if (solicitud !== revision) return;
-    if (error) {
-      estadoUsuarios.textContent = 'No se pudo consultar el directorio. Vuelva a filtrar.';
-      return;
-    }
-    usuarios.push(...data.map((fila) => fila.usuario).filter(Boolean));
-    if (data.length < pagina) break;
-  }
-  usuarios.sort((a, b) => (a.nombre_usuario ?? '').localeCompare(b.nombre_usuario ?? '', 'es'));
-
-  for (const usuario of usuarios) {
-    const fila = filas.insertRow();
-    for (const campo of ['nro_dni', 'nombre_usuario', 'iniciales']) {
-      fila.insertCell().textContent = usuario[campo] ?? '';
-    }
-  }
-  estadoUsuarios.textContent = usuarios.length === 0 ? 'Esta entidad aún no tiene usuarios asignados.' : '';
-}
-
-async function mostrarSesion(cliente, usuario, ruc) {
-  const solicitud = ++revision;
-  filas.replaceChildren();
-  get('dni-grid').hidden = false;
-  acceso.hidden = true;
-  sesion.hidden = false;
-  get('administrar').hidden = !administraEntidades(usuario);
-  get('gestionar-usuarios').hidden = !administraUsuarios(usuario);
-  get('titulo-sesion').focus();
-  estado.textContent = '';
-
-  const asignadas = usuario?.app_metadata?.entidades_ruc;
-  if (!Array.isArray(asignadas) || asignadas.length === 0) {
-    estadoUsuarios.textContent = 'Su cuenta aún no tiene una entidad asignada.';
-    return;
-  }
-
-  const { data, error } = await cliente.from('entidad')
-    .select('ruc,nombre_entidad,siglas').in('ruc', asignadas).order('nombre_entidad');
-
-  if (solicitud !== revision) return;
-  if (error || data.length === 0) {
-    estadoUsuarios.textContent = error ? 'No se pudo consultar sus entidades.' : 'Su cuenta aún no tiene una entidad disponible.';
-    return;
-  }
-
-  entidades.replaceChildren(
-    new Option('Seleccione una entidad', ''),
-    ...data.map((item) => new Option(item.nombre_entidad + ' (' + item.siglas + ') · ' + item.ruc, item.ruc))
-  );
-  entidades.value = '';
-  seleccion.hidden = false;
-  const elegida = ruc ? data.find((item) => item.ruc === ruc) : data.length === 1 ? data[0] : null;
-  if (elegida) {
-    entidades.value = elegida.ruc;
-    await cargarUsuarios(cliente, elegida.ruc);
-  } else {
-    if (ruc) estado.textContent = 'El RUC indicado no está disponible para su cuenta.';
-    estadoUsuarios.textContent = 'Seleccione una entidad para consultar su directorio.';
-  }
-}
-
 async function iniciar() {
   const cliente = conectarSupabase();
   if (!cliente) {
@@ -110,13 +34,15 @@ async function iniciar() {
     if (evento === 'SIGNED_OUT') mostrarAcceso();
   });
 
-  const destino = new URLSearchParams(location.search).get('abrir');
+  let perfilSesion;
+  const verificacion = get('verificacion');
+  let destino = new URLSearchParams(location.search).get('abrir');
   get('buscar-entidad').addEventListener('click', () => location.assign('./entidades.html'));
   get('buscar-usuario').addEventListener('click', () => location.assign('./usuarios.html'));
   cliente.rpc('catalogo_entidades_acceso').then(({data,error}) => {
     const selector = get('ruc');
     if (error) {
-      selector.options[0].textContent = 'Elegir después de iniciar sesión';
+      selector.options[0].textContent = 'No se pudo cargar el catálogo. Recargue la página';
       return;
     }
     for (const item of data) selector.add(new Option(item.nombre_entidad + ' · ' + item.ruc, item.ruc));
@@ -182,35 +108,20 @@ async function iniciar() {
     const clave = get('clave');
     const ruc = get('ruc').value;
     try {
-      let respuesta;
-      if (filaActiva) {
-        const intercambio = await cliente.functions.invoke('ingreso-perfil', {
-          body: { entidad: ruc, perfil: Number(filaActiva.dataset.perfil), clave: clave.value }
-        });
-        if (intercambio.error) {
-          const status = intercambio.error.context?.status;
-          estado.textContent = status === 429 ? 'Demasiados intentos. Espere un momento.'
-            : status === 401 ? 'Revise la clave o confirme que el perfil tiene una cuenta vinculada.'
-            : 'No se pudo contactar con el servicio de acceso.';
-          return;
-        }
-        respuesta = await cliente.auth.setSession(intercambio.data);
-      } else {
-        respuesta = await cliente.auth.signInWithPassword({email: usuarioEntrada.value.trim(), password: clave.value});
-      }
-      const {data, error} = respuesta;
-      if (error) {
-        estado.textContent = error.status === 429 ? 'Demasiados intentos. Espere un momento.'
-          : error.status === 400 || error.status === 401 ? 'Revise el correo y la clave, o confirme que su cuenta está activa.'
-          : 'No pudimos iniciar sesión. Inténtelo de nuevo.';
+      if (!filaActiva) {
+        estado.textContent = 'Seleccione su nombre en la tabla.';
         return;
       }
-      await mostrarSesion(cliente, data.user, ruc);
-      if (destino === 'usuarios' || destino === 'entidades') {
-        const permitido = destino === 'usuarios' ? administraUsuarios(data.user) : administraEntidades(data.user);
-        if (permitido) window.location.assign('./' + destino + '.html');
-        else estado.textContent = 'Su cuenta no tiene permiso para gestionar ' + destino + '.';
+      const {data:token,error} = await cliente.rpc('abrir_sesion_directorio', {
+        entidad:ruc, perfil:Number(filaActiva.dataset.perfil), clave:clave.value
+      });
+      if (error) throw error;
+      if (!token) {
+        estado.textContent = 'Revise su clave. Después de cinco intentos, espere 15 minutos.';
+        return;
       }
+      sessionStorage.setItem('xped-perfil',token);
+      await restaurar(token);
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
@@ -219,54 +130,90 @@ async function iniciar() {
     }
   });
 
-  async function filtrar() {
-    estado.textContent = '';
-    if (!entidades.value) {
-      revision += 1;
-      filas.replaceChildren();
-      entidadActiva.hidden = true;
-      estadoUsuarios.textContent = 'Seleccione una entidad para consultar su directorio.';
+  function prepararGestion(tipo) {
+    const permitido = tipo === 'usuarios' ? perfilSesion.gestion_usuarios : perfilSesion.gestion_entidades;
+    if (!permitido) {
+      estado.textContent = 'Este perfil no tiene permiso para administrar.';
       return;
     }
-    try {
-      await cargarUsuarios(cliente, entidades.value);
-    } catch {
-      estadoUsuarios.textContent = 'No se pudo consultar el directorio. Vuelva a filtrar.';
-    }
+    destino = tipo;
+    verificacion.hidden = false;
+    get('clave-admin').focus();
   }
-
-  entidades.addEventListener('change', filtrar);
-  seleccion.addEventListener('submit', (event) => {
-    event.preventDefault();
-    void filtrar();
-  });
-
-  salir.addEventListener('click', async () => {
-    salir.disabled = true;
-    try {
-      const { error } = await cliente.auth.signOut({ scope: 'local' });
-      if (error) throw error;
+  async function restaurar(token) {
+    const {data,error} = await cliente.rpc('consultar_sesion_directorio',{token});
+    if (error) throw error;
+    perfilSesion = data?.[0];
+    if (!perfilSesion) {
+      sessionStorage.removeItem('xped-perfil');
       mostrarAcceso();
-      acceso.reset();
-      get('correo').focus();
+      estado.textContent = 'Su sesión terminó. Seleccione su nombre para ingresar.';
+      return;
+    }
+    acceso.hidden = true;
+    seleccion.hidden = true;
+    sesion.hidden = false;
+    get('titulo-sesion').textContent = 'Sesión iniciada · ' + perfilSesion.nombre;
+    entidadActiva.textContent = 'RUC ' + perfilSesion.entidad;
+    entidadActiva.hidden = false;
+    get('administrar').hidden = !perfilSesion.gestion_entidades;
+    get('gestionar-usuarios').hidden = !perfilSesion.gestion_usuarios;
+    const directorio = await cliente.rpc('perfiles_para_ingreso',{entidad:perfilSesion.entidad});
+    filas.replaceChildren();
+    for (const usuario of directorio.data || []) {
+      const fila = filas.insertRow();
+      fila.insertCell().textContent = usuario.nombre;
+      fila.insertCell().textContent = usuario.iniciales || '';
+    }
+    estadoUsuarios.textContent = directorio.error ? 'No se pudo cargar el directorio.' : '';
+    estado.textContent = '';
+    if (['usuarios','entidades'].includes(destino)) prepararGestion(destino);
+  }
+  for (const [id,tipo] of [['administrar','entidades'],['gestionar-usuarios','usuarios']]) {
+    get(id).addEventListener('click',event => {event.preventDefault(); prepararGestion(tipo);});
+  }
+  verificacion.addEventListener('submit',async event => {
+    event.preventDefault();
+    const boton = verificacion.querySelector('button');
+    if (boton.disabled || !perfilSesion) return;
+    boton.disabled = true;
+    try {
+      const {data,error} = await cliente.functions.invoke('ingreso-perfil',{
+        body:{entidad:perfilSesion.entidad,perfil:perfilSesion.perfil,clave:get('clave-admin').value}
+      });
+      if (error) throw error;
+      const ses = await cliente.auth.setSession(data);
+      if (ses.error) throw ses.error;
+      location.assign('./' + destino + '.html');
     } catch {
-      estado.textContent = 'No se pudo cerrar la sesión. Inténtelo de nuevo.';
+      estado.textContent = 'No se pudo verificar la contraseña de administración.';
     } finally {
-      salir.disabled = false;
+      get('clave-admin').value = '';
+      boton.disabled = false;
     }
   });
-
+  salir.addEventListener('click',async () => {
+    const token = sessionStorage.getItem('xped-perfil');
+    if (token) {
+      const {error} = await cliente.rpc('cerrar_sesion_directorio',{token});
+      if (error) {estado.textContent='No se pudo cerrar la sesión. Vuelva a intentar.';return;}
+    }
+    sessionStorage.removeItem('xped-perfil');
+    location.replace('./index.html');
+  });
   try {
-    const { data, error } = await cliente.auth.getSession();
-    if (error) throw error;
-    if (data.session) await mostrarSesion(cliente, data.session.user, '');
+    const previo = await cliente.auth.getSession();
+    if (previo.error) throw previo.error;
+    if (previo.data.session) {
+      const {error} = await cliente.auth.signOut({scope:'local'});
+      if (error) throw error;
+    }
+    const token = sessionStorage.getItem('xped-perfil');
+    if (token) await restaurar(token);
     else estado.textContent = '';
-  } catch {
-    estado.textContent = 'No se pudo recuperar la sesión. Puede volver a ingresar.';
-  } finally {
     ingresar.disabled = false;
+  } catch {
+    estado.textContent = 'No se pudo iniciar el formulario. Recargue la página.';
   }
 }
-
 iniciar();
-

@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./estilos.css?v=4">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./sesion.js?v=5"></script>
+  <script defer src="./sesion.js?v=7"></script>
 </head>
 <body>
   <main class="ventana" id="ventana">
@@ -25,7 +25,7 @@
         <section class="credenciales" aria-label="Credenciales">
           <label for="correo">Usuario</label>
           <div class="campo-accion">
-            <input id="correo" type="text" name="username" autocomplete="username" required>
+            <input id="correo" type="text" name="username" autocomplete="off" readonly>
             <button id="buscar-usuario" class="buscar" type="button" aria-label="Abrir gestión de usuarios">…</button>
           </div>
           <label for="clave">Ingrese clave</label>
@@ -62,6 +62,7 @@
           <button id="salir" class="secundario" type="button">Cerrar sesión</button>
         </div>
       </section>
+      <form id="verificacion" class="credenciales" hidden><label for="clave-admin">Contraseña de administración de Supabase</label><input id="clave-admin" type="password" autocomplete="current-password" required><button type="submit">Verificar y abrir</button></form>
       <p id="estado" role="status" aria-live="polite">Conectando con Supabase…</p>
     </div>
   </main>
