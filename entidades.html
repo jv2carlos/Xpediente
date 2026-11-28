@@ -7,15 +7,13 @@
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./acceso-gestion.js?v=1"></script>
-  <script defer src="./entidades.js?v=8"></script>
+  <script defer src="./entidades.js?v=10"></script>
 </head>
 <body>
   <main class="ventana">
     <div class="barra">Xped-X</div>
     <header><h1>Entidades</h1><a class="boton" href="./index.html">Volver</a></header>
     <div class="gestion">
-      <form id="confirmar-gestion" hidden><label for="clave-gestion">Contraseña de administración de Supabase</label> <input type="password" id="clave-gestion" autocomplete="current-password" required> <button type="submit">Habilitar gestión</button><p role="status" id="aviso-gestion"></p></form>
       <fieldset id="campos-gestion" style="border:0;padding:0;margin:0;min-width:0" disabled>
       <form id="entidad-form" hidden>
         <div class="campos">
@@ -37,7 +35,6 @@
         </table>
       </div>
       </fieldset>
-      <a id="entrar-gestion" href="./index.html?abrir=entidades" hidden>Iniciar sesión</a>
       <p id="mensaje" role="status" aria-live="polite">Verificando permisos…</p>
     </div>
   </main>

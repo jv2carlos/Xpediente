@@ -128,6 +128,7 @@ async function iniciarGestion() {
   }
   cliente.auth.onAuthStateChange((evento) => {
     if (evento === 'SIGNED_OUT') {
+      obtener('campos-gestion').disabled = true;
       formulario.hidden = true;
       obtener('lista').hidden = true;
       filas.replaceChildren();
@@ -138,18 +139,15 @@ async function iniciarGestion() {
   try {
     const { data } = await cliente.auth.getUser();
     if (!administraEntidades(data.user)) {
-      formulario.hidden = false;
-      await ofrecerAccesoGestion(cliente, 'entidades');
-      mensaje.textContent = 'Inicie sesión con una cuenta administradora.';
+      location.replace('./index.html?abrir=entidades');
       return;
     }
-    const refresco = await cliente.auth.refreshSession();
-    if (refresco.error) throw refresco.error;
-    await listar();
+    seleccionar(null, false);
     document.getElementById('campos-gestion').disabled = false;
     formulario.hidden = false;
     obtener('lista').hidden = false;
-    mensaje.textContent = 'Seleccione una entidad para editarla o eliminarla.';
+    await listar();
+    mensaje.textContent = 'Pulse Nuevo para registrar una entidad o seleccione una de la lista para editarla.';
   } catch {
     mensaje.textContent = 'No se pudo cargar la lista de entidades. Recargue la página.';
   }
