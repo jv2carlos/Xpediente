@@ -7,15 +7,13 @@
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./acceso-gestion.js?v=1"></script>
-  <script defer src="./usuarios.js?v=8"></script>
+  <script defer src="./usuarios.js?v=13"></script>
 </head>
 <body>
   <main class="ventana usuarios-gestion">
     <div class="barra">Relación de usuarios</div>
     <header><h1>RELACIÓN DE USUARIOS</h1><a class="boton" href="./index.html">Cerrar</a></header>
     <div class="gestion">
-      <form id="confirmar-gestion" hidden><label for="clave-gestion">Contraseña de administración de Supabase</label> <input type="password" id="clave-gestion" autocomplete="current-password" required> <button type="submit">Habilitar gestión</button><p role="status" id="aviso-gestion"></p></form>
       <fieldset id="campos-gestion" style="border:0;padding:0;margin:0;min-width:0" disabled>
       <div id="panel-usuarios" class="panel-usuarios" hidden>
         <section aria-labelledby="titulo-lista">
@@ -46,7 +44,6 @@
         </form>
       </div>
       </fieldset>
-      <a id="entrar-gestion" href="./index.html?abrir=usuarios" hidden>Iniciar sesión</a>
       <p id="usuarios-mensaje" role="status">Verificando permisos…</p>
     </div>
   </main>

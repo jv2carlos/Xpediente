@@ -67,9 +67,8 @@ async function iniciar() {
         location.assign('./entidades.html?v=12');
         return;
       }
-      sessionStorage.setItem('xped-perfil',token);
-      control.close();
-      location.assign('./usuarios.html');
+      sessionStorage.setItem('xped-alta-usuario',token);
+      location.assign('./usuarios.html?v=13');
     } catch {
       get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
     } finally {
@@ -251,8 +250,7 @@ async function iniciar() {
       if (error) throw error;
     }
     const token = sessionStorage.getItem('xped-perfil');
-    if (destino === 'entidades') pedirClave(destino);
-    else if (token && destino === 'usuarios') await restaurar(token);
+    if (destino === 'entidades' || destino === 'usuarios') pedirClave(destino);
     else if (token) location.replace('./principal.html');
     else estado.textContent = '';
     ingresar.disabled = false;

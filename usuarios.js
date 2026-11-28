@@ -10,6 +10,8 @@ const dni = qs('usuario-dni');
 const nombre = qs('usuario-nombre');
 const iniciales = qs('usuario-iniciales');
 const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc';
+const tokenAlta = sessionStorage.getItem('xped-alta-usuario');
+let altaLimitada = false;
 let actual = null;
 let ocupado = false;
 let autorizado = false;
@@ -17,8 +19,8 @@ let revision = 0;
 
 function controles() {
   qs('guardar-usuario').disabled = ocupado || Boolean(actual);
-  qs('actualizar-usuario').disabled = ocupado || !actual;
-  qs('eliminar-usuario').disabled = ocupado || !actual;
+  qs('actualizar-usuario').disabled = ocupado || altaLimitada || !actual;
+  qs('eliminar-usuario').disabled = ocupado || altaLimitada || !actual;
   qs('nuevo-usuario').disabled = ocupado;
   filtro.disabled = ocupado;
   for (const fila of filas.rows) fila.classList.toggle('seleccionada', fila.dataset.id === String(actual?.id));
@@ -50,6 +52,20 @@ async function listarUsuarios() {
   const ruc = filtro.value;
   filas.replaceChildren();
   qs('total-usuarios').textContent = 'Cargando…';
+  if (altaLimitada) {
+    if (!ruc) {qs('total-usuarios').textContent = 'Seleccione una entidad.';return;}
+    const {data,error} = await cliente.rpc('perfiles_para_ingreso',{entidad:ruc});
+    if (error) throw error;
+    if (solicitud !== revision) return;
+    for (const item of data) {
+      const fila=filas.insertRow();
+      fila.insertCell().hidden=true;
+      fila.insertCell().textContent=item.nombre;
+      fila.insertCell().textContent=item.iniciales;
+    }
+    qs('total-usuarios').textContent=data.length+' usuarios';
+    return;
+  }
   const usuarios = await obtenerPaginas(() => {
     const consulta = cliente.from('usuarios').select(campos).order('nombre_usuario').order('id');
     return ruc ? consulta.eq('ruc', ruc) : consulta;
@@ -82,6 +98,19 @@ async function modificar(eliminar = false) {
   ocupado = true;
   controles();
   try {
+    if (altaLimitada) {
+      if (actual || eliminar) return;
+      const {error}=await cliente.rpc('registrar_usuario_por_perfil',{
+        token:tokenAlta, documento:datos.nro_dni, nombre:datos.nombre_usuario,
+        inicial:datos.iniciales, entidad:datos.ruc, clave
+      });
+      if (error) throw error;
+      filtro.value=datos.ruc;
+      seleccionar(null);
+      mensaje.textContent='Usuario guardado con el RUC '+datos.ruc+'.';
+      try {await listarUsuarios();} catch {mensaje.textContent+=' Recargue para actualizar la lista.';}
+      return;
+    }
     const tabla = cliente.from('usuarios');
     let consulta = eliminar ? tabla.delete() : actual ? tabla.update(datos) : tabla.insert(datos);
     if (actual) consulta = consulta.eq('id', actual.id);
@@ -118,7 +147,9 @@ async function modificar(eliminar = false) {
       mensaje.textContent = (resultadoClave || 'Perfil guardado.') + ' Recargue la lista.';
     }
   } catch (error) {
-    mensaje.textContent = error.code === '42501' ? 'La sesión no tiene permiso para modificar perfiles.'
+    mensaje.textContent = error.code === '23505' ? 'Ya existe un usuario con ese DNI o nombre en la entidad.'
+      : error.code === '22023' ? 'Revise el DNI, la entidad, las iniciales y la clave (de 1 a 72 bytes).'
+      : error.code === '42501' ? 'La sesión no tiene permiso para modificar perfiles.'
       : error.code === '23503' ? 'La entidad ya no está disponible o el perfil tiene referencias activas.'
       : 'No se pudo completar la operación.';
   } finally {
@@ -133,7 +164,7 @@ async function iniciarUsuarios() {
     return;
   }
   cliente.auth.onAuthStateChange((evento) => {
-    if (evento !== 'SIGNED_OUT') return;
+    if (evento !== 'SIGNED_OUT' || altaLimitada) return;
     autorizado = false;
     revision += 1;
     panel.hidden = true;
@@ -144,17 +175,31 @@ async function iniciarUsuarios() {
   try {
     const { data } = await cliente.auth.getUser();
     autorizado = administraUsuarios(data.user);
+    let entidades;
+    if (!autorizado && tokenAlta) {
+      const {data:perfiles,error}=await cliente.rpc('consultar_sesion_directorio',{token:tokenAlta});
+      if (error) throw error;
+      altaLimitada=perfiles?.[0]?.perfil===59 && perfiles[0].gestion_usuarios===true;
+      autorizado=altaLimitada;
+    }
     if (!autorizado) {
-      panel.hidden = false;
-      await ofrecerAccesoGestion(cliente, 'usuarios');
-      mensaje.textContent = 'Inicie sesión con una cuenta autorizada para gestionar usuarios.';
+      sessionStorage.removeItem('xped-alta-usuario');
+      location.replace('./index.html?abrir=usuarios&v=13');
       return;
     }
-    const entidades = await obtenerPaginas(() => cliente.from('entidad')
-      .select('ruc,nombre_entidad').order('nombre_entidad').order('ruc'));
+    if (altaLimitada) {
+      const {data,error}=await cliente.rpc('catalogo_entidades_acceso');
+      if (error) throw error;
+      entidades=data;
+      qs('usuario-clave').required=true;
+      qs('ayuda-clave').textContent='Clave de ingreso del nuevo usuario.';
+      filas.closest('table').querySelector('th').hidden=true;
+    } else {
+      entidades=await obtenerPaginas(() => cliente.from('entidad').select('ruc,nombre_entidad').order('nombre_entidad').order('ruc'));
+    }
     if (!autorizado) return;
     const opciones = () => entidades.map(({ruc,nombre_entidad}) => new Option(nombre_entidad + ' · ' + ruc, ruc));
-    filtro.replaceChildren(new Option('Todas las entidades', ''), ...opciones());
+    filtro.replaceChildren(new Option(altaLimitada ? 'Seleccione una entidad' : 'Todas las entidades', ''), ...opciones());
     entidad.replaceChildren(new Option('Seleccione una entidad', ''), ...opciones());
     if (entidades.length === 1) filtro.value = entidades[0].ruc;
     seleccionar(null);
@@ -175,4 +220,11 @@ filtro.addEventListener('change', async () => {
 qs('nuevo-usuario').addEventListener('click', () => { seleccionar(null); dni.focus(); });
 qs('eliminar-usuario').addEventListener('click', () => { void modificar(true); });
 form.addEventListener('submit', (event) => { event.preventDefault(); void modificar(); });
+document.querySelector('header a').addEventListener('click',async event=>{
+  if (!tokenAlta) return;
+  event.preventDefault();
+  sessionStorage.removeItem('xped-alta-usuario');
+  try {await cliente.rpc('cerrar_sesion_directorio',{token:tokenAlta});}
+  finally {location.assign('./index.html');}
+});
 iniciarUsuarios();
