@@ -13,6 +13,7 @@ let revision = 0;
 
 function mostrarAcceso() {
   revision += 1;
+  get('dni-grid').hidden = true;
   entidades.replaceChildren();
   filas.replaceChildren();
   entidadActiva.hidden = true;
@@ -20,7 +21,7 @@ function mostrarAcceso() {
   sesion.hidden = true;
   acceso.hidden = false;
   estado.textContent = '';
-  estadoUsuarios.textContent = 'Inicie sesión para consultar los usuarios de su entidad.';
+  estadoUsuarios.textContent = 'Seleccione una entidad para ver sus usuarios.';
 }
 
 async function cargarUsuarios(cliente, ruc) {
@@ -59,6 +60,8 @@ async function cargarUsuarios(cliente, ruc) {
 
 async function mostrarSesion(cliente, usuario, ruc) {
   const solicitud = ++revision;
+  filas.replaceChildren();
+  get('dni-grid').hidden = false;
   acceso.hidden = true;
   sesion.hidden = false;
   get('administrar').hidden = !administraEntidades(usuario);
@@ -123,7 +126,30 @@ async function iniciar() {
     }
     for (const item of data) selector.add(new Option(item.nombre_entidad + ' · ' + item.ruc, item.ruc));
   });
-  acceso.addEventListener('reset', () => { estado.textContent = ''; });
+  async function filtrarDirectorio(ruc) {
+    const solicitud = ++revision;
+    filas.replaceChildren();
+    estadoUsuarios.textContent = ruc ? 'Consultando usuarios…' : 'Seleccione una entidad para ver sus usuarios.';
+    if (!ruc) return;
+    try {
+      const {data,error} = await cliente.rpc('perfiles_para_ingreso', {entidad:ruc});
+      if (solicitud !== revision) return;
+      if (error) throw error;
+      for (const usuario of data) {
+        const fila = filas.insertRow();
+        fila.insertCell().textContent = usuario.nombre;
+        fila.insertCell().textContent = usuario.iniciales ?? '';
+      }
+      estadoUsuarios.textContent = data.length ? '' : 'Esta entidad aún no tiene usuarios asignados.';
+    } catch {
+      if (solicitud === revision) estadoUsuarios.textContent = 'No se pudo cargar el directorio.';
+    }
+  }
+  get('ruc').addEventListener('change', () => filtrarDirectorio(get('ruc').value));
+  acceso.addEventListener('reset', () => {
+    estado.textContent = '';
+    void filtrarDirectorio('');
+  });
 
   acceso.addEventListener('submit', async (event) => {
     event.preventDefault();
