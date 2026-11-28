@@ -126,7 +126,20 @@ async function iniciar() {
     }
     for (const item of data) selector.add(new Option(item.nombre_entidad + ' · ' + item.ruc, item.ruc));
   });
+  const usuarioEntrada = get('correo');
+  let filaActiva = null;
+  function quitarSeleccion() {
+    filaActiva?.classList.remove('perfil-elegido');
+    filaActiva = null;
+  }
+  usuarioEntrada.addEventListener('input', quitarSeleccion);
+
   async function filtrarDirectorio(ruc) {
+    if (filaActiva) {
+      usuarioEntrada.value = '';
+      get('clave').value = '';
+      quitarSeleccion();
+    }
     const solicitud = ++revision;
     filas.replaceChildren();
     estadoUsuarios.textContent = ruc ? 'Consultando usuarios…' : 'Seleccione una entidad para ver sus usuarios.';
@@ -137,7 +150,21 @@ async function iniciar() {
       if (error) throw error;
       for (const usuario of data) {
         const fila = filas.insertRow();
-        fila.insertCell().textContent = usuario.nombre;
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'perfil-nombre';
+        boton.textContent = usuario.nombre;
+        fila.classList.add('perfil-acceso');
+        fila.addEventListener('click', () => {
+          if (filaActiva !== fila) get('clave').value = '';
+          quitarSeleccion();
+          filaActiva = fila;
+          fila.classList.add('perfil-elegido');
+          usuarioEntrada.value = usuario.nombre;
+          estado.textContent = '';
+          get('clave').focus();
+        });
+        fila.insertCell().append(boton);
         fila.insertCell().textContent = usuario.iniciales ?? '';
       }
       estadoUsuarios.textContent = data.length ? '' : 'Esta entidad aún no tiene usuarios asignados.';
@@ -154,6 +181,10 @@ async function iniciar() {
   acceso.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (ingresar.disabled || !acceso.reportValidity()) return;
+    if (filaActiva) {
+      estado.textContent = 'Para iniciar sesión en Supabase, escriba el correo de su cuenta en Usuario.';
+      return;
+    }
     ingresar.disabled = true;
     estado.textContent = 'Verificando credenciales…';
     const clave = get('clave');

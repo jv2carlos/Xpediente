@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inicio de sesión · Xped-X</title>
-  <link rel="stylesheet" href="./estilos.css">
+  <link rel="stylesheet" href="./estilos.css?v=4">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./sesion.js?v=3"></script>
+  <script defer src="./sesion.js?v=4"></script>
 </head>
 <body>
   <main class="ventana" id="ventana">
@@ -25,7 +25,7 @@
         <section class="credenciales" aria-label="Credenciales">
           <label for="correo">Usuario</label>
           <div class="campo-accion">
-            <input id="correo" type="email" name="username" autocomplete="username" placeholder="Correo electrónico" required>
+            <input id="correo" type="text" name="username" autocomplete="username" required>
             <button id="buscar-usuario" class="buscar" type="button" aria-label="Abrir gestión de usuarios">…</button>
           </div>
           <label for="clave">Ingrese clave</label>
