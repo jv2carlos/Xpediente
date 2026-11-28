@@ -41,7 +41,7 @@ async function iniciar() {
   function pedirClave(tipo) {
     destino = tipo;
     get('control-titulo').textContent = tipo === 'usuarios' ? 'Gestionar usuarios' : 'Gestionar entidades';
-    get('control-etiqueta').textContent = tipo === 'entidades' ? 'Contraseña de administración de CARLOS VARGAS (Supabase)' : 'Clave de CARLOS VARGAS';
+    get('control-etiqueta').textContent = 'Clave de CARLOS VARGAS';
     get('control-clave').value = '';
     get('control-estado').textContent = '';
     control.showModal();
@@ -57,26 +57,16 @@ async function iniciar() {
     if (boton.disabled) return;
     boton.disabled = true;
     try {
-      if (destino === 'entidades') {
-        const {data,error} = await cliente.functions.invoke('ingreso-perfil',{
-          body:{entidad:'20172474501',perfil:59,clave:get('control-clave').value}
-        });
-        if (error) {
-          const status = error.context?.status;
-          get('control-estado').textContent = status === 401 ? 'Use la contraseña de su cuenta de administración de Supabase.' : status === 429 ? 'Demasiados intentos. Vuelva a intentar más tarde.' : 'No se pudo contactar con el servicio de acceso.';
-          return;
-        }
-        if (!control.open) return;
-        const resultado = await cliente.auth.setSession(data);
-        if (resultado.error || !administraEntidades(resultado.data.user)) throw new Error();
-        location.assign('./entidades.html?v=11');
-        return;
-      }
       const {data:token,error} = await cliente.rpc('abrir_sesion_directorio',{
         entidad:'20172474501', perfil:59, clave:get('control-clave').value
       });
       if (error || !token) throw new Error();
       if (!control.open) { await cliente.rpc('cerrar_sesion_directorio',{token}); return; }
+      if (destino === 'entidades') {
+        sessionStorage.setItem('xped-alta-entidad',token);
+        location.assign('./entidades.html?v=12');
+        return;
+      }
       sessionStorage.setItem('xped-perfil',token);
       control.close();
       location.assign('./usuarios.html');

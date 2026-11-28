@@ -10,6 +10,7 @@ const editar = obtener('editar');
 const eliminar = obtener('eliminar');
 const filas = obtener('filas');
 const cliente = conectarSupabase();
+let tokenAlta = sessionStorage.getItem('xped-alta-entidad');
 let actual = null;
 let modo = 'nuevo';
 let ocupado = false;
@@ -20,8 +21,8 @@ function actualizarControles() {
   siglas.readOnly = modo === 'consulta';
   nuevo.disabled = ocupado;
   agregar.disabled = ocupado || modo === 'consulta';
-  editar.disabled = ocupado || modo !== 'consulta';
-  eliminar.disabled = ocupado || modo !== 'consulta';
+  editar.disabled = ocupado || Boolean(tokenAlta) || modo !== 'consulta';
+  eliminar.disabled = ocupado || Boolean(tokenAlta) || modo !== 'consulta';
   for (const fila of filas.rows) {
     fila.classList.toggle('seleccionada', fila.dataset.ruc === actual?.ruc);
   }
@@ -38,7 +39,7 @@ function seleccionar(entidad, enfocar = true) {
 }
 
 async function listar() {
-  const { data, error } = await cliente.from('entidad').select('ruc,nombre_entidad,siglas')
+  const { data, error } = tokenAlta ? await cliente.rpc('listar_entidades_para_alta',{token:tokenAlta}) : await cliente.from('entidad').select('ruc,nombre_entidad,siglas')
     .order('nombre_entidad').order('ruc');
   if (error) throw error;
   filas.replaceChildren();
@@ -78,7 +79,7 @@ function errorOperacion(error) {
 }
 
 async function guardar(operacion) {
-  if (ocupado) return;
+  if (ocupado || (tokenAlta && operacion !== 'agregar')) return;
   let consulta;
   if (operacion === 'eliminar') {
     if (!actual || !window.confirm('¿Eliminar la entidad ' + actual.nombre_entidad + ' (' + actual.ruc + ')?')) return;
@@ -87,7 +88,9 @@ async function guardar(operacion) {
     const datos = datosFormulario();
     if (!datos) return;
     const {ruc: identificador, ...cambios} = datos;
-    consulta = operacion === 'agregar'
+    consulta = tokenAlta ? cliente.rpc('registrar_entidad_por_perfil',{
+      token:tokenAlta, identificador, nombre:cambios.nombre_entidad, abreviatura:cambios.siglas
+    }) : operacion === 'agregar'
       ? cliente.from('entidad').insert({ruc: identificador, ...cambios})
       : cliente.from('entidad').update(cambios);
   }
@@ -98,7 +101,7 @@ async function guardar(operacion) {
     if (operacion !== 'agregar') {
       consulta = consulta.eq('ruc', actual.ruc).eq('nombre_entidad', actual.nombre_entidad).eq('siglas', actual.siglas);
     }
-    const { data, error } = await consulta.select('ruc,nombre_entidad,siglas').maybeSingle();
+    const { data, error } = await (tokenAlta ? consulta : consulta.select('ruc,nombre_entidad,siglas').maybeSingle());
     if (error) throw error;
     if (!data) {
       seleccionar(null, false);
@@ -127,7 +130,7 @@ async function iniciarGestion() {
     return;
   }
   cliente.auth.onAuthStateChange((evento) => {
-    if (evento === 'SIGNED_OUT') {
+    if (evento === 'SIGNED_OUT' && !tokenAlta) {
       obtener('campos-gestion').disabled = true;
       formulario.hidden = true;
       obtener('lista').hidden = true;
@@ -138,17 +141,20 @@ async function iniciarGestion() {
   });
   try {
     const { data } = await cliente.auth.getUser();
-    if (!administraEntidades(data.user)) {
-      location.replace('./index.html?abrir=entidades&v=11');
+    if (administraEntidades(data.user)) tokenAlta = null;
+    else if (!tokenAlta) {
+      location.replace('./index.html?abrir=entidades&v=12');
       return;
     }
+    await listar();
     seleccionar(null, false);
     document.getElementById('campos-gestion').disabled = false;
     formulario.hidden = false;
     obtener('lista').hidden = false;
-    await listar();
+    if (tokenAlta) {mensaje.textContent = 'Pulse Nuevo para registrar una entidad.';return;}
     mensaje.textContent = 'Pulse Nuevo para registrar una entidad o seleccione una de la lista para editarla.';
-  } catch {
+  } catch (error) {
+    if (error.code === '42501') {sessionStorage.removeItem('xped-alta-entidad');location.replace('./index.html?abrir=entidades&v=12');return;}
     mensaje.textContent = 'No se pudo cargar la lista de entidades. Recargue la página.';
   }
 }
@@ -168,4 +174,12 @@ editar.addEventListener('click', () => {
   nombre.focus();
 });
 eliminar.addEventListener('click', () => { void guardar('eliminar'); });
+document.querySelector('header a').addEventListener('click',async event => {
+  const token=sessionStorage.getItem('xped-alta-entidad');
+  if (!token) return;
+  event.preventDefault();
+  sessionStorage.removeItem('xped-alta-entidad');
+  try {await cliente.rpc('cerrar_sesion_directorio',{token});}
+  finally {location.assign('./index.html');}
+});
 iniciarGestion();
