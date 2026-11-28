@@ -10,7 +10,7 @@ const editar = obtener('editar');
 const eliminar = obtener('eliminar');
 const filas = obtener('filas');
 const cliente = conectarSupabase();
-let tokenAlta = sessionStorage.getItem('xped-alta-entidad');
+let tokenAlta = sessionStorage.getItem('xped-alta-entidad') || sessionStorage.getItem('xped-perfil');
 let actual = null;
 let modo = 'consulta';
 let ocupado = false;
@@ -80,37 +80,6 @@ function errorOperacion(error) {
   return 'No se pudo completar la operación.';
 }
 
-function verificarAdministrador() {
-  const dialogo=obtener('permiso-edicion');
-  const clave=obtener('clave-edicion');
-  const aviso=obtener('aviso-edicion');
-  const confirmar=obtener('confirmar-edicion');
-  const form=obtener('autenticar-edicion');
-  aviso.textContent='';
-  clave.value='';
-  dialogo.returnValue='';
-  dialogo.showModal();
-  clave.focus();
-  return new Promise(resolve=>{
-    dialogo.addEventListener('close',()=>{clave.value='';resolve(dialogo.returnValue==='ok');},{once:true});
-    obtener('cancelar-edicion').onclick=()=>dialogo.close();
-    form.onsubmit=async e=>{
-      e.preventDefault();
-      if(confirmar.disabled)return;
-      confirmar.disabled=true;
-      try {
-        const {data,error}=await cliente.functions.invoke('ingreso-perfil',{body:{entidad:'20172474501',perfil:59,clave:clave.value}});
-        if(error)throw error;
-        if(!dialogo.open)return;
-        const sesion=await cliente.auth.setSession(data);
-        if(sesion.error || !administraEntidades(sesion.data.user))throw new Error();
-        dialogo.close('ok');
-      } catch {aviso.textContent='No se pudo verificar la contraseña administrativa.';}
-      finally {clave.value='';confirmar.disabled=false;}
-    };
-  });
-}
-
 async function guardar(operacion) {
   if (ocupado) return;
   if (operacion !== 'agregar' && !actual) return;
@@ -126,16 +95,18 @@ async function guardar(operacion) {
       if (chequeo.data) {mensaje.textContent='No se puede eliminar la entidad porque tiene información en la tabla Datos.';return;}
       if (!window.confirm('¿Eliminar la entidad '+actual.nombre_entidad+' ('+actual.ruc+')?')) return;
     }
-    if (operacion !== 'agregar' && tokenAlta) {
-      if (!await verificarAdministrador()) return;
-      tokenAlta = null;
-    }
-    if (operacion === 'eliminar') consulta = cliente.from('entidad').delete();
+    if (tokenAlta && operacion !== 'agregar') {
+      consulta = cliente.rpc('modificar_entidad_por_perfil',{
+        token:tokenAlta, accion:operacion, identificador:actual.ruc,
+        nombre_anterior:actual.nombre_entidad, siglas_anteriores:actual.siglas,
+        nombre_nuevo:datos?.nombre_entidad ?? null, siglas_nuevas:datos?.siglas ?? null
+      });
+    } else if (operacion === 'eliminar') consulta = cliente.from('entidad').delete();
     else if (operacion === 'editar') consulta = cliente.from('entidad').update({nombre_entidad:datos.nombre_entidad,siglas:datos.siglas});
     else consulta = tokenAlta ? cliente.rpc('registrar_entidad_por_perfil',{
       token:tokenAlta, identificador:datos.ruc,nombre:datos.nombre_entidad,abreviatura:datos.siglas
     }) : cliente.from('entidad').insert(datos);
-    if (operacion !== 'agregar') {
+    if (!tokenAlta && operacion !== 'agregar') {
       consulta = consulta.eq('ruc', actual.ruc).eq('nombre_entidad', actual.nombre_entidad).eq('siglas', actual.siglas);
     }
     const { data, error } = await (tokenAlta ? consulta : consulta.select('ruc,nombre_entidad,siglas').maybeSingle());
@@ -180,7 +151,7 @@ async function iniciarGestion() {
     const { data } = await cliente.auth.getUser();
     if (administraEntidades(data.user)) tokenAlta = null;
     else if (!tokenAlta) {
-      location.replace('./index.html?abrir=entidades&v=12');
+      location.replace('./index.html?abrir=entidades&v=17');
       return;
     }
     await listar();
@@ -190,7 +161,7 @@ async function iniciarGestion() {
     obtener('lista').hidden = false;
     mensaje.textContent = 'Pulse Nuevo para registrar una entidad o seleccione una de la lista para editarla.';
   } catch (error) {
-    if (error.code === '42501') {sessionStorage.removeItem('xped-alta-entidad');location.replace('./index.html?abrir=entidades&v=12');return;}
+    if (error.code === '42501') {sessionStorage.removeItem('xped-alta-entidad');location.replace('./index.html?abrir=entidades&v=17');return;}
     mensaje.textContent = 'No se pudo cargar la lista de entidades. Recargue la página.';
   }
 }

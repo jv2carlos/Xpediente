@@ -34,8 +34,6 @@ async function iniciar() {
     if (evento === 'SIGNED_OUT') mostrarAcceso();
   });
 
-  let perfilSesion;
-  const verificacion = get('verificacion');
   let destino = new URLSearchParams(location.search).get('abrir');
   const control = get('control-gestion');
   function pedirClave(tipo) {
@@ -64,7 +62,7 @@ async function iniciar() {
       if (!control.open) { await cliente.rpc('cerrar_sesion_directorio',{token}); return; }
       if (destino === 'entidades') {
         sessionStorage.setItem('xped-alta-entidad',token);
-        location.assign('./entidades.html?v=12');
+        location.assign('./entidades.html?v=17');
         return;
       }
       sessionStorage.setItem('xped-alta-usuario',token);
@@ -167,68 +165,6 @@ async function iniciar() {
     }
   });
 
-  function prepararGestion(tipo) {
-    const permitido = tipo === 'usuarios' ? perfilSesion.gestion_usuarios : perfilSesion.gestion_entidades;
-    if (!permitido) {
-      estado.textContent = 'Este perfil no tiene permiso para administrar.';
-      return;
-    }
-    destino = tipo;
-    verificacion.hidden = false;
-    get('clave-admin').focus();
-  }
-  async function restaurar(token) {
-    const {data,error} = await cliente.rpc('consultar_sesion_directorio',{token});
-    if (error) throw error;
-    perfilSesion = data?.[0];
-    if (!perfilSesion) {
-      sessionStorage.removeItem('xped-perfil');
-      mostrarAcceso();
-      estado.textContent = 'Su sesión terminó. Seleccione su nombre para ingresar.';
-      return;
-    }
-    acceso.hidden = true;
-    seleccion.hidden = true;
-    sesion.hidden = false;
-    get('titulo-sesion').textContent = 'Sesión iniciada · ' + perfilSesion.nombre;
-    entidadActiva.textContent = 'RUC ' + perfilSesion.entidad;
-    entidadActiva.hidden = false;
-    get('administrar').hidden = !perfilSesion.gestion_entidades;
-    get('gestionar-usuarios').hidden = !perfilSesion.gestion_usuarios;
-    const directorio = await cliente.rpc('perfiles_para_ingreso',{entidad:perfilSesion.entidad});
-    filas.replaceChildren();
-    for (const usuario of directorio.data || []) {
-      const fila = filas.insertRow();
-      fila.insertCell().textContent = usuario.nombre;
-      fila.insertCell().textContent = usuario.iniciales || '';
-    }
-    estadoUsuarios.textContent = directorio.error ? 'No se pudo cargar el directorio.' : '';
-    estado.textContent = '';
-    if (['usuarios','entidades'].includes(destino)) prepararGestion(destino);
-  }
-  for (const [id,tipo] of [['administrar','entidades'],['gestionar-usuarios','usuarios']]) {
-    get(id).addEventListener('click',event => {event.preventDefault(); prepararGestion(tipo);});
-  }
-  verificacion.addEventListener('submit',async event => {
-    event.preventDefault();
-    const boton = verificacion.querySelector('button');
-    if (boton.disabled || !perfilSesion) return;
-    boton.disabled = true;
-    try {
-      const {data,error} = await cliente.functions.invoke('ingreso-perfil',{
-        body:{entidad:perfilSesion.entidad,perfil:perfilSesion.perfil,clave:get('clave-admin').value}
-      });
-      if (error) throw error;
-      const ses = await cliente.auth.setSession(data);
-      if (ses.error) throw ses.error;
-      location.assign('./' + destino + '.html');
-    } catch {
-      estado.textContent = 'No se pudo verificar la contraseña de administración.';
-    } finally {
-      get('clave-admin').value = '';
-      boton.disabled = false;
-    }
-  });
   salir.addEventListener('click',async () => {
     const token = sessionStorage.getItem('xped-perfil');
     if (token) {
@@ -243,14 +179,23 @@ async function iniciar() {
     if (previo.error) throw previo.error;
     if (destino === 'entidades' && previo.data.session) {
       const {data} = await cliente.auth.getUser();
-      if (administraEntidades(data.user)) {location.replace('./entidades.html?v=11');return;}
+      if (administraEntidades(data.user)) {location.replace('./entidades.html?v=17');return;}
     }
     if (previo.data.session) {
       const {error} = await cliente.auth.signOut({scope:'local'});
       if (error) throw error;
     }
     const token = sessionStorage.getItem('xped-perfil');
-    if (destino === 'entidades' || destino === 'usuarios') pedirClave(destino);
+    if (destino === 'entidades' || destino === 'usuarios') {
+      let permitido = false;
+      if (token && destino === 'entidades') {
+        const respuesta = await cliente.rpc('consultar_sesion_directorio',{token});
+        const perfil = respuesta.data?.[0];
+        permitido = perfil?.perfil === 59 && perfil.gestion_entidades === true;
+      }
+      if (permitido) location.replace('./entidades.html?v=17');
+      else pedirClave(destino);
+    }
     else if (token) location.replace('./principal.html');
     else estado.textContent = '';
     ingresar.disabled = false;

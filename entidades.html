@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./entidades.js?v=16"></script>
+  <script defer src="./entidades.js?v=17"></script>
 </head>
 <body>
   <main class="ventana">
@@ -35,12 +35,6 @@
         </table>
       </div>
       </fieldset>
-      <dialog id="permiso-edicion"><form id="autenticar-edicion">
-        <label for="clave-edicion">Contraseña administrativa de Carlos para modificar entidades</label>
-        <input id="clave-edicion" type="password" autocomplete="current-password" required>
-        <p id="aviso-edicion" role="status"></p><button id="confirmar-edicion" type="submit">Confirmar</button>
-        <button id="cancelar-edicion" type="button">Cancelar</button>
-      </form></dialog>
       <p id="mensaje" role="status" aria-live="polite">Verificando permisos…</p>
     </div>
   </main>
