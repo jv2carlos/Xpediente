@@ -139,7 +139,7 @@ async function iniciarGestion() {
     const { data } = await cliente.auth.getUser();
     if (!administraEntidades(data.user)) {
       formulario.hidden = false;
-      document.getElementById('entrar-gestion').hidden = false;
+      await ofrecerAccesoGestion(cliente, 'entidades');
       mensaje.textContent = 'Inicie sesión con una cuenta administradora.';
       return;
     }

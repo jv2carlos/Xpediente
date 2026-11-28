@@ -63,7 +63,7 @@ async function iniciar() {
       if (!control.open) { await cliente.rpc('cerrar_sesion_directorio',{token}); return; }
       sessionStorage.setItem('xped-perfil',token);
       control.close();
-      await restaurar(token);
+      location.assign(destino === 'usuarios' ? './usuarios.html' : './entidades.html');
     } catch {
       get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
     } finally {

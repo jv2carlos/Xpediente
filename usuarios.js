@@ -146,7 +146,7 @@ async function iniciarUsuarios() {
     autorizado = administraUsuarios(data.user);
     if (!autorizado) {
       panel.hidden = false;
-      document.getElementById('entrar-gestion').hidden = false;
+      await ofrecerAccesoGestion(cliente, 'usuarios');
       mensaje.textContent = 'Inicie sesión con una cuenta autorizada para gestionar usuarios.';
       return;
     }
