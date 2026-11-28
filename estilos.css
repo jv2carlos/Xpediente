@@ -95,3 +95,5 @@ td { background: #fff; overflow-wrap: anywhere; }
   #acceso #ruc { flex-basis: 100%; }
   .accesos-gestion { margin-left: auto; }
 }
+
+.usuarios-gestion #eliminar-usuario { background: #de647d; border-color: #a73750; color: #271016; }

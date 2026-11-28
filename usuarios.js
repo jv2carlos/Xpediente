@@ -13,27 +13,32 @@ const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc';
 const tokenAlta = sessionStorage.getItem('xped-alta-usuario') || sessionStorage.getItem('xped-perfil');
 let altaLimitada = false;
 let actual = null;
+let modo = 'consulta';
 let ocupado = false;
 let autorizado = false;
 let revision = 0;
 
 function controles() {
-  qs('guardar-usuario').disabled = ocupado || Boolean(actual);
+  const bloqueado = ocupado || modo === 'consulta';
+  for (const campo of [dni,nombre,iniciales,entidad]) campo.disabled = bloqueado;
+  qs('usuario-clave').disabled = bloqueado || (altaLimitada && modo === 'editar');
+  qs('guardar-usuario').disabled = ocupado || modo !== 'nuevo';
+  qs('actualizar-usuario').textContent = modo === 'editar' ? 'Actualizar' : 'Editar';
   qs('actualizar-usuario').disabled = ocupado || !actual;
-  qs('eliminar-usuario').disabled = ocupado || !actual;
+  qs('eliminar-usuario').disabled = ocupado || !actual || modo !== 'consulta';
   qs('nuevo-usuario').disabled = ocupado;
   filtro.disabled = ocupado;
   for (const fila of filas.rows) fila.classList.toggle('seleccionada', fila.dataset.id === String(actual?.id));
 }
 
-function seleccionar(usuario) {
+function seleccionar(usuario, nuevoModo = 'consulta') {
+  modo = nuevoModo;
   actual = usuario;
   qs('usuario-clave').value = '';
   dni.value = usuario?.nro_dni ?? '';
   dni.required = !(altaLimitada && usuario);
   dni.placeholder = altaLimitada && usuario ? 'Vacío conserva el DNI' : '';
   const clave = qs('usuario-clave');
-  clave.disabled = Boolean(altaLimitada && usuario);
   clave.required = altaLimitada && !usuario;
   qs('ayuda-clave').textContent = usuario ? 'La clave actual se conserva.' : 'Clave de ingreso del nuevo usuario.';
   nombre.value = usuario?.nombre_usuario ?? '';
@@ -90,7 +95,8 @@ async function listarUsuarios() {
 
 async function modificar(eliminar = false) {
   if (ocupado || !autorizado) return;
-  if (eliminar && !actual) return;
+  if (eliminar && (!actual || modo !== 'consulta')) return;
+  if (!eliminar && modo === 'consulta') return;
   const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim(), iniciales:iniciales.value.trim(), ruc:entidad.value};
   if (!eliminar && (!form.reportValidity() || !datos.nombre_usuario || !datos.iniciales)) {
     mensaje.textContent = 'Complete los campos del usuario.';
@@ -242,7 +248,14 @@ filtro.addEventListener('change', async () => {
   seleccionar(null);
   try { await listarUsuarios(); } catch { mensaje.textContent = 'No se pudo cargar el filtro.'; }
 });
-qs('nuevo-usuario').addEventListener('click', () => { seleccionar(null); dni.focus(); });
+qs('nuevo-usuario').addEventListener('click', () => { seleccionar(null, 'nuevo'); dni.focus(); });
+qs('actualizar-usuario').addEventListener('click', () => {
+  if (ocupado || !actual) return;
+  if (modo === 'editar') { void modificar(); return; }
+  modo = 'editar';
+  controles();
+  nombre.focus();
+});
 qs('eliminar-usuario').addEventListener('click', () => { void modificar(true); });
 form.addEventListener('submit', (event) => { event.preventDefault(); void modificar(); });
 document.querySelector('header a').addEventListener('click',async event=>{
