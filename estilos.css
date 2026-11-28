@@ -87,7 +87,7 @@ td { background: #fff; overflow-wrap: anywhere; }
 #ventana { width: min(100%, 850px); min-width: 0; }
 #acceso > .entidad { grid-column: 1 / -1; min-width: 0; padding: 0; background: transparent; }
 #acceso .entidad .campo-accion { align-items: stretch; }
-#acceso #ruc { background-color: #d6f2ff; min-height: 2.4rem; }
+#acceso #ruc { background-color: #fff; min-height: 2.4rem; }
 .accesos-gestion { display: flex; align-items: stretch; gap: .4rem; }
 .accesos-gestion .buscar { justify-content: center; white-space: nowrap; }
 @media (max-width: 490px) {
