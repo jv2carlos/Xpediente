@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./entidades.js?v=12"></script>
+  <script defer src="./entidades.js?v=16"></script>
 </head>
 <body>
   <main class="ventana">
@@ -17,9 +17,9 @@
       <fieldset id="campos-gestion" style="border:0;padding:0;margin:0;min-width:0" disabled>
       <form id="entidad-form" hidden>
         <div class="campos">
-          <div><label for="nombre">Nombre de entidad</label><input id="nombre" name="nombre" required></div>
-          <div><label for="ruc">RUC</label><input id="ruc" name="ruc" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required></div>
-          <div><label for="siglas">Siglas</label><input id="siglas" name="siglas" required></div>
+          <div><label for="nombre">Nombre de entidad</label><input disabled autocapitalize="characters" id="nombre" name="nombre" required></div>
+          <div><label for="ruc">RUC</label><input disabled id="ruc" name="ruc" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required></div>
+          <div><label for="siglas">Siglas</label><input disabled autocapitalize="characters" id="siglas" name="siglas" required></div>
         </div>
         <div class="acciones">
           <button id="nuevo" type="button">Nuevo</button>
@@ -35,6 +35,12 @@
         </table>
       </div>
       </fieldset>
+      <dialog id="permiso-edicion"><form id="autenticar-edicion">
+        <label for="clave-edicion">Contraseña administrativa de Carlos para modificar entidades</label>
+        <input id="clave-edicion" type="password" autocomplete="current-password" required>
+        <p id="aviso-edicion" role="status"></p><button id="confirmar-edicion" type="submit">Confirmar</button>
+        <button id="cancelar-edicion" type="button">Cancelar</button>
+      </form></dialog>
       <p id="mensaje" role="status" aria-live="polite">Verificando permisos…</p>
     </div>
   </main>
