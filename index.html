@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inicio de sesión · Xped-X</title>
-  <link rel="stylesheet" href="./estilos.css?v=4">
+  <link rel="stylesheet" href="./estilos.css?v=14">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
   <script defer src="./sesion.js?v=13"></script>
@@ -19,14 +19,17 @@
           <h2 id="titulo-entidad"><label for="ruc">Seleccione su entidad</label></h2>
           <div class="campo-accion">
             <select id="ruc" name="ruc"><option value="">Seleccione una entidad</option></select>
-            <button id="buscar-entidad" class="buscar" type="button" aria-label="Abrir gestión de entidades">…</button>
+            <div class="accesos-gestion">
+              <button id="buscar-entidad" class="buscar" type="button" aria-label="Abrir gestión de entidades">Entidades …</button>
+              <button id="buscar-usuario" class="buscar" type="button" aria-label="Abrir gestión de usuarios">Usuarios …</button>
+            </div>
           </div>
         </section>
         <section class="credenciales" aria-label="Credenciales">
           <label for="correo">Usuario</label>
           <div class="campo-accion">
             <input id="correo" type="text" name="username" autocomplete="off" readonly>
-            <button id="buscar-usuario" class="buscar" type="button" aria-label="Abrir gestión de usuarios">…</button>
+            
           </div>
           <label for="clave">Ingrese clave</label>
           <input id="clave" type="password" name="password" autocomplete="current-password" required>

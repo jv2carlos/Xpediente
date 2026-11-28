@@ -83,3 +83,15 @@ td { background: #fff; overflow-wrap: anywhere; }
 .perfil-nombre { display: block; min-height: 0; width: 100%; padding: .15rem 0; border: 0; background: transparent; color: inherit; text-align: left; }
 .perfil-acceso:hover td { background: #e9f5fa; }
 .perfil-acceso.perfil-elegido td { background: #153245; color: white; }
+
+#ventana { width: min(100%, 850px); min-width: 0; }
+#acceso > .entidad { grid-column: 1 / -1; min-width: 0; padding: 0; background: transparent; }
+#acceso .entidad .campo-accion { align-items: stretch; }
+#acceso #ruc { background-color: #d6f2ff; min-height: 2.4rem; }
+.accesos-gestion { display: flex; align-items: stretch; gap: .4rem; }
+.accesos-gestion .buscar { justify-content: center; white-space: nowrap; }
+@media (max-width: 490px) {
+  #acceso .entidad .campo-accion { flex-wrap: wrap; }
+  #acceso #ruc { flex-basis: 100%; }
+  .accesos-gestion { margin-left: auto; }
+}
