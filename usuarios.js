@@ -10,7 +10,7 @@ const dni = qs('usuario-dni');
 const nombre = qs('usuario-nombre');
 const iniciales = qs('usuario-iniciales');
 const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc';
-const tokenAlta = sessionStorage.getItem('xped-alta-usuario');
+const tokenAlta = sessionStorage.getItem('xped-alta-usuario') || sessionStorage.getItem('xped-perfil');
 let altaLimitada = false;
 let actual = null;
 let ocupado = false;
@@ -19,8 +19,8 @@ let revision = 0;
 
 function controles() {
   qs('guardar-usuario').disabled = ocupado || Boolean(actual);
-  qs('actualizar-usuario').disabled = ocupado || altaLimitada || !actual;
-  qs('eliminar-usuario').disabled = ocupado || altaLimitada || !actual;
+  qs('actualizar-usuario').disabled = ocupado || !actual;
+  qs('eliminar-usuario').disabled = ocupado || !actual;
   qs('nuevo-usuario').disabled = ocupado;
   filtro.disabled = ocupado;
   for (const fila of filas.rows) fila.classList.toggle('seleccionada', fila.dataset.id === String(actual?.id));
@@ -30,6 +30,12 @@ function seleccionar(usuario) {
   actual = usuario;
   qs('usuario-clave').value = '';
   dni.value = usuario?.nro_dni ?? '';
+  dni.required = !(altaLimitada && usuario);
+  dni.placeholder = altaLimitada && usuario ? 'Vacío conserva el DNI' : '';
+  const clave = qs('usuario-clave');
+  clave.disabled = Boolean(altaLimitada && usuario);
+  clave.required = altaLimitada && !usuario;
+  qs('ayuda-clave').textContent = usuario ? 'La clave actual se conserva.' : 'Clave de ingreso del nuevo usuario.';
   nombre.value = usuario?.nombre_usuario ?? '';
   iniciales.value = usuario?.iniciales ?? '';
   entidad.value = usuario?.ruc ?? filtro.value;
@@ -52,33 +58,29 @@ async function listarUsuarios() {
   const ruc = filtro.value;
   filas.replaceChildren();
   qs('total-usuarios').textContent = 'Cargando…';
+  let usuarios;
   if (altaLimitada) {
-    if (!ruc) {qs('total-usuarios').textContent = 'Seleccione una entidad.';return;}
-    const {data,error} = await cliente.rpc('perfiles_para_ingreso',{entidad:ruc});
-    if (error) throw error;
-    if (solicitud !== revision) return;
-    for (const item of data) {
-      const fila=filas.insertRow();
-      fila.insertCell().hidden=true;
-      fila.insertCell().textContent=item.nombre;
-      fila.insertCell().textContent=item.iniciales;
-    }
-    qs('total-usuarios').textContent=data.length+' usuarios';
-    return;
+    if (!ruc) {qs('total-usuarios').textContent='Seleccione una entidad.';return;}
+    const {data,error}=await cliente.rpc('perfiles_para_ingreso',{entidad:ruc});
+    if(error) throw error;
+    usuarios=data.map(item=>({id:item.id,nombre_usuario:item.nombre,iniciales:item.iniciales,ruc}));
+  } else {
+    usuarios=await obtenerPaginas(()=>{
+      const consulta=cliente.from('usuarios').select(campos).order('nombre_usuario').order('id');
+      return ruc ? consulta.eq('ruc',ruc) : consulta;
+    });
   }
-  const usuarios = await obtenerPaginas(() => {
-    const consulta = cliente.from('usuarios').select(campos).order('nombre_usuario').order('id');
-    return ruc ? consulta.eq('ruc', ruc) : consulta;
-  });
   if (solicitud !== revision || !autorizado) return;
   for (const usuario of usuarios) {
     const fila = filas.insertRow();
     fila.dataset.id = usuario.id;
-    fila.insertCell().textContent = usuario.nro_dni ?? '';
+    const celdaDni=fila.insertCell();
+    celdaDni.hidden=altaLimitada;
+    celdaDni.textContent=usuario.nro_dni ?? '';
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.textContent = usuario.nombre_usuario ?? 'Usuario sin nombre';
-    boton.addEventListener('click', () => { if (!ocupado) seleccionar(usuario); });
+    fila.addEventListener('click', () => { if (!ocupado) seleccionar(usuario); });
     fila.insertCell().append(boton);
     fila.insertCell().textContent = usuario.iniciales ?? '';
   }
@@ -88,7 +90,7 @@ async function listarUsuarios() {
 
 async function modificar(eliminar = false) {
   if (ocupado || !autorizado) return;
-  if (eliminar && (!actual || !window.confirm('¿Eliminar el perfil de ' + actual.nombre_usuario + '?'))) return;
+  if (eliminar && !actual) return;
   const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim(), iniciales:iniciales.value.trim(), ruc:entidad.value};
   if (!eliminar && (!form.reportValidity() || !datos.nombre_usuario || !datos.iniciales)) {
     mensaje.textContent = 'Complete los campos del usuario.';
@@ -98,8 +100,26 @@ async function modificar(eliminar = false) {
   ocupado = true;
   controles();
   try {
+    if (eliminar) {
+      const chequeo=await cliente.rpc('usuario_con_datos',{token:tokenAlta,perfil:actual.id});
+      if (chequeo.error) throw chequeo.error;
+      if (chequeo.data) {mensaje.textContent='No se puede eliminar al usuario porque tiene registros en la tabla Datos.';return;}
+      if (!window.confirm('¿Eliminar el perfil de '+actual.nombre_usuario+'?')) return;
+    }
+    if (altaLimitada && actual) {
+      const {error}=await cliente.rpc('modificar_ficha_usuario',{
+        token:tokenAlta,perfil:actual.id,accion:eliminar?'eliminar':'editar',
+        anterior_nombre:actual.nombre_usuario,anterior_ini:actual.iniciales,anterior_ruc:actual.ruc,
+        documento:datos.nro_dni||null,nombre:datos.nombre_usuario,inicial:datos.iniciales,entidad:datos.ruc
+      });
+      if(error) throw error;
+      if (!eliminar) filtro.value=datos.ruc;
+      seleccionar(null);
+      mensaje.textContent=eliminar?'Usuario eliminado.':'Usuario actualizado.';
+      try {await listarUsuarios();} catch {mensaje.textContent+=' Recargue para actualizar la lista.';}
+      return;
+    }
     if (altaLimitada) {
-      if (actual || eliminar) return;
       const {error}=await cliente.rpc('registrar_usuario_por_perfil',{
         token:tokenAlta, documento:datos.nro_dni, nombre:datos.nombre_usuario,
         inicial:datos.iniciales, entidad:datos.ruc, clave
@@ -147,7 +167,12 @@ async function modificar(eliminar = false) {
       mensaje.textContent = (resultadoClave || 'Perfil guardado.') + ' Recargue la lista.';
     }
   } catch (error) {
-    mensaje.textContent = error.code === '23505' ? 'Ya existe un usuario con ese DNI o nombre en la entidad.'
+    mensaje.textContent = error.message === 'USUARIO_CON_DATOS' ? 'No se puede eliminar al usuario porque tiene registros en la tabla Datos.'
+      : error.message === 'ADMIN_ACTIVO' ? 'Este perfil administra la aplicación.'
+      : error.message === 'ENTIDAD_VINCULADA' ? 'El usuario tiene documentos o una cuenta vinculada a su entidad.'
+      : error.message === 'INICIALES_HISTORICAS' ? 'Hay documentos históricos pendientes de asignar con estas iniciales.'
+      : error.message === 'FICHA_CAMBIO' || error.code === 'P0002' ? 'El usuario cambió o dejó de estar disponible. Vuelva a cargar la lista.'
+      : error.code === '23505' ? 'Ya existe un usuario con ese DNI o nombre en la entidad.'
       : error.code === '22023' ? 'Revise el DNI, la entidad, las iniciales y la clave (de 1 a 72 bytes).'
       : error.code === '42501' ? 'La sesión no tiene permiso para modificar perfiles.'
       : error.code === '23503' ? 'La entidad ya no está disponible o el perfil tiene referencias activas.'
@@ -221,7 +246,7 @@ qs('nuevo-usuario').addEventListener('click', () => { seleccionar(null); dni.foc
 qs('eliminar-usuario').addEventListener('click', () => { void modificar(true); });
 form.addEventListener('submit', (event) => { event.preventDefault(); void modificar(); });
 document.querySelector('header a').addEventListener('click',async event=>{
-  if (!tokenAlta) return;
+  if (!sessionStorage.getItem('xped-alta-usuario')) return;
   event.preventDefault();
   sessionStorage.removeItem('xped-alta-usuario');
   try {await cliente.rpc('cerrar_sesion_directorio',{token:tokenAlta});}
