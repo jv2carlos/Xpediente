@@ -19,10 +19,9 @@ function actualizarControles() {
   nombre.readOnly = modo === 'consulta';
   siglas.readOnly = modo === 'consulta';
   nuevo.disabled = ocupado;
-  agregar.disabled = ocupado || modo !== 'nuevo';
-  editar.disabled = ocupado || !actual;
+  agregar.disabled = ocupado || modo === 'consulta';
+  editar.disabled = ocupado || modo !== 'consulta';
   eliminar.disabled = ocupado || modo !== 'consulta';
-  editar.textContent = modo === 'editar' ? 'Guardar cambios' : 'Editar';
   for (const fila of filas.rows) {
     fila.classList.toggle('seleccionada', fila.dataset.ruc === actual?.ruc);
   }
@@ -144,6 +143,8 @@ async function iniciarGestion() {
       mensaje.textContent = 'Inicie sesión con una cuenta administradora.';
       return;
     }
+    const refresco = await cliente.auth.refreshSession();
+    if (refresco.error) throw refresco.error;
     await listar();
     document.getElementById('campos-gestion').disabled = false;
     formulario.hidden = false;
@@ -164,10 +165,6 @@ formulario.addEventListener('submit', (event) => {
   if (modo === 'editar') void guardar('editar');
 });
 editar.addEventListener('click', () => {
-  if (modo === 'editar') {
-    void guardar('editar');
-    return;
-  }
   modo = 'editar';
   actualizarControles();
   nombre.focus();

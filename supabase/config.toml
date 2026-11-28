@@ -1,2 +1,5 @@
 [functions.ingreso-perfil]
 verify_jwt = false
+
+[functions.asignar-clave-perfil]
+verify_jwt = false

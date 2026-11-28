@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./usuarios.js?v=2"></script>
+  <script defer src="./usuarios.js?v=3"></script>
 </head>
 <body>
   <main class="ventana usuarios-gestion">
@@ -33,6 +33,7 @@
             <div><label for="usuario-dni">DNI</label><input id="usuario-dni" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" required></div>
             <div><label for="usuario-nombre">Nombre de usuario</label><input id="usuario-nombre" maxlength="255" required></div>
             <div><label for="usuario-iniciales">Iniciales</label><input id="usuario-iniciales" maxlength="4" required></div>
+            <div><label for="usuario-clave">Contraseña</label><input id="usuario-clave" type="password" autocomplete="new-password" minlength="8" aria-describedby="ayuda-clave"><small id="ayuda-clave">Deje el campo vacío para conservar la clave actual.</small></div>
             <div><label for="usuario-entidad">Entidad</label><select id="usuario-entidad" required></select></div>
           </div>
           <div class="acciones acciones-usuarios">

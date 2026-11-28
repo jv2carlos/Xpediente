@@ -26,6 +26,7 @@ function controles() {
 
 function seleccionar(usuario) {
   actual = usuario;
+  qs('usuario-clave').value = '';
   dni.value = usuario?.nro_dni ?? '';
   nombre.value = usuario?.nombre_usuario ?? '';
   iniciales.value = usuario?.iniciales ?? '';
@@ -77,6 +78,7 @@ async function modificar(eliminar = false) {
     mensaje.textContent = 'Complete los campos del usuario.';
     return;
   }
+  const clave = eliminar ? '' : qs('usuario-clave').value;
   ocupado = true;
   controles();
   try {
@@ -94,11 +96,26 @@ async function modificar(eliminar = false) {
     if (!autorizado) return;
     if (!eliminar) filtro.value = data.ruc;
     seleccionar(eliminar ? null : data);
+    let resultadoClave = '';
+    if (clave) {
+      try {
+        const {error} = await cliente.functions.invoke('asignar-clave-perfil', {body:{perfil:data.id, clave}});
+        if (error) {
+          let detalle = 'Vuelva a introducir la contraseña e intente actualizar.';
+          try { detalle = (await error.context.json()).mensaje || detalle; } catch {}
+          resultadoClave = 'Perfil guardado. No se confirmó la asignación de la clave. ' + detalle;
+        } else {
+          resultadoClave = 'Perfil guardado y contraseña asignada.';
+        }
+      } catch {
+        resultadoClave = 'Perfil guardado. No se pudo confirmar la contraseña.';
+      }
+    }
     try {
       await listarUsuarios();
-      mensaje.textContent = eliminar ? 'Perfil eliminado.' : 'Perfil guardado en la entidad seleccionada.';
+      mensaje.textContent = resultadoClave || (eliminar ? 'Perfil eliminado.' : 'Perfil guardado en la entidad seleccionada.');
     } catch {
-      mensaje.textContent = 'El cambio se guardó. Recargue la lista para ver el resultado.';
+      mensaje.textContent = (resultadoClave || 'Perfil guardado.') + ' Recargue la lista.';
     }
   } catch (error) {
     mensaje.textContent = error.code === '42501' ? 'La sesión no tiene permiso para modificar perfiles.'
