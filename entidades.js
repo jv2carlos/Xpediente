@@ -139,7 +139,7 @@ async function iniciarGestion() {
   try {
     const { data } = await cliente.auth.getUser();
     if (!administraEntidades(data.user)) {
-      location.replace('./index.html?abrir=entidades');
+      location.replace('./index.html?abrir=entidades&v=11');
       return;
     }
     seleccionar(null, false);
