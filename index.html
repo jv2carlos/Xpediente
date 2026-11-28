@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./sesion.js"></script>
+  <script defer src="./sesion.js?v=2"></script>
 </head>
 <body>
   <main class="ventana" id="ventana">
@@ -18,15 +18,15 @@
         <section class="entidad" aria-labelledby="titulo-entidad">
           <h2 id="titulo-entidad"><label for="ruc">Seleccione su entidad</label></h2>
           <div class="campo-accion">
-            <input id="ruc" name="ruc" type="text" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="RUC de la entidad">
-            <button id="buscar-entidad" class="buscar" type="button" aria-label="Continuar a las credenciales">…</button>
+            <select id="ruc" name="ruc"><option value="">Seleccione una entidad</option></select>
+            <button id="buscar-entidad" class="buscar" type="button" aria-label="Abrir gestión de entidades">…</button>
           </div>
         </section>
         <section class="credenciales" aria-label="Credenciales">
           <label for="correo">Usuario</label>
           <div class="campo-accion">
             <input id="correo" type="email" name="username" autocomplete="username" placeholder="Correo electrónico" required>
-            <button id="buscar-usuario" class="buscar" type="button" aria-label="Ir al campo de correo">…</button>
+            <button id="buscar-usuario" class="buscar" type="button" aria-label="Abrir gestión de usuarios">…</button>
           </div>
           <label for="clave">Ingrese clave</label>
           <input id="clave" type="password" name="password" autocomplete="current-password" required>

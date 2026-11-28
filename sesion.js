@@ -107,10 +107,22 @@ async function iniciar() {
     if (evento === 'SIGNED_OUT') mostrarAcceso();
   });
 
-  get('buscar-entidad').addEventListener('click', () => {
-    if (get('ruc').reportValidity()) get('correo').focus();
+  let destino = '';
+  function abrirGestion(pagina) {
+    destino = pagina;
+    estado.textContent = 'Inicie sesión para abrir la gestión de ' + pagina + '.';
+    get('correo').focus();
+  }
+  get('buscar-entidad').addEventListener('click', () => abrirGestion('entidades'));
+  get('buscar-usuario').addEventListener('click', () => abrirGestion('usuarios'));
+  cliente.rpc('catalogo_entidades_acceso').then(({data,error}) => {
+    const selector = get('ruc');
+    if (error) {
+      selector.options[0].textContent = 'Elegir después de iniciar sesión';
+      return;
+    }
+    for (const item of data) selector.add(new Option(item.nombre_entidad + ' · ' + item.ruc, item.ruc));
   });
-  get('buscar-usuario').addEventListener('click', () => get('correo').focus());
   acceso.addEventListener('reset', () => { estado.textContent = ''; });
 
   acceso.addEventListener('submit', async (event) => {
@@ -132,6 +144,12 @@ async function iniciar() {
         return;
       }
       await mostrarSesion(cliente, data.user, ruc);
+      if (destino) {
+        const permitido = destino === 'usuarios' ? administraUsuarios(data.user) : administraEntidades(data.user);
+        if (permitido) window.location.assign('./' + destino + '.html');
+        else estado.textContent = 'Su cuenta no tiene permiso para gestionar ' + destino + '.';
+        destino = '';
+      }
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
