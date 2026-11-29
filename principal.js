@@ -29,7 +29,7 @@ function controles() {
   form.className=modo;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
-    else input.readOnly=lectura || ocupado || input.name==='nro_procedimiento';
+    else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado'].includes(input.name);
   });
   $('guardar').disabled=lectura || ocupado;
   $('editar').disabled=!lectura || !actual || ocupado;
@@ -90,7 +90,7 @@ $('cancelar').onclick=()=>{modo='consulta';listar(actual?.id);};
 form.onsubmit=async event=>{
   event.preventDefault();
   if(ocupado||modo==='consulta'||!form.reportValidity())return;
-  const ficha=Object.fromEntries(inputs.map(x=>[x.name,x.value.trim()||null]));
+  const ficha=Object.fromEntries(inputs.filter(x=>!x.readOnly).map(x=>[x.name,x.value.trim()||null]));
   ficha.cuantia=numeroCuantia(importe.value);
   if(ficha.cuantia===null){importe.setCustomValidity('Ingrese una cuantía con hasta dos decimales.');importe.reportValidity();return;}
   ficha.tipo_procedimiento_abr=panel.tipos?.[ficha.tipo_procedimiento] || (actual?.tipo_procedimiento===ficha.tipo_procedimiento?actual.tipo_procedimiento_abr:null);
