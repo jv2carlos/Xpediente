@@ -59,3 +59,14 @@
 #cert-alta label {display:grid;gap:4px;margin-bottom:10px;}
 #cert-alta-guardar {background:#218641;color:white;}
 #cert-alta-aviso:empty {display:none;}
+
+#cert-opciones {width:min(580px,94vw);}
+.catalogo-grid {height:150px;overflow:auto;border:1px solid #b4c7d4;background:white;margin:8px 0;}
+.catalogo-grid table {width:100%;table-layout:fixed;}
+.catalogo-grid th {background:#193f62;color:white;}
+.catalogo-grid td {white-space:normal;overflow-wrap:anywhere;padding:0;}
+#cert-opciones .catalogo-grid button {display:block;width:100%;text-align:left;border:0;border-radius:0;color:inherit;background:transparent;padding:6px;}
+.catalogo-grid tr[aria-selected="true"] td {background:#d9eaf4;color:#103955;}
+.catalogo-acciones {display:flex;gap:5px;flex-wrap:wrap;}
+#catalogo-eliminar {background:#eda7ac;}
+#cert-alta button:disabled {opacity:.55;}

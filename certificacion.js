@@ -94,50 +94,100 @@
     if (urlFormato) URL.revokeObjectURL(urlFormato);
     urlFormato = null;
   };
-  let campoAlta;
-  let guardandoAlta = false;
+  const entidadAlta = $('cert-alta-entidad');
+  const nombreAlta = $('cert-alta-nombre');
+  const avisoAlta = $('cert-alta-aviso');
+  let campoAlta, tipoAlta, elegido, filasAlta = [], modoAlta = 'consulta', ocupadoAlta = false;
+  function controlesAlta() {
+    const lectura = modoAlta === 'consulta';
+    entidadAlta.disabled = ocupadoAlta;
+    nombreAlta.disabled = ocupadoAlta || lectura;
+    $('catalogo-nuevo').disabled = ocupadoAlta;
+    $('cert-alta-guardar').disabled = ocupadoAlta || lectura;
+    $('cert-alta-guardar').textContent = modoAlta === 'editar' ? 'Actualizar' : 'Guardar';
+    $('catalogo-editar').disabled = $('catalogo-eliminar').disabled = ocupadoAlta || !elegido || !lectura;
+    $('cert-volver').disabled = ocupadoAlta;
+  }
+  function seleccionarAlta(item) {
+    elegido = item;
+    modoAlta = 'consulta';
+    nombreAlta.value = item?.nombre ?? '';
+    for (const fila of $('catalogo-filas').rows) fila.setAttribute('aria-selected', String(fila.dataset.id === String(item?.id)));
+    controlesAlta();
+  }
+  function mostrarGridAlta(id) {
+    const cuerpo = $('catalogo-filas');
+    cuerpo.replaceChildren();
+    for (const item of filasAlta) {
+      const fila = cuerpo.insertRow();
+      fila.dataset.id = item.id;
+      const boton = document.createElement('button');
+      boton.type = 'button'; boton.textContent = item.nombre;
+      boton.onclick = () => { if (!ocupadoAlta) { avisoAlta.textContent = ''; seleccionarAlta(item); } };
+      fila.insertCell().append(boton);
+    }
+    seleccionarAlta(filasAlta.find(item=>item.id === id) ?? null);
+  }
+  async function gestionarAlta(accion) {
+    if (ocupadoAlta) return;
+    const previo = elegido;
+    const valor = nombreAlta.value.trim();
+    if ((accion === 'crear' || accion === 'editar') && !valor) { avisoAlta.textContent = 'Ingrese un nombre.'; return; }
+    const entidad = entidadAlta.value;
+    ocupadoAlta = true; controlesAlta();
+    avisoAlta.textContent = '';
+    try {
+      const {data,error} = await db.rpc('gestionar_catalogo_certificacion',{token,entidad,tipo:tipoAlta,accion,registro:previo?.id ?? null,anterior:previo?.nombre ?? null,valor});
+      if (error) throw error;
+      filasAlta = data.filas;
+      if (entidad === datos.ruc) {
+        const nombres = filasAlta.map(i=>i.nombre);
+        const clave = tipoAlta === 'nomenclatura' ? 'nomenclaturas' : 'dependencias';
+        const camposTipo = tipoAlta === 'nomenclatura' ? ['nomenclatura'] : ['destino','solicitante'];
+        const seleccion = camposTipo.map(c=>campos[c].value);
+        const nuevo = filasAlta.find(i=>i.id === data.id)?.nombre;
+        datos[clave] = nombres;
+        if (accion === 'editar' && datos.solicitud && nuevo !== previo.nombre) {
+          const usados = camposTipo.filter(c=>datos.solicitud[c]?.toUpperCase() === previo.nombre.toUpperCase());
+          if (usados.length) datos.solicitud.version++;
+          for (const c of usados) datos.solicitud[c] = nuevo;
+        }
+        opcionesCert();
+        camposTipo.forEach((c,i)=>{
+          if (accion === 'editar' && seleccion[i] === previo.nombre) campos[c].value = nuevo;
+        });
+        if (editando && accion === 'crear') campos[campoAlta].value = nuevo;
+      }
+      mostrarGridAlta(accion === 'eliminar' ? null : data.id);
+      avisoAlta.textContent = {crear:'Registro guardado.',editar:'Registro actualizado.',eliminar:'Registro eliminado.',listar:filasAlta.length ? '' : 'Esta entidad aún no tiene registros.'}[accion];
+    } catch (error) {
+      avisoAlta.textContent = error.code === '23503' && accion === 'eliminar' ? 'No se puede eliminar: ya se usa en una solicitud de certificación.' :
+        error.code === '23505' ? 'Ya existe ese nombre en esta entidad.' :
+        error.code === '40001' ? 'El registro cambió. Vuelva a abrir el catálogo.' : 'No se pudo completar la operación.';
+    } finally { ocupadoAlta = false; controlesAlta(); }
+  }
+  async function cargarAlta() {
+    filasAlta = []; mostrarGridAlta(null);
+    await gestionarAlta('listar');
+  }
   for (const boton of formulario.querySelectorAll('[data-lista]')) {
     boton.onclick = () => {
       campoAlta = boton.dataset.lista;
-      const nomenclatura = campoAlta === 'nomenclatura';
-      $('cert-lista-titulo').textContent = nomenclatura ? 'Crear nomenclatura' : 'Crear dependencia';
-      $('cert-alta-etiqueta').textContent = nomenclatura ? 'Nomenclatura' : 'Nombre de la dependencia';
-      $('cert-alta-entidad').replaceChildren(...datos.entidades_catalogo.map(e => new Option(e.nombre + ' · ' + e.ruc,e.ruc)));
-      $('cert-alta-entidad').value = datos.ruc;
-      $('cert-alta-nombre').value = '';
-      $('cert-alta-aviso').textContent = '';
-      selector.showModal();
-      $('cert-alta-nombre').focus();
+      tipoAlta = campoAlta === 'nomenclatura' ? 'nomenclatura' : 'dependencia';
+      const nomen = tipoAlta === 'nomenclatura';
+      $('cert-lista-titulo').textContent = nomen ? 'Nomenclaturas por entidad' : 'Dependencias por entidad';
+      $('catalogo-columna').textContent = $('cert-alta-etiqueta').textContent = nomen ? 'Nomenclatura' : 'Nombre de la dependencia';
+      entidadAlta.replaceChildren(...datos.entidades_catalogo.map(e=>new Option(e.nombre + ' · ' + e.ruc,e.ruc)));
+      entidadAlta.value = datos.ruc;
+      selector.showModal(); cargarAlta();
     };
   }
-  selector.oncancel = e => { if (guardandoAlta) e.preventDefault(); };
-  $('cert-alta').onsubmit = async e => {
-    e.preventDefault();
-    if (guardandoAlta) return;
-    const entidad = $('cert-alta-entidad').value;
-    const tipo = campoAlta === 'nomenclatura' ? 'nomenclatura' : 'dependencia';
-    const valor = $('cert-alta-nombre').value.trim();
-    if (!valor) { $('cert-alta-aviso').textContent = 'Ingrese un nombre.'; return; }
-    guardandoAlta = true;
-    for (const control of $('cert-alta').elements) control.disabled = true;
-    try {
-      const {data:nombre,error} = await db.rpc('crear_opcion_certificacion',{token,entidad,tipo,valor});
-      if (error) throw error;
-      if (entidad === datos.ruc) {
-        const lista = tipo === 'nomenclatura' ? datos.nomenclaturas : datos.dependencias;
-        if (!lista.includes(nombre)) lista.push(nombre);
-        lista.sort((a,b)=>a.localeCompare(b,'es'));
-        opcionesCert();
-        if (editando) campos[campoAlta].value = nombre;
-      }
-      selector.close();
-      $('cert-aviso').textContent = 'Opción guardada para ' + datos.entidades_catalogo.find(e => e.ruc === entidad).nombre + '.';
-    } catch { $('cert-alta-aviso').textContent = 'No se pudo guardar la opción para la entidad seleccionada.'; }
-    finally {
-      guardandoAlta = false;
-      for (const control of $('cert-alta').elements) control.disabled = false;
-    }
-  };
+  entidadAlta.onchange = cargarAlta;
+  $('catalogo-nuevo').onclick = () => { seleccionarAlta(null); modoAlta = 'crear'; avisoAlta.textContent = ''; controlesAlta(); nombreAlta.focus(); };
+  $('catalogo-editar').onclick = () => { modoAlta = 'editar'; avisoAlta.textContent = ''; controlesAlta(); nombreAlta.focus(); };
+  $('cert-alta').onsubmit = e => { e.preventDefault(); if (modoAlta !== 'consulta') gestionarAlta(modoAlta); };
+  $('catalogo-eliminar').onclick = () => { if (elegido && confirm('¿Eliminar «' + elegido.nombre + '» de esta entidad?')) gestionarAlta('eliminar'); };
+  selector.oncancel = e => { if (ocupadoAlta) e.preventDefault(); };
   $('cert-volver').onclick = () => selector.close();
   formulario.onsubmit = async evento => {
     evento.preventDefault();

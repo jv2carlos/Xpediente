@@ -8,8 +8,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
   <script defer src="./principal.js?v=30"></script>
-  <link rel="stylesheet" href="./certificacion.css?v=32">
-  <script defer src="./formato-certificacion.js?v=32"></script>
+  <link rel="stylesheet" href="./certificacion.css?v=33">
+  <script defer src="./formato-certificacion.js?v=33"></script>
   <script defer src="./certificacion.js?v=31"></script>
 </head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
@@ -43,9 +43,10 @@
 <dialog id="cert-opciones" aria-labelledby="cert-lista-titulo">
   <h3 id="cert-lista-titulo"></h3>
   <form id="cert-alta"><label>Entidad<select id="cert-alta-entidad" required></select></label>
+    <div class="catalogo-grid"><table aria-label="Registros de la entidad"><thead><tr><th id="catalogo-columna" scope="col">Nombre</th></tr></thead><tbody id="catalogo-filas"></tbody></table></div>
     <label><span id="cert-alta-etiqueta"></span><input id="cert-alta-nombre" required maxlength="500"></label>
     <p id="cert-alta-aviso" role="status"></p>
-    <div><button type="submit" id="cert-alta-guardar">Guardar</button><button type="button" id="cert-volver">Volver</button></div>
+    <div class="catalogo-acciones"><button type="button" id="catalogo-nuevo">Nuevo</button><button type="submit" id="cert-alta-guardar">Guardar</button><button type="button" id="catalogo-editar">Editar</button><button type="button" id="catalogo-eliminar">Eliminar</button><button type="button" id="cert-volver">Volver</button></div>
   </form>
 </dialog>
 <dialog id="cert-previa" aria-labelledby="previa-titulo">
