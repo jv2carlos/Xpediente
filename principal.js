@@ -182,11 +182,15 @@ function controlesNomen() {
   $('nomen-editar').textContent = accionNomen === 'editar' ? 'Actualizar' : 'Editar';
   $('nomen-eliminar').disabled = cargandoNomen || !lectura || !fichaNomen;
 }
+function correlativoActual(item) {
+  const numero = Math.max(0, Number(item.correlativo) - 1);
+  return item.abr + '-' + numero;
+}
 function seleccionarNomen(item) {
   fichaNomen = item;
   accionNomen = 'consulta';
   $('abr-tipo').value = item?.abr ?? '';
-  $('contador-tipo').value = item?.correlativo ?? '';
+  $('contador-tipo').value = gestionTipos && item ? correlativoActual(item) : '';
   nombreNomen.value = item?.nombre ?? '';
   for (const fila of $('nomen-filas').rows) fila.setAttribute('aria-selected',String(fila.dataset.id === String(item?.id)));
   controlesNomen();
@@ -202,7 +206,7 @@ function dibujarNomen(filas,id) {
     boton.onclick = () => { if (!cargandoNomen) { avisoNomen.textContent=''; seleccionarNomen(item); } };
     fila.insertCell().append(boton);
     if (gestionTipos) {
-      for (const valor of [item.abr,item.correlativo]) {
+      for (const valor of [item.abr,correlativoActual(item)]) {
         const celda = fila.insertCell();
         celda.className = 'tipo-detalle';
         celda.textContent = valor;
