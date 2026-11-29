@@ -37,3 +37,16 @@
 #cert-lista button { text-align:left; background:white; }
 @media(max-width:620px){ .cert-fila {grid-template-columns:1fr 1.6fr;} #cert-form {grid-template-columns:1fr;} .cert-acciones {flex-direction:row;flex-wrap:wrap;} .cert-acciones button {flex:1;} }
 @media print { body:has(#cert[open]) > main {display:none;} #cert[open] {position:static;display:block;width:100%;max-height:none;margin:0;overflow:visible;} #cert button,#cert .cert-acciones,#cert-modo,#cert-aviso {display:none;} #cert-form {display:block;} #cert textarea {resize:none;} }
+
+#cert-previa {width:min(1020px,100%); height:min(96dvh,1100px); max-width:100%; max-height:100dvh; padding:0; border:1px solid #476d8e; color:#183f61; background:#e8f3f8; font:14px Arial,sans-serif;}
+#cert-previa[open] { display:flex; flex-direction:column; }
+#cert-previa::backdrop {background:#142b3c88;}
+.previa-titulo {padding:12px 15px; min-height:56px; display:flex; justify-content:space-between; align-items:center; color:white; background:#193f62;}
+#cert-previa h2 {margin:0; padding:0; background:none; color:white; font:20px Arial,sans-serif;}
+.previa-titulo button {background:none; color:white; border:0; font-size:24px; padding:0 6px;}
+.previa-acciones {padding:14px 16px;}
+.previa-acciones p {margin:8px 0 10px;}
+.previa-acciones button {color:white; background:#193f62; padding:10px 15px; margin-right:5px; margin-bottom:6px; border:1px solid #a1b7c6; border-radius:4px;}
+#previa-volver {background:#be2929;}
+#previa-abrir {display:block; width:fit-content; margin-top:5px; color:#183f61;}
+#previa-hoja {width:100%; flex:1; min-height:0; border:0; background:#dae3eb;}

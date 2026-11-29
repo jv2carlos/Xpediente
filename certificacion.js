@@ -54,7 +54,32 @@
     editando = true; controlesCert(); campos.informe.focus();
   };
   $('cert-editar').onclick = () => { editando = true; controlesCert(); campos.informe.focus(); };
-  $('cert-imprimir').onclick = () => window.print();
+  const previa = $('cert-previa');
+  const hoja = $('previa-hoja');
+  let urlFormato;
+  $('cert-imprimir').onclick = () => {
+    if (!datos?.solicitud || editando || esperando || actual?.id !== registro) return;
+    const formato = formatoCertificacion(actual, datos.solicitud, panel);
+    urlFormato = URL.createObjectURL(new Blob([formato.html], {type:'text/html;charset=utf-8'}));
+    $('previa-informe').textContent = 'Informe N° ' + formato.informe;
+    $('previa-abrir').href = urlFormato;
+    $('previa-imprimir').disabled = true;
+    hoja.onload = () => { if (urlFormato && hoja.contentDocument?.querySelector('.papel')) $('previa-imprimir').disabled = false; };
+    hoja.src = urlFormato;
+    previa.showModal();
+  };
+  $('previa-imprimir').onclick = () => {
+    hoja.contentWindow.focus();
+    hoja.contentWindow.print();
+  };
+  $('previa-x').onclick = $('previa-volver').onclick = () => previa.close();
+  previa.onclose = () => {
+    hoja.onload = null;
+    hoja.removeAttribute('src');
+    $('previa-abrir').removeAttribute('href');
+    if (urlFormato) URL.revokeObjectURL(urlFormato);
+    urlFormato = null;
+  };
   for (const boton of formulario.querySelectorAll('[data-lista]')) {
     boton.onclick = () => {
       const nombre = boton.dataset.lista;

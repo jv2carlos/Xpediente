@@ -1,0 +1,44 @@
+function formatoCertificacion(expediente, solicitud, panel) {
+  const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cantidad = n => n == null || n === '' ? '' : new Intl.NumberFormat('es-PE', {minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+  const informe = [solicitud.informe, solicitud.nomenclatura].filter(Boolean).join('-');
+  const fecha = solicitud.fecha.split('-').reverse().join('/');
+  const convocatorias = ['PRIMERA','SEGUNDA','TERCERA','CUARTA','QUINTA','SEXTA','SETIMA','OCTAVA','NOVENA','DECIMA'];
+  const convocatoria = String(expediente.convocatoria ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace('SEPTIMA','SETIMA');
+  const ronda = convocatorias.indexOf(convocatoria) + 1;
+  const codigo = [expediente.nro_procedimiento, String(expediente.fecha_recepcion || solicitud.fecha).slice(0,4),panel.entidad,ronda || expediente.convocatoria].filter(v=>v!=null && v!=='').join('-');
+  const tipo = escapar(expediente.tipo_procedimiento);
+  const den = escapar(expediente.denominacion);
+  const cuantia = cantidad(expediente.cuantia);
+  const fila = (n, titulo, valor, clase='') => `<tr class="grupo"><th class="num">${n}</th><th class="rotulo">${titulo}</th><td colspan="8" class="${clase}">${valor}</td></tr>`;
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Informe ${escapar(informe)} · Solicitud de Certificación</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{background:#d9e2eb;font:9pt Arial,sans-serif;color:#111}.papel{width:210mm;min-height:297mm;margin:16px auto;padding:9mm 11mm 15mm 13mm;background:white;box-shadow:0 2px 14px #71819640}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:8pt}td,th{border:1px solid #252525;padding:3px 2px;overflow-wrap:anywhere;text-align:left;vertical-align:middle}tr{break-inside:avoid}.lila,.num,.rotulo{background:#efdef6}.num,.rotulo{vertical-align:top;font-weight:bold}.num,.centro{text-align:center}.amarillo{background:#ffffa0}.titulo{background:#dfbce9;color:#9b1219;text-align:center;font-size:10pt;position:relative;padding:5px 8%}.autor{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:5.5pt;color:#161616}.subtitulo{text-align:center;background:#efdef6;font-size:11pt;padding:7px}.grupo>td,.grupo>th{border-top:2px solid #555}.descripcion{height:15mm}.objeto{height:18mm}.procedimiento{height:10mm;font-size:11pt}.derecha{text-align:right}.moneda{font-size:7.5pt}.importe{font-size:10pt;font-weight:bold}.nota{font-size:7pt}.nota,.valor{background:#fff}.concepto{font-weight:bold;background:#efdef6}.renglon{height:6mm}.tipo{font-size:8pt}
+@page{size:A4 portrait;margin:0}
+@media print{html,body{background:white}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.papel{width:100%;min-height:0;margin:0;padding:9mm 11mm 15mm 13mm;box-shadow:none}}
+@media screen and (max-width:830px){.papel{width:calc(100% - 20px);min-height:calc((100vw - 20px)*1.414);padding:4% 5%;margin:10px auto}table{font-size:clamp(6px,1.25vw,10.7px)}}
+</style></head><body><main class="papel"><table aria-label="Solicitud de certificación de crédito presupuestario">
+<colgroup>${[3.5,29,8.5,10.5,9.5,9,8,8,7,7].map(w=>'<col style="width:'+w+'%">').join('')}</colgroup>
+<thead><tr><th colspan="10" class="titulo">SOLICITUD DE CERTIFICACIÓN DE CRÉDITO PRESUPUESTARIO.<span class="autor">${escapar(String(panel.nombre || '').trim().split(/\s+/)[0])}</span></th></tr>
+<tr><th colspan="10" class="subtitulo">${tipo} N° ${escapar(codigo)}</th></tr></thead><tbody>
+<tr><th rowspan="2" class="num">1</th><th rowspan="2" class="rotulo">DATOS DEL DOCUMENTO</th><th colspan="4" class="lila derecha">INFORME N°</th><td colspan="4" class="amarillo"><b>${escapar(informe)}</b></td></tr>
+<tr><td colspan="4" class="lila derecha">Fecha</td><td colspan="4" class="amarillo centro"><b>${escapar(fecha)}</b></td></tr>
+${fila(2,'DEPENDENCIA A LA QUE SE DIRIGE LA SOLICITUD',escapar(solicitud.destino),'amarillo')}
+${fila(3,'DEPENDENCIA QUE SOLICITA',escapar(solicitud.solicitante),'amarillo')}
+${fila(4,'DENOMINACIÓN DE LA CONVOCATORIA',den,'descripcion')}
+${fila(6,'OBJETO DE LA SOLICITUD','Emisión de la certificación del crédito presupuestario para: '+den,'objeto')}
+<tr class="grupo moneda"><th rowspan="2" class="num">7</th><th rowspan="2" class="rotulo">CUANTÍA DE LA CONTRATACIÓN</th><td class="lila">MONEDA</td><td class="lila derecha">Soles</td><td class="centro">◉</td><td class="lila derecha">Dólares</td><td class="centro">○</td><td class="lila derecha">Otra:</td><td colspan="2" class="centro">○</td></tr>
+<tr><td class="lila">CUANTÍA</td><td colspan="7" class="importe">${cuantia}</td></tr>
+<tr class="grupo"><th rowspan="2" class="num">8</th><th colspan="9" class="lila centro tipo">TIPO DE PROCEDIMIENTO DE SELECCIÓN</th></tr>
+<tr><th colspan="9" class="centro procedimiento">${tipo}</th></tr>
+${fila(9,'DENOMINACIÓN DEL ÁREA USUARIA',den,'descripcion')}
+${fila(10,'NÚMERO DE REFERENCIA EN EL PAC',escapar(expediente.nro_ref_pac),'centro renglon')}
+${fila(12,'PLAZO DE ENTREGA / PRESTACIÓN / EJECUCIÓN',expediente.plazo_entrega==null?'':'<b>'+escapar(expediente.plazo_entrega)+' DÍAS</b>','centro')}
+<tr class="grupo"><th rowspan="2" class="num">13</th><td colspan="9" class="nota">TRATÁNDOSE DE EJECUCIONES CONTRACTUALES QUE SE DEVENGUEN TOTAL O PARCIALMENTE EN EL AÑO FISCAL EN QUE SE PRODUCE LA CONVOCATORIA, SE DEBE PRECISAR EL MONTO TOTAL O PARCIAL DE LOS RECURSOS QUE SE REQUIEREN</td></tr>
+<tr><td class="concepto">AÑO DE LA CERTIFICACIÓN</td><td colspan="2" class="centro"><b>${escapar(solicitud.fecha.slice(0,4))}</b></td><td colspan="3" class="concepto">CUANTÍA DE LA CERTIFICACIÓN</td><td colspan="3" class="derecha importe">${cuantia}</td></tr>
+<tr class="grupo"><th rowspan="3" class="num">14</th><td colspan="9" class="nota">TRATÁNDOSE DE EJECUCIONES CONTRACTUALES QUE SUPEREN EL AÑO FISCAL TOTAL O PARCIALMENTE, SE DEBE PRECISAR ADICIONALMENTE EL AÑO O LOS AÑOS SIGUIENTES Y MONTO(S) DE LOS RECURSOS QUE SE REQUIEREN</td></tr>
+<tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo centro">${escapar(solicitud.anio)}</td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo derecha">${cantidad(solicitud.monto)}</td></tr>
+<tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo"></td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo"></td></tr>
+</tbody></table></main></body></html>`;
+  return {html,informe};
+}

@@ -8,8 +8,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
   <script defer src="./principal.js?v=30"></script>
-  <link rel="stylesheet" href="./certificacion.css?v=30">
-  <script defer src="./certificacion.js?v=30"></script>
+  <link rel="stylesheet" href="./certificacion.css?v=31">
+  <script defer src="./formato-certificacion.js?v=31"></script>
+  <script defer src="./certificacion.js?v=31"></script>
 </head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"></div>
@@ -40,4 +41,13 @@
   </div>
 </dialog>
 <dialog id="cert-opciones" aria-labelledby="cert-lista-titulo"><h3 id="cert-lista-titulo"></h3><div id="cert-lista"></div><button type="button" id="cert-volver">Volver</button></dialog>
-</body></html>
+<dialog id="cert-previa" aria-labelledby="previa-titulo">
+  <div class="previa-titulo"><h2 id="previa-titulo">Vista previa · Solicitud de Certificación</h2><button type="button" id="previa-x" aria-label="Cerrar vista previa">×</button></div>
+  <div class="previa-acciones"><strong id="previa-informe"></strong>
+    <p>Revisa el formato y presiona Imprimir / Guardar PDF. Usa papel A4, orientación vertical y sin encabezados ni pies del navegador.</p>
+    <button type="button" id="previa-imprimir" disabled>Imprimir / Guardar PDF</button>
+    <button type="button" id="previa-volver">Volver a la solicitud</button>
+    <a id="previa-abrir" target="_self">Abrir formato en esta pestaña</a>
+  </div>
+  <iframe id="previa-hoja" title="Formato A4 de la solicitud de certificación"></iframe>
+</dialog></body></html>
