@@ -24,3 +24,18 @@ textarea[name="denominacion"] { text-transform: uppercase; }
   border: 1px solid #fff;
 }
 .botones button { min-width: 0; }
+
+.layout > section { min-width: 0; }
+.tabla table { table-layout: fixed; }
+.tabla th, .tabla td { overflow: hidden; text-overflow: ellipsis; }
+.tabla th { white-space: normal; overflow-wrap: anywhere; }
+.tabla th:nth-child(1) { width: 8%; }
+.tabla th:nth-child(2) { width: 8%; }
+.tabla th:nth-child(3) { width: 13%; }
+.tabla th:nth-child(4) { width: 25%; }
+.tabla th:nth-child(5) { width: 13%; }
+.tabla th:nth-child(6) { width: 15%; }
+.tabla th:nth-child(7) { width: 11%; }
+.tabla th:nth-child(8) { width: 7%; }
+.tabla { scroll-padding-top: 3em; }
+.pie .id-registro { flex: 0 0 8ch; min-width: 0; }

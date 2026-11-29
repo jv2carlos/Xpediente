@@ -78,10 +78,32 @@ function listar(preferido) {
   actual=filas.find(r=>r.id===preferido) || filas[0] || null;
   $('filas').replaceChildren();
   for(const r of filas) {
-    const tr=$('filas').insertRow();tr.tabIndex=0;tr.classList.toggle('elegida',r===actual);
+    const tr=$('filas').insertRow();tr.tabIndex=r===actual?0:-1;tr.classList.toggle('elegida',r===actual);
     for(const campo of columnas) tr.insertCell().textContent=campo==='cuantia' && r[campo]!=null ? moneda.format(r[campo]) : r[campo]??'';
-    const elegir=()=>{if(modo!=='consulta'||ocupado)return;actual=r;for(const row of $('filas').rows)row.classList.toggle('elegida',row===tr);mostrar(r);};
-    tr.onclick=elegir;tr.onkeydown=e=>{if(e.key==='Enter')elegir();};
+    tr.onclick = () => {
+      if (modo !== 'consulta' || ocupado) return;
+      const previa = $('filas').querySelector('.elegida');
+      if (previa) {
+        previa.classList.remove('elegida');
+        previa.tabIndex = -1;
+      }
+      actual = r;
+      tr.classList.add('elegida');
+      tr.tabIndex = 0;
+      tr.focus({preventScroll:true});
+      mostrar(r);
+    };
+    tr.onkeydown = evento => {
+      if (modo !== 'consulta' || ocupado) return;
+      if (evento.key === 'Enter') return tr.click();
+      if (evento.key !== 'ArrowDown' && evento.key !== 'ArrowUp') return;
+      evento.preventDefault();
+      const siguiente = evento.key === 'ArrowDown' ? tr.nextElementSibling : tr.previousElementSibling;
+      if (siguiente) {
+        siguiente.click();
+        siguiente.scrollIntoView({block:'nearest', inline:'nearest'});
+      }
+    };
   }
   mostrar(actual);
   $('estado').textContent=filas.length?'':texto?'Sin coincidencias.':'Aún no tiene procedimientos registrados.';
