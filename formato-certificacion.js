@@ -14,6 +14,13 @@ function formatoCertificacion(expediente, solicitud, panel) {
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Informe ${escapar(informe)} · Solicitud de Certificación</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0}body{background:#d9e2eb;font:9pt Arial,sans-serif;color:#111}.papel{width:210mm;min-height:297mm;margin:16px auto;padding:9mm 11mm 15mm 13mm;background:white;box-shadow:0 2px 14px #71819640}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:8pt}td,th{border:1px solid #252525;padding:3px 2px;overflow-wrap:anywhere;text-align:left;vertical-align:middle}tr{break-inside:avoid}.lila,.num,.rotulo{background:#efdef6}.num,.rotulo{vertical-align:top;font-weight:bold}.num,.centro{text-align:center}.amarillo{background:#ffffa0}.titulo{background:#dfbce9;color:#9b1219;text-align:center;font-size:10pt;position:relative;padding:5px 8%}.autor{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:5.5pt;color:#161616}.subtitulo{text-align:center;background:#efdef6;font-size:11pt;padding:7px}.grupo>td,.grupo>th{border-top:2px solid #555}.descripcion{height:15mm}.objeto{height:18mm}.procedimiento{height:10mm;font-size:11pt}.derecha{text-align:right}.moneda{font-size:7.5pt}.importe{font-size:10pt;font-weight:bold}.nota{font-size:7pt}.nota,.valor{background:#fff}.concepto{font-weight:bold;background:#efdef6}.renglon{height:6mm}.tipo{font-size:8pt}
+.pie-certificacion {break-inside:avoid;}
+.pie-certificacion .num,.rotulo-firma {background:#ccecf8;}
+.espacio-firma {height:32mm;background:white;}
+.rotulo-firma {text-align:center;font-size:8pt;}
+.aviso-titulo,.aviso-texto {color:#0000c0;background:white;font-size:7.5pt;}
+.aviso-titulo {padding:2px 3mm;}
+.aviso-texto {line-height:1.28;padding:2mm 1mm;}
 @page{size:A4 portrait;margin:0}
 @media print{html,body{background:white}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.papel{width:100%;min-height:0;margin:0;padding:9mm 11mm 15mm 13mm;box-shadow:none}}
 @media screen and (max-width:830px){.papel{width:calc(100% - 20px);min-height:calc((100vw - 20px)*1.414);padding:4% 5%;margin:10px auto}table{font-size:clamp(6px,1.25vw,10.7px)}}
@@ -39,6 +46,12 @@ ${fila(12,'PLAZO DE ENTREGA / PRESTACIÓN / EJECUCIÓN',expediente.plazo_entrega
 <tr class="grupo"><th rowspan="3" class="num">14</th><td colspan="9" class="nota">TRATÁNDOSE DE EJECUCIONES CONTRACTUALES QUE SUPEREN EL AÑO FISCAL TOTAL O PARCIALMENTE, SE DEBE PRECISAR ADICIONALMENTE EL AÑO O LOS AÑOS SIGUIENTES Y MONTO(S) DE LOS RECURSOS QUE SE REQUIEREN</td></tr>
 <tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo centro">${escapar(solicitud.anio)}</td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo derecha">${cantidad(solicitud.monto)}</td></tr>
 <tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo"></td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo"></td></tr>
+</tbody>
+<tbody class="pie-certificacion">
+<tr class="grupo"><th rowspan="2" class="num">15</th><td colspan="9" class="espacio-firma" aria-label="Espacio para la firma"></td></tr>
+<tr><th colspan="9" class="rotulo-firma">NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE<br>DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES</th></tr>
+<tr class="grupo"><th colspan="10" class="aviso-titulo">IMPORTANTE:</th></tr>
+<tr><td colspan="10" class="aviso-texto">De conformidad con lo contemplado en el numeral 41.4 del artículo 41 del Decreto Legislativo N° 1440, Decreto Legislativo del Sistema Nacional de Presupuesto Público, <em>“En el caso de ejecuciones contractuales que superen el año fiscal, adicionalmente a la certificación del crédito presupuestario correspondiente al año fiscal en curso, el responsable de la administración del presupuesto de la unidad ejecutora, emite y suscribe la previsión presupuestaria, la cual constituye un documento que garantiza la disponibilidad de los recursos suficientes para atender el pago de las obligaciones en los años fiscales subsiguientes”.</em></td></tr>
 </tbody></table></main></body></html>`;
   return {html,informe};
 }
