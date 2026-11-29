@@ -156,7 +156,7 @@ async function iniciar() {
         return;
       }
       sessionStorage.setItem('xped-perfil',token);
-      location.assign('./principal.html?v=41');
+      location.assign('./principal.html?v=42');
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
@@ -196,7 +196,7 @@ async function iniciar() {
       if (permitido) location.replace(destino === 'usuarios' ? './usuarios.html?v=20' : './entidades.html?v=17');
       else pedirClave(destino);
     }
-    else if (token) location.replace('./principal.html?v=41');
+    else if (token) location.replace('./principal.html?v=42');
     else estado.textContent = '';
     ingresar.disabled = false;
   } catch {

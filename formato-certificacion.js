@@ -7,7 +7,7 @@ function formatoCertificacion(expediente, solicitud, panel) {
   const convocatorias = ['PRIMERA','SEGUNDA','TERCERA','CUARTA','QUINTA','SEXTA','SETIMA','OCTAVA','NOVENA','DECIMA'];
   const convocatoria = String(expediente.convocatoria ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace('SEPTIMA','SETIMA');
   const ronda = convocatorias.indexOf(convocatoria) + 1;
-  const codigo = [expediente.nro_procedimiento, String(expediente.fecha_recepcion || solicitud.fecha).slice(0,4),panel.entidad,ronda || expediente.convocatoria].filter(v=>v!=null && v!=='').join('-');
+  const codigo = [expediente.nro_procedimiento, expediente.anio_expediente ?? String(expediente.fecha_recepcion || solicitud.fecha).slice(0,4),panel.entidad,ronda || expediente.convocatoria].filter(v=>v!=null && v!=='').join('-');
   const tipo = escapar(expediente.tipo_procedimiento);
   const den = escapar(expediente.denominacion);
   const cuantia = cantidad(expediente.cuantia);
