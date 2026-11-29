@@ -79,7 +79,18 @@ function listar(preferido) {
   $('filas').replaceChildren();
   for(const r of filas) {
     const tr=$('filas').insertRow();tr.tabIndex=r===actual?0:-1;tr.classList.toggle('elegida',r===actual);
-    for(const campo of columnas) tr.insertCell().textContent=campo==='cuantia' && r[campo]!=null ? moneda.format(r[campo]) : r[campo]??'';
+    for (const campo of columnas) {
+      const celda = tr.insertCell();
+      const valor = r[campo];
+      if (campo === 'tipo_procedimiento_abr' || campo === 'cuantia') {
+        const texto = document.createElement('span');
+        texto.className = 'valor-destacado';
+        texto.textContent = campo === 'cuantia' && valor != null ? moneda.format(valor) : valor ?? '';
+        celda.append(texto);
+      } else {
+        celda.textContent = valor ?? '';
+      }
+    }
     tr.onclick = () => {
       if (modo !== 'consulta' || ocupado) return;
       const previa = $('filas').querySelector('.elegida');

@@ -51,7 +51,7 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .tabla { scroll-padding-top: 3em; }
 .pie .id-registro { flex: 0 0 8ch; min-width: 0; }
 
-.tabla th { background: #982493; color: #fff; border-color: #c27bbd; }
+.tabla th { background: #51104f; color: #fff; border-color: #c27bbd; }
 .tabla td {
   background: #fff;
   color: #29232b;
@@ -59,11 +59,19 @@ textarea[name="denominacion"] { text-transform: uppercase; }
   border-bottom-color: #dc55d5;
 }
 .tabla tbody tr:nth-child(odd) td { background: #f1d1ed; }
-.tabla td:first-child, .tabla td:nth-child(5) { color: #af101c; }
+.tabla td:first-child, .tabla td:nth-child(5) { color: #780915; }
 .tabla tbody tr.elegida td {
-  background: #e9b7e2;
+  background: #41203f;
+  color: #fff;
   box-shadow: inset 0 1px #84217e, inset 0 -1px #84217e;
 }
 .tabla tbody tr.elegida td:first-child {
   box-shadow: inset 3px 0 #84217e, inset 0 1px #84217e, inset 0 -1px #84217e;
+}
+
+.tabla .valor-destacado { color: #780915; }
+.tabla .elegida .valor-destacado {
+  background-color: #f5dfe9;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #f5dfe9;
 }
