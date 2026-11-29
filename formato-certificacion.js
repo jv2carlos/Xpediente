@@ -23,6 +23,7 @@ function formatoCertificacion(expediente, solicitud, panel) {
 .aviso-titulo,.aviso-texto {color:#0000c0;background:white;font-size:7.5pt;}
 .aviso-titulo {padding:2px 3mm;}
 .aviso-texto {line-height:1.28;padding:2mm 1mm;}
+.monto-prevision{font-size:15px}
 @page{size:A4 portrait;margin:0}
 @media print{html,body{background:white}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.papel{width:100%;min-height:0;margin:0;padding:9mm 11mm 15mm 13mm;box-shadow:none}}
 @media screen and (max-width:830px){.papel{width:calc(100% - 20px);min-height:calc((100vw - 20px)*1.414);padding:4% 5%;margin:10px auto}table{font-size:clamp(6px,1.25vw,10.7px)}}
@@ -46,7 +47,7 @@ ${fila('PLAZO DE ENTREGA / PRESTACIÓN / EJECUCIÓN',expediente.plazo_entrega==n
 <tr class="grupo"><th rowspan="2" class="num">${++numeral}</th><td colspan="9" class="nota">TRATÁNDOSE DE EJECUCIONES CONTRACTUALES QUE SE DEVENGUEN TOTAL O PARCIALMENTE EN EL AÑO FISCAL EN QUE SE PRODUCE LA CONVOCATORIA, SE DEBE PRECISAR EL MONTO TOTAL O PARCIAL DE LOS RECURSOS QUE SE REQUIEREN</td></tr>
 <tr><td class="concepto">AÑO DE LA CERTIFICACIÓN</td><td colspan="2" class="centro"><b>${anioCertificacion}</b></td><td colspan="3" class="concepto">CUANTÍA DE LA CERTIFICACIÓN</td><td colspan="3" class="derecha importe">${cuantia}</td></tr>
 <tr class="grupo"><th rowspan="3" class="num">${++numeral}</th><td colspan="9" class="nota">TRATÁNDOSE DE EJECUCIONES CONTRACTUALES QUE SUPEREN EL AÑO FISCAL TOTAL O PARCIALMENTE, SE DEBE PRECISAR ADICIONALMENTE EL AÑO O LOS AÑOS SIGUIENTES Y MONTO(S) DE LOS RECURSOS QUE SE REQUIEREN</td></tr>
-<tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo centro">${escapar(solicitud.anio)}</td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo derecha">${cantidad(solicitud.monto)}</td></tr>
+<tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo centro">${escapar(solicitud.anio)}</td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo derecha monto-prevision">${cantidad(solicitud.monto)}</td></tr>
 <tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo"></td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo"></td></tr>
 </tbody>
 <tbody class="pie-certificacion">

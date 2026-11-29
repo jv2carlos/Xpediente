@@ -196,6 +196,12 @@
     esperando = true; controlesCert();
     try {
       datos = await consultar(ficha);
+      if (actual?.id === registro) {
+        actual.etapa_seleccion = datos.etapa_seleccion;
+        actual.fecha_estado = datos.fecha_estado;
+        if (actual.version_ficha + 1 === datos.version_ficha) actual.version_ficha = datos.version_ficha;
+        mostrar(actual);
+      }
       llenar(datos.solicitud);
       editando = false;
       $('cert-aviso').textContent = 'Solicitud guardada.';
