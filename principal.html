@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./principal.css?v=44">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./principal.js?v=47"></script>
+  <script defer src="./principal.js?v=48"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=42"></script>
   <script defer src="./certificacion.js?v=39"></script>
@@ -30,7 +30,7 @@
       <div class="nomen-pie"><span id="nomen-total"></span><button type="button" id="nomen-nuevo">+ Nuevo</button></div>
     </section>
     <form id="form-nomen"><label for="nombre-nomen">Nomenclatura</label><input id="nombre-nomen" required maxlength="150" autocomplete="off" disabled>
-      <div id="extras-tipo" hidden><label for="abr-tipo">Abreviatura</label><input id="abr-tipo" maxlength="255" required disabled><label for="contador-tipo">Correlativo actual</label><input id="contador-tipo" readonly></div>
+      <div id="extras-tipo" hidden><label for="abr-tipo">Abreviatura</label><input id="abr-tipo" maxlength="255" required disabled><label for="contador-tipo">Correlativo actual</label><input id="contador-tipo" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="10" required disabled></div>
       <div class="nomen-acciones"><button type="submit" id="nomen-guardar" disabled>Guardar</button><button type="button" id="nomen-editar" disabled>Editar</button><button type="button" id="nomen-eliminar" disabled>Eliminar</button></div>
     </form>
   </div><p id="aviso-nomen" role="status"></p>

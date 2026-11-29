@@ -173,7 +173,7 @@ let fichaNomen = null, accionNomen = 'consulta', cargandoNomen = false;
 
 function controlesNomen() {
   const lectura = accionNomen === 'consulta';
-  $('abr-tipo').disabled = !gestionTipos || cargandoNomen || lectura;
+  $('contador-tipo').disabled = $('abr-tipo').disabled = !gestionTipos || cargandoNomen || lectura;
   nombreNomen.disabled = cargandoNomen || lectura;
   entidadNomen.disabled = $('volver-nomen').disabled = cargandoNomen;
   $('nomen-nuevo').disabled = cargandoNomen || !entidadNomen.value;
@@ -185,14 +185,15 @@ function controlesNomen() {
 function numeroCorrelativo(item) {
   return Math.max(0, Number(item.correlativo) - 1);
 }
-function correlativoActual(item) {
-  return item.abr + '-' + numeroCorrelativo(item);
-}
+$('contador-tipo').oninput = event => {
+  const campo = event.target;
+  campo.value = campo.value.replace(/[^0-9]/g, '');
+};
 function seleccionarNomen(item) {
   fichaNomen = item;
   accionNomen = 'consulta';
   $('abr-tipo').value = item?.abr ?? '';
-  $('contador-tipo').value = gestionTipos && item ? correlativoActual(item) : '';
+  $('contador-tipo').value = gestionTipos && item ? numeroCorrelativo(item) : '';
   nombreNomen.value = item?.nombre ?? '';
   for (const fila of $('nomen-filas').rows) fila.setAttribute('aria-selected',String(fila.dataset.id === String(item?.id)));
   controlesNomen();
@@ -229,6 +230,8 @@ async function gestionarNomen(accion) {
   try {
     const argumentos = {token,entidad,accion,registro:previa?.id ?? null,anterior:previa?.nombre ?? null,valor};
     if (gestionTipos) {
+      argumentos.correlativo_actual = $('contador-tipo').value;
+      argumentos.contador_leido = previa?.correlativo ?? null;
       argumentos.abreviatura = $('abr-tipo').value.trim();
       argumentos.abreviatura_anterior = previa?.abr ?? null;
     }
@@ -265,6 +268,8 @@ async function gestionarNomen(accion) {
     avisoNomen.textContent = {listar:'',crear:'Registro guardado.',editar:'Registro actualizado.',eliminar:'Registro eliminado.'}[accion];
   } catch (error) {
     avisoNomen.textContent = error.code === '23503' && accion === 'eliminar' ? 'No se puede eliminar: el registro ya se usa en Datos.' :
+      error.code === '23514' ? 'El correlativo debe ser igual o mayor que el último número registrado.' :
+      error.code === '22023' && gestionTipos ? 'Revise los campos. Ingrese un correlativo entre 0 y 2147483645.' :
       error.code === '23505' ? 'El nombre o la abreviatura ya existe en esta entidad.' :
       error.code === '40001' ? 'El registro cambió. Vuelva a abrir la lista.' : 'No se pudo completar la operación.';
   } finally { cargandoNomen = false; controlesNomen(); }
