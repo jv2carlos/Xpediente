@@ -69,7 +69,7 @@ function mostrar(r) {
   }
   importe.setCustomValidity('');
   $('registro').value=r?.id ?? '';
-  $('codigo').textContent=r ? [r.tipo_procedimiento_abr,r.nro_procedimiento,r.anio_expediente ?? String(r.fecha_recepcion||'').slice(0,4),r.nomenclatura,r.objeto_contractual].filter(Boolean).join('-') || 'Expediente '+r.id : modo==='nuevo'?'Nuevo expediente':'Seleccione un procedimiento';
+  $('codigo').textContent=r ? [r.tipo_procedimiento_abr,r.nro_procedimiento,r.anio_expediente ?? String(r.fecha_recepcion||'').slice(0,4),r.nomenclatura,r.objeto_contractual].filter(valor=>valor!=null && valor!=='').join('-') || 'Expediente '+r.id : modo==='nuevo'?'Nuevo expediente':'Seleccione un procedimiento';
   controles();
 }
 function listar(preferido) {
