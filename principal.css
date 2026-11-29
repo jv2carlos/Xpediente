@@ -36,13 +36,13 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .tabla :is(th, td):nth-child(4) { width: 100%; max-width: 0; }
 .tabla :is(th, td):nth-child(5) { text-align: right; font-variant-numeric: tabular-nums; }
 .tabla td:nth-child(6) { max-width: clamp(10ch, 14vw, 23ch); }
-@media (max-width: 600px) {
+@media (max-width: 1000px) {
   .tabla table { table-layout: fixed; }
   .tabla th { white-space: normal; overflow-wrap: anywhere; }
   .tabla th:nth-child(1) { width: 8%; }
   .tabla th:nth-child(2) { width: 7%; }
   .tabla th:nth-child(3) { width: 12%; }
-  .tabla th:nth-child(4) { width: 30%; }
+  .tabla th:nth-child(4) { width: 30%; max-width: none; }
   .tabla th:nth-child(5) { width: 14%; }
   .tabla th:nth-child(6) { width: 13%; }
   .tabla th:nth-child(7) { width: 10%; }
