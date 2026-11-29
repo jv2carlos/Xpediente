@@ -13,8 +13,25 @@ function numeroCuantia(texto) {
   const numero=Number(valor.replaceAll(',',''));
   return Number.isFinite(numero) ? numero : null;
 }
-importe.addEventListener('focus',()=>{if(modo!=='consulta')importe.value=importe.value.replaceAll(',','');});
-importe.addEventListener('input',()=>importe.setCustomValidity(''));
+let importeAnterior = '';
+function importeEditable(valor) {
+  return /^\d*(?:\.\d{0,2})?$/.test(valor) || /^\d{1,3}(?:,\d{3})+(?:\.\d{0,2})?$/.test(valor);
+}
+importe.addEventListener('focus', () => {
+  if (modo === 'consulta') return;
+  importe.value = importe.value.replaceAll(',', '');
+  importeAnterior = importe.value;
+});
+importe.addEventListener('beforeinput', evento => {
+  if (evento.data == null || !evento.inputType.startsWith('insert')) return;
+  const valor = importe.value.slice(0, importe.selectionStart) + evento.data + importe.value.slice(importe.selectionEnd);
+  if (!importeEditable(valor)) evento.preventDefault();
+});
+importe.addEventListener('input', () => {
+  if (importeEditable(importe.value)) importeAnterior = importe.value;
+  else importe.value = importeAnterior;
+  importe.setCustomValidity('');
+});
 importe.addEventListener('blur',()=>{
   const numero=numeroCuantia(importe.value);
   if(numero!==null) importe.value=moneda.format(numero);
@@ -34,8 +51,7 @@ function controles() {
   $('guardar').disabled=lectura || ocupado;
   $('editar').disabled=!lectura || !actual || ocupado;
   $('nuevo').disabled=!panel || !lectura || ocupado;
-  $('cancelar').hidden=lectura;
-  $('cancelar').disabled=ocupado;
+  $('guardar').textContent = modo === 'editar' ? 'Actualizar' : 'Guardar expediente';
 }
 function mostrar(r) {
   for(const input of inputs) {
@@ -86,11 +102,11 @@ $('consulta').oninput=()=>listar(actual?.id);
 document.querySelectorAll('[name=buscar]').forEach(el=>el.onchange=()=>listar(actual?.id));
 $('nuevo').onclick=()=>{modo='nuevo';solicitud=crypto.randomUUID();mostrar(null);form.elements.tipo_procedimiento.focus();};
 $('editar').onclick=()=>{modo='editar';mostrar(actual);form.elements.denominacion.focus();};
-$('cancelar').onclick=()=>{modo='consulta';listar(actual?.id);};
 form.onsubmit=async event=>{
   event.preventDefault();
   if(ocupado||modo==='consulta'||!form.reportValidity())return;
   const ficha=Object.fromEntries(inputs.filter(x=>!x.readOnly).map(x=>[x.name,x.value.trim()||null]));
+  ficha.denominacion = form.elements.denominacion.value.trim().toLocaleUpperCase('es-PE');
   ficha.cuantia=numeroCuantia(importe.value);
   if(ficha.cuantia===null){importe.setCustomValidity('Ingrese una cuantía con hasta dos decimales.');importe.reportValidity();return;}
   ficha.tipo_procedimiento_abr=panel.tipos?.[ficha.tipo_procedimiento] || (actual?.tipo_procedimiento===ficha.tipo_procedimiento?actual.tipo_procedimiento_abr:null);
