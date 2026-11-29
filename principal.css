@@ -3,3 +3,24 @@
 
 input[name="cuantia"] { color: #8b0000; font-size: calc(1em + 2pt); }
 textarea[name="denominacion"] { text-transform: uppercase; }
+
+.estado-seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px;
+  background: #f3cfe3;
+  border: 1px solid #fff;
+}
+.estado-seleccion label:first-child { flex: 2 1 220px; }
+.estado-seleccion label:last-child { flex: 1 1 130px; }
+.estado-seleccion input { width: 100%; }
+.botones {
+  padding: 8px;
+  width: 132px;
+  background: #800020;
+  border: 1px solid #fff;
+}
+.botones button { min-width: 0; }
