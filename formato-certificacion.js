@@ -2,6 +2,7 @@ function formatoCertificacion(expediente, solicitud, panel) {
   const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const cantidad = n => n == null || n === '' ? '' : new Intl.NumberFormat('es-PE', {minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
   const informe = [solicitud.informe, solicitud.nomenclatura].filter(Boolean).join('-');
+  const anioCertificacion = new Intl.DateTimeFormat('es-PE', {year:'numeric', timeZone:'America/Lima'}).format(new Date());
   const fecha = solicitud.fecha.split('-').reverse().join('/');
   const convocatorias = ['PRIMERA','SEGUNDA','TERCERA','CUARTA','QUINTA','SEXTA','SETIMA','OCTAVA','NOVENA','DECIMA'];
   const convocatoria = String(expediente.convocatoria ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace('SEPTIMA','SETIMA');
@@ -43,7 +44,7 @@ ${fila('DENOMINACIÓN DEL ÁREA USUARIA',den,'descripcion')}
 ${fila('NÚMERO DE REFERENCIA EN EL PAC',escapar(expediente.nro_ref_pac),'centro renglon')}
 ${fila('PLAZO DE ENTREGA / PRESTACIÓN / EJECUCIÓN',expediente.plazo_entrega==null?'':'<b>'+escapar(expediente.plazo_entrega)+' DÍAS</b>','centro')}
 <tr class="grupo"><th rowspan="2" class="num">${++numeral}</th><td colspan="9" class="nota">TRATÁNDOSE DE EJECUCIONES CONTRACTUALES QUE SE DEVENGUEN TOTAL O PARCIALMENTE EN EL AÑO FISCAL EN QUE SE PRODUCE LA CONVOCATORIA, SE DEBE PRECISAR EL MONTO TOTAL O PARCIAL DE LOS RECURSOS QUE SE REQUIEREN</td></tr>
-<tr><td class="concepto">AÑO DE LA CERTIFICACIÓN</td><td colspan="2" class="centro"><b>${escapar(solicitud.fecha.slice(0,4))}</b></td><td colspan="3" class="concepto">CUANTÍA DE LA CERTIFICACIÓN</td><td colspan="3" class="derecha importe">${cuantia}</td></tr>
+<tr><td class="concepto">AÑO DE LA CERTIFICACIÓN</td><td colspan="2" class="centro"><b>${anioCertificacion}</b></td><td colspan="3" class="concepto">CUANTÍA DE LA CERTIFICACIÓN</td><td colspan="3" class="derecha importe">${cuantia}</td></tr>
 <tr class="grupo"><th rowspan="3" class="num">${++numeral}</th><td colspan="9" class="nota">TRATÁNDOSE DE EJECUCIONES CONTRACTUALES QUE SUPEREN EL AÑO FISCAL TOTAL O PARCIALMENTE, SE DEBE PRECISAR ADICIONALMENTE EL AÑO O LOS AÑOS SIGUIENTES Y MONTO(S) DE LOS RECURSOS QUE SE REQUIEREN</td></tr>
 <tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo centro">${escapar(solicitud.anio)}</td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo derecha">${cantidad(solicitud.monto)}</td></tr>
 <tr><td class="concepto">AÑO DEL PRESUPUESTO CORRESPONDIENTE A LA PREVISIÓN PRESUPUESTAL</td><td colspan="2" class="amarillo"></td><td colspan="3" class="concepto">MONTO DE LA PREVISIÓN PRESUPUESTAL</td><td colspan="3" class="amarillo"></td></tr>
