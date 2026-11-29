@@ -277,7 +277,7 @@ function abrirCatalogo(tipos) {
   tabla.setAttribute('aria-label',titulo + ' de la entidad');
   const cabecera = tabla.tHead.rows[0];
   cabecera.replaceChildren();
-  for (const texto of (tipos ? [etiqueta,'Abreviatura','Próximo correlativo'] : [etiqueta])) {
+  for (const texto of (tipos ? [etiqueta,'Abreviatura','Correlativo actual'] : [etiqueta])) {
     const th = document.createElement('th');
     th.scope = 'col'; th.textContent = texto; cabecera.append(th);
   }
