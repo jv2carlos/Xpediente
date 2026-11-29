@@ -92,3 +92,21 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 #alta-nomen h2 {font-size:18px;background:#193f62;color:white;padding:8px;margin:0;}
 #alta-nomen label {display:grid;gap:4px;}
 #nombre-nomen {width:100%;text-transform:uppercase;}
+
+#alta-nomen {width:min(850px,95vw);padding:0;background:#0979ad;color:white;}
+.nomen-barra {padding:5px 12px;background:#f6fafc;color:#28495e;font-size:12px;}
+.nomen-cabecera,.nomen-pie {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.nomen-cabecera {background:#14556e;padding:12px;}
+#alta-nomen h2 {background:transparent;font-size:20px;padding:0;}
+.nomen-gestion {display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding:16px;}
+.nomen-gestion section,#form-nomen {min-width:0;}
+#alta-nomen select,#nombre-nomen {width:100%;padding:5px;margin:4px 0;}
+.nomen-grid {margin:6px 0;height:180px;overflow:auto;background:white;}
+.nomen-grid th {background:#e5eef1;color:#28495e;}
+.nomen-grid td {padding:0;white-space:normal;}
+.nomen-grid button {display:block;text-align:left;width:100%;background:white;color:#19394c;border:0;border-radius:0;}
+.nomen-grid tr[aria-selected=true] button {background:#16374c;color:white;}
+.nomen-acciones {display:flex;gap:5px;flex-wrap:wrap;margin-top:12px;}
+#nomen-eliminar {background:#eda7ac;}
+#aviso-nomen {margin:0 16px 12px;}
+@media(max-width:600px){.nomen-gestion{grid-template-columns:1fr;gap:10px;}}

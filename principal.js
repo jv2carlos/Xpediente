@@ -165,38 +165,91 @@ $('salir').onclick=async()=>{
 controles();
 cargar().catch(()=>{$('estado').textContent='No se pudo cargar el formulario. Recargue la página.';});
 const altaNomen = $('alta-nomen');
-const formNomen = $('form-nomen');
-let guardandoNomen = false;
+const entidadNomen = $('entidad-nomen');
+const nombreNomen = $('nombre-nomen');
+const avisoNomen = $('aviso-nomen');
+let fichaNomen = null, accionNomen = 'consulta', cargandoNomen = false;
+
+function controlesNomen() {
+  const lectura = accionNomen === 'consulta';
+  nombreNomen.disabled = cargandoNomen || lectura;
+  entidadNomen.disabled = $('volver-nomen').disabled = cargandoNomen;
+  $('nomen-nuevo').disabled = cargandoNomen || !entidadNomen.value;
+  $('nomen-guardar').disabled = cargandoNomen || accionNomen !== 'crear';
+  $('nomen-editar').disabled = cargandoNomen || !fichaNomen || accionNomen === 'crear';
+  $('nomen-editar').textContent = accionNomen === 'editar' ? 'Actualizar' : 'Editar';
+  $('nomen-eliminar').disabled = cargandoNomen || !lectura || !fichaNomen;
+}
+function seleccionarNomen(item) {
+  fichaNomen = item;
+  accionNomen = 'consulta';
+  nombreNomen.value = item?.nombre ?? '';
+  for (const fila of $('nomen-filas').rows) fila.setAttribute('aria-selected',String(fila.dataset.id === String(item?.id)));
+  controlesNomen();
+}
+function dibujarNomen(filas,id) {
+  const cuerpo = $('nomen-filas');
+  cuerpo.replaceChildren();
+  for (const item of filas) {
+    const fila = cuerpo.insertRow();
+    fila.dataset.id = item.id;
+    const boton = document.createElement('button');
+    boton.type = 'button'; boton.textContent = item.nombre;
+    boton.onclick = () => { if (!cargandoNomen) { avisoNomen.textContent=''; seleccionarNomen(item); } };
+    fila.insertCell().append(boton);
+  }
+  $('nomen-total').textContent = filas.length + (filas.length === 1 ? ' nomenclatura' : ' nomenclaturas');
+  seleccionarNomen(filas.find(i=>i.id === id) ?? null);
+}
+async function gestionarNomen(accion) {
+  if (cargandoNomen) return;
+  const entidad = entidadNomen.value || panel.ruc;
+  const previa = fichaNomen;
+  const valor = nombreNomen.value.trim();
+  if (['crear','editar'].includes(accion) && !valor) { avisoNomen.textContent = 'Ingrese una nomenclatura.'; return; }
+  cargandoNomen = true; controlesNomen(); avisoNomen.textContent = '';
+  try {
+    const {data,error} = await db.rpc('gestionar_nomenclaturas_procedimiento',{token,entidad,accion,registro:previa?.id ?? null,anterior:previa?.nombre ?? null,valor});
+    if (error) throw error;
+    entidadNomen.replaceChildren(...data.entidades.map(e=>new Option(e.nombre + ' · ' + e.ruc,e.ruc)));
+    entidadNomen.value = entidad;
+    if (entidad === panel.ruc) {
+      const combo = $('nomenclaturas');
+      const elegida = combo.value;
+      panel.nomenclaturas = data.filas.map(i=>i.nombre);
+      combo.replaceChildren(new Option('Seleccione…',''), ...panel.nomenclaturas.map(n=>new Option(n,n)));
+      const modificada = data.filas.find(i=>i.id === data.id);
+      const seleccionar = accion === 'crear' || (accion === 'editar' && elegida === previa.nombre);
+      combo.value = seleccionar ? modificada.nombre : elegida;
+      if (accion === 'editar' && modificada.nombre !== previa.nombre) {
+        for (const r of panel.registros) {
+          if (r.nomenclatura?.trim().toUpperCase() === previa.nombre.trim().toUpperCase()) {
+            r.nomenclatura = modificada.nombre;
+            r.version_ficha++;
+          }
+        }
+      }
+    }
+    dibujarNomen(data.filas,data.id);
+    avisoNomen.textContent = {listar:'',crear:'Nomenclatura guardada.',editar:'Nomenclatura actualizada.',eliminar:'Nomenclatura eliminada.'}[accion];
+  } catch (error) {
+    avisoNomen.textContent = error.code === '23503' && accion === 'eliminar' ? 'No se puede eliminar: esta nomenclatura ya se usa en Datos.' :
+      error.code === '23505' ? 'Ya existe esa nomenclatura en esta entidad.' :
+      error.code === '40001' ? 'El registro cambió. Vuelva a abrir la lista.' : 'No se pudo completar la operación.';
+  } finally { cargandoNomen = false; controlesNomen(); }
+}
 $('abrir-nomen').onclick = () => {
   if (modo !== 'nuevo' || !panel) return;
-  $('entidad-nomen').textContent = panel.entidad + ' · RUC ' + panel.ruc;
-  formNomen.reset();
-  $('aviso-nomen').textContent = '';
-  altaNomen.showModal();
-  $('nombre-nomen').focus();
+  entidadNomen.replaceChildren(new Option(panel.entidad + ' · ' + panel.ruc,panel.ruc));
+  dibujarNomen([],null); altaNomen.showModal(); gestionarNomen('listar');
 };
+entidadNomen.onchange = () => { dibujarNomen([],null); gestionarNomen('listar'); };
+$('nomen-nuevo').onclick = () => { seleccionarNomen(null); accionNomen='crear'; avisoNomen.textContent=''; controlesNomen(); nombreNomen.focus(); };
+$('nomen-editar').onclick = () => {
+  if (accionNomen === 'editar') { $('form-nomen').requestSubmit(); return; }
+  accionNomen='editar'; controlesNomen(); nombreNomen.focus();
+};
+$('form-nomen').onsubmit = e => { e.preventDefault(); if (accionNomen !== 'consulta') gestionarNomen(accionNomen); };
+$('nomen-eliminar').onclick = () => { if (fichaNomen && confirm('¿Eliminar «'+fichaNomen.nombre+'» de esta entidad?')) gestionarNomen('eliminar'); };
 $('volver-nomen').onclick = () => altaNomen.close();
-altaNomen.oncancel = e => { if (guardandoNomen) e.preventDefault(); };
-formNomen.onsubmit = async e => {
-  e.preventDefault();
-  if (guardandoNomen || modo !== 'nuevo') return;
-  const nombre = $('nombre-nomen').value.trim();
-  if (!nombre) { $('aviso-nomen').textContent = 'Ingrese la nomenclatura.'; return; }
-  guardandoNomen = true;
-  for (const control of formNomen.elements) control.disabled = true;
-  try {
-    const {data,error} = await db.rpc('crear_nomenclatura_procedimiento',{token,nombre});
-    if (error) throw error;
-    panel.nomenclaturas = data.opciones;
-    const combo = $('nomenclaturas');
-    combo.replaceChildren(new Option('Seleccione…',''), ...data.opciones.map(n=>new Option(n,n)));
-    combo.value = data.nombre;
-    altaNomen.close();
-    combo.focus();
-  } catch {
-    $('aviso-nomen').textContent = 'No se pudo guardar la nomenclatura. Vuelva a intentarlo.';
-  } finally {
-    guardandoNomen = false;
-    for (const control of formNomen.elements) control.disabled = false;
-  }
-};
+altaNomen.oncancel = e => { if (cargandoNomen) e.preventDefault(); };

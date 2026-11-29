@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Página principal · Xped-X</title>
-  <link rel="stylesheet" href="./principal.css?v=40">
+  <link rel="stylesheet" href="./principal.css?v=41">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./principal.js?v=40"></script>
+  <script defer src="./principal.js?v=41"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=39"></script>
   <script defer src="./certificacion.js?v=39"></script>
@@ -21,7 +21,19 @@
 <div class="campos"><label>Nro. Req/Pedido/Exped.<input name="nro_rq" required></label><label>Plazo de entrega<input name="plazo_entrega" type="number" required></label><label>Fecha recepción<input name="fecha_recepcion" type="date" required></label><label>Meta<input name="meta" required></label><label>Nro. Ref. PAC<input name="nro_ref_pac" required></label><label>Programado PAC<select name="req_prog_pac" id="pac" required></select></label></div></div><div class="pie"><div class="estado-seleccion" role="group" aria-label="Estado del procedimiento de selección"><label>Estado del procedimiento de selección<input name="etapa_seleccion" readonly placeholder="REGISTRADO al guardar"></label><label>Fecha de estado<input name="fecha_estado" type="date" readonly></label></div><label class="id-registro">Id<output id="registro"></output></label></div></form>
 <p id="estado" role="status"></p></section><aside aria-label="Documentos del procedimiento"><button id="abrir-cert" disabled>Certificación</button><button disabled title="Pendiente de implementar">Evaluador</button><button disabled title="Pendiente de implementar">Solicitud aprobación expediente</button><button disabled title="Pendiente de implementar">Conformidad bases</button><button disabled title="Pendiente de implementar">Pliego absolutorio</button><button disabled title="Pendiente de implementar">No objeción</button><button disabled title="Pendiente de implementar">Informe desierto</button><button disabled title="Pendiente de implementar">Consentir</button></aside></div>
 </main>
-<dialog id="alta-nomen" aria-labelledby="titulo-nomen"><h2 id="titulo-nomen">Nueva nomenclatura</h2><form id="form-nomen"><p id="entidad-nomen"></p><label>Nomenclatura<input id="nombre-nomen" required maxlength="150" autocomplete="off"></label><p id="aviso-nomen" role="status"></p><button type="submit">Guardar</button> <button type="button" id="volver-nomen">Volver</button></form></dialog>
+<dialog id="alta-nomen" aria-labelledby="titulo-nomen">
+  <div class="nomen-barra">Nomenclaturas</div>
+  <div class="nomen-cabecera"><h2 id="titulo-nomen">Relación de nomenclaturas</h2><button type="button" id="volver-nomen">Cerrar</button></div>
+  <div class="nomen-gestion">
+    <section><label for="entidad-nomen">Filtrar por entidad</label><select id="entidad-nomen"></select>
+      <div class="nomen-grid"><table aria-label="Nomenclaturas de la entidad"><thead><tr><th scope="col">Nomenclatura</th></tr></thead><tbody id="nomen-filas"></tbody></table></div>
+      <div class="nomen-pie"><span id="nomen-total"></span><button type="button" id="nomen-nuevo">+ Nuevo</button></div>
+    </section>
+    <form id="form-nomen"><label for="nombre-nomen">Nomenclatura</label><input id="nombre-nomen" required maxlength="150" autocomplete="off" disabled>
+      <div class="nomen-acciones"><button type="submit" id="nomen-guardar" disabled>Guardar</button><button type="button" id="nomen-editar" disabled>Editar</button><button type="button" id="nomen-eliminar" disabled>Eliminar</button></div>
+    </form>
+  </div><p id="aviso-nomen" role="status"></p>
+</dialog>
 <dialog id="cert" aria-labelledby="cert-titulo">
   <div class="cert-titulo"><h2 id="cert-titulo">Solicitud de Certificación</h2><button type="button" data-cerrar aria-label="Cerrar solicitud">×</button></div>
   <div class="cert-interior">
