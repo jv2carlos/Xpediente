@@ -9,8 +9,8 @@
   <script defer src="./conexion.js"></script>
   <script defer src="./principal.js?v=49"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
-  <script defer src="./formato-certificacion.js?v=42"></script>
-  <script defer src="./certificacion.js?v=39"></script>
+  <script defer src="./formato-certificacion.js?v=50"></script>
+  <script defer src="./certificacion.js?v=50"></script>
 </head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"></div>
@@ -39,11 +39,11 @@
   <div class="cert-titulo"><h2 id="cert-titulo">Solicitud de Certificación</h2><button type="button" data-cerrar aria-label="Cerrar solicitud">×</button></div>
   <div class="cert-interior">
     <div class="cert-barra"><strong id="cert-codigo"></strong><small id="cert-modo"></small><button type="button" data-cerrar>Cerrar</button></div>
-    <section class="cert-exp"><h3>Datos del expediente</h3>
+    <section class="cert-exp"><h3>DATOS DEL EXPEDIENTE</h3>
       <label>Denominación<textarea id="cert-den" readonly></textarea></label>
       <div class="cert-resumen"><label>Cuantía<input id="cert-cuantia" readonly></label><label>Plazo de entrega<input id="cert-plazo" readonly></label><label>Objeto<input id="cert-objeto" readonly></label></div>
     </section>
-    <form id="cert-form"><div class="cert-datos"><h3>Datos de la solicitud</h3>
+    <form id="cert-form"><div class="cert-datos"><h3>DATOS DE LA SOLICITUD</h3>
       <div class="cert-fila"><label>Número de informe<input name="informe" required></label>
       <label>Nomenclatura<span class="cert-combo"><select name="nomenclatura" aria-label="Nomenclatura" required></select><button type="button" data-lista="nomenclatura" aria-label="Crear nomenclatura">…</button></span></label>
       <label>Fecha<input type="date" name="fecha" required></label></div>

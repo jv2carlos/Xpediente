@@ -10,7 +10,12 @@
     for (const combo of combos) {
       const anterior = combo.value;
       const opciones = combo.name === 'nomenclatura' ? datos.nomenclaturas : datos.dependencias;
-      combo.replaceChildren(new Option('Seleccione…',''), ...opciones.map(nombre => new Option(nombre,nombre)));
+      combo.replaceChildren(new Option('Seleccione…',''), ...opciones.map(nombre => {
+        const etiqueta = combo.name === 'nomenclatura'
+          ? nomenclaturaCertificacion(nombre, datos.solicitud?.anio_nomenclatura ?? datos.hoy.slice(0,4))
+          : nombre;
+        return new Option(etiqueta,nombre);
+      }));
       combo.value = anterior;
     }
   }
@@ -202,6 +207,7 @@
         if (actual.version_ficha + 1 === datos.version_ficha) actual.version_ficha = datos.version_ficha;
         mostrar(actual);
       }
+      opcionesCert();
       llenar(datos.solicitud);
       editando = false;
       $('cert-aviso').textContent = 'Solicitud guardada.';
