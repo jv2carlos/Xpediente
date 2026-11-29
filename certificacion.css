@@ -11,7 +11,7 @@
 .cert-barra strong { margin-right:auto; }
 .cert-barra button { color:white; background:#c62c2c; padding:4px 12px; border:1px solid #ee9696; border-radius:3px; }
 #cert h3 { font-size:12px; margin:0 0 5px; }
-.cert-exp { margin:6px 0; padding:8px; border:1px solid #bdd1df; background:white; }
+.cert-exp { margin:6px 0; padding:8px; border:1px solid #dfb7ce; background:#f6dce9; }
 #cert label { display:grid; align-content:start; gap:4px; min-width:0; font:11px Arial,sans-serif; }
 #cert input,#cert textarea { width:100%; min-width:0; min-height:25px; margin:0; font:12px Arial,sans-serif; padding:4px 5px; border:1px solid #9db4c4; color:#172733; border-radius:1px; }
 #cert textarea { height:35px; resize:vertical; }
@@ -27,7 +27,7 @@
 .cert-combo { display:flex; gap:4px; }
 .cert-combo button { flex:none; width:28px; background:#218641; color:white; padding:0; font:bold 17px Arial; border-radius:2px; }
 #cert .cert-datos input,#cert .cert-datos textarea { background:#fffbdc; }
-.cert-acciones { padding:7px 8px; display:flex; flex-direction:column; gap:8px; background:#dcecf4; border-left:2px solid #b4d4e4; }
+.cert-acciones { padding:7px 8px; display:flex; flex-direction:column; gap:8px; background:#800020; border:1px solid #642034; }
 .cert-acciones button { min-height:33px; padding:4px; border:1px solid #adc1cb; border-radius:4px; box-shadow:0 1px 2px #0002; }
 #cert-nuevo { background:#14ad40; color:white; } #cert-guardar { background:#ffc82e; } #cert-editar { background:#cb71ca; } #cert-imprimir { background:#174768; color:white; }
 #cert button:disabled { opacity:.55; cursor:default; }
