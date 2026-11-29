@@ -75,3 +75,10 @@ textarea[name="denominacion"] { text-transform: uppercase; }
   border-radius: 2px;
   box-shadow: 0 0 0 2px #f5dfe9;
 }
+
+@media (max-width: 1000px) {
+  .tabla td:first-child, .tabla td:nth-child(5) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
