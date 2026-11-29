@@ -182,9 +182,11 @@ function controlesNomen() {
   $('nomen-editar').textContent = accionNomen === 'editar' ? 'Actualizar' : 'Editar';
   $('nomen-eliminar').disabled = cargandoNomen || !lectura || !fichaNomen;
 }
+function numeroCorrelativo(item) {
+  return Math.max(0, Number(item.correlativo) - 1);
+}
 function correlativoActual(item) {
-  const numero = Math.max(0, Number(item.correlativo) - 1);
-  return item.abr + '-' + numero;
+  return item.abr + '-' + numeroCorrelativo(item);
 }
 function seleccionarNomen(item) {
   fichaNomen = item;
@@ -206,7 +208,7 @@ function dibujarNomen(filas,id) {
     boton.onclick = () => { if (!cargandoNomen) { avisoNomen.textContent=''; seleccionarNomen(item); } };
     fila.insertCell().append(boton);
     if (gestionTipos) {
-      for (const valor of [item.abr,correlativoActual(item)]) {
+      for (const valor of [item.abr,numeroCorrelativo(item)]) {
         const celda = fila.insertCell();
         celda.className = 'tipo-detalle';
         celda.textContent = valor;
@@ -281,7 +283,7 @@ function abrirCatalogo(tipos) {
   tabla.setAttribute('aria-label',titulo + ' de la entidad');
   const cabecera = tabla.tHead.rows[0];
   cabecera.replaceChildren();
-  for (const texto of (tipos ? [etiqueta,'Abreviatura','Correlativo actual'] : [etiqueta])) {
+  for (const texto of (tipos ? [etiqueta,'Abreviatura','Correlativo'] : [etiqueta])) {
     const th = document.createElement('th');
     th.scope = 'col'; th.textContent = texto; cabecera.append(th);
   }
