@@ -44,6 +44,7 @@ function salir() {
 function controles() {
   const lectura=modo==='consulta';
   form.className=modo;
+  $('abrir-nomen').disabled = modo !== 'nuevo' || ocupado;
   $('abrir-cert').disabled = !lectura || !actual || ocupado;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
@@ -163,3 +164,39 @@ $('salir').onclick=async()=>{
 };
 controles();
 cargar().catch(()=>{$('estado').textContent='No se pudo cargar el formulario. Recargue la página.';});
+const altaNomen = $('alta-nomen');
+const formNomen = $('form-nomen');
+let guardandoNomen = false;
+$('abrir-nomen').onclick = () => {
+  if (modo !== 'nuevo' || !panel) return;
+  $('entidad-nomen').textContent = panel.entidad + ' · RUC ' + panel.ruc;
+  formNomen.reset();
+  $('aviso-nomen').textContent = '';
+  altaNomen.showModal();
+  $('nombre-nomen').focus();
+};
+$('volver-nomen').onclick = () => altaNomen.close();
+altaNomen.oncancel = e => { if (guardandoNomen) e.preventDefault(); };
+formNomen.onsubmit = async e => {
+  e.preventDefault();
+  if (guardandoNomen || modo !== 'nuevo') return;
+  const nombre = $('nombre-nomen').value.trim();
+  if (!nombre) { $('aviso-nomen').textContent = 'Ingrese la nomenclatura.'; return; }
+  guardandoNomen = true;
+  for (const control of formNomen.elements) control.disabled = true;
+  try {
+    const {data,error} = await db.rpc('crear_nomenclatura_procedimiento',{token,nombre});
+    if (error) throw error;
+    panel.nomenclaturas = data.opciones;
+    const combo = $('nomenclaturas');
+    combo.replaceChildren(new Option('Seleccione…',''), ...data.opciones.map(n=>new Option(n,n)));
+    combo.value = data.nombre;
+    altaNomen.close();
+    combo.focus();
+  } catch {
+    $('aviso-nomen').textContent = 'No se pudo guardar la nomenclatura. Vuelva a intentarlo.';
+  } finally {
+    guardandoNomen = false;
+    for (const control of formNomen.elements) control.disabled = false;
+  }
+};

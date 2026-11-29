@@ -82,3 +82,13 @@ textarea[name="denominacion"] { text-transform: uppercase; }
     overflow-wrap: anywhere;
   }
 }
+
+.campo-nomen {flex:1;min-width:124px;}
+.campo-nomen > label {display:block;margin-bottom:3px;}
+.campo-nomen > div {display:flex;gap:3px;}
+#abrir-nomen {padding:0 7px;background:#25824c;color:white;font-weight:bold;}
+#abrir-nomen:disabled {opacity:.55;}
+#alta-nomen {width:min(390px,92vw);border:1px solid #376586;background:#e8f3f8;padding:12px;}
+#alta-nomen h2 {font-size:18px;background:#193f62;color:white;padding:8px;margin:0;}
+#alta-nomen label {display:grid;gap:4px;}
+#nombre-nomen {width:100%;text-transform:uppercase;}
