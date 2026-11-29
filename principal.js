@@ -44,6 +44,7 @@ function salir() {
 function controles() {
   const lectura=modo==='consulta';
   form.className=modo;
+  $('abrir-cert').disabled = !lectura || !actual || ocupado;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
     else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado'].includes(input.name);

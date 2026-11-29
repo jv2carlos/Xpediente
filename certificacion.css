@@ -1,0 +1,39 @@
+#cert, #cert-opciones { color:#183c57; font:12px Arial,sans-serif; padding:0; background:#e8f3f8; border:1px solid #376586; border-bottom:4px solid #376586; }
+#cert { width:min(910px,calc(100% - 16px)); max-width:none; max-height:95dvh; }
+#cert::backdrop,#cert-opciones::backdrop { background:#122b3b66; }
+#cert button,#cert-opciones button { cursor:pointer; }
+#cert .cert-titulo,#cert .cert-barra { display:flex; align-items:center; background:#193f62; color:white; }
+.cert-titulo { justify-content:space-between; height:40px; padding:0 14px; }
+#cert h2 { font:16px Arial,sans-serif; background:none; color:white; padding:0; margin:0; }
+.cert-titulo button { background:none; color:white; border:0; font-size:21px; }
+.cert-interior { padding:10px; }
+.cert-barra { gap:9px; padding:6px 8px; min-height:37px; }
+.cert-barra strong { margin-right:auto; }
+.cert-barra button { color:white; background:#c62c2c; padding:4px 12px; border:1px solid #ee9696; border-radius:3px; }
+#cert h3 { font-size:12px; margin:0 0 5px; }
+.cert-exp { margin:6px 0; padding:8px; border:1px solid #bdd1df; background:white; }
+#cert label { display:grid; align-content:start; gap:4px; min-width:0; font:11px Arial,sans-serif; }
+#cert input,#cert textarea { width:100%; min-width:0; min-height:25px; margin:0; font:12px Arial,sans-serif; padding:4px 5px; border:1px solid #9db4c4; color:#172733; border-radius:1px; }
+#cert textarea { height:35px; resize:vertical; }
+#cert .cert-exp input,#cert .cert-exp textarea { background:#f1f4f6; }
+#cert #cert-den { height:47px; }
+.cert-resumen,.cert-fila,.cert-prevision { display:grid; gap:10px; }
+.cert-resumen { margin-top:6px; grid-template-columns:2fr 1fr 1fr; }
+#cert-form { display:grid; grid-template-columns:minmax(0,1fr) 94px; gap:13px; }
+.cert-datos { display:grid; gap:6px; }
+.cert-datos h3 { align-self:end; }
+.cert-fila { grid-template-columns:.8fr 1.8fr 1fr; }
+.cert-prevision { grid-template-columns:1fr 1fr; }
+.cert-combo { display:flex; gap:4px; }
+.cert-combo button { flex:none; width:28px; background:#218641; color:white; padding:0; font:bold 17px Arial; border-radius:2px; }
+#cert .cert-datos input,#cert .cert-datos textarea { background:#fffbdc; }
+.cert-acciones { padding:7px 8px; display:flex; flex-direction:column; gap:8px; background:#dcecf4; border-left:2px solid #b4d4e4; }
+.cert-acciones button { min-height:33px; padding:4px; border:1px solid #adc1cb; border-radius:4px; box-shadow:0 1px 2px #0002; }
+#cert-nuevo { background:#14ad40; color:white; } #cert-guardar { background:#ffc82e; } #cert-editar { background:#cb71ca; } #cert-imprimir { background:#174768; color:white; }
+#cert button:disabled { opacity:.55; cursor:default; }
+#cert-aviso { margin:5px 0 0; } #cert-aviso:empty { display:none; }
+#cert-opciones { padding:12px; width:min(420px,92vw); }
+#cert-lista { display:grid; gap:3px; max-height:50vh; overflow:auto; margin:8px 0; }
+#cert-lista button { text-align:left; background:white; }
+@media(max-width:620px){ .cert-fila {grid-template-columns:1fr 1.6fr;} #cert-form {grid-template-columns:1fr;} .cert-acciones {flex-direction:row;flex-wrap:wrap;} .cert-acciones button {flex:1;} }
+@media print { body:has(#cert[open]) > main {display:none;} #cert[open] {position:static;display:block;width:100%;max-height:none;margin:0;overflow:visible;} #cert button,#cert .cert-acciones,#cert-modo,#cert-aviso {display:none;} #cert-form {display:block;} #cert textarea {resize:none;} }
