@@ -51,7 +51,8 @@ function controles() {
     else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado'].includes(input.name);
   });
   $('guardar').disabled=lectura || ocupado;
-  $('editar').disabled=!lectura || !actual || ocupado;
+  $('editar').textContent = modo === 'nuevo' ? 'Cancelar' : 'Editar';
+  $('editar').disabled = ocupado || (modo !== 'nuevo' && (!lectura || !actual));
   $('nuevo').disabled=!panel || !lectura || ocupado;
   $('guardar').textContent = modo === 'editar' ? 'Actualizar' : 'Guardar expediente';
 }
@@ -136,7 +137,20 @@ async function cargar(preferido) {
 $('consulta').oninput=()=>listar(actual?.id);
 document.querySelectorAll('[name=buscar]').forEach(el=>el.onchange=()=>listar(actual?.id));
 $('nuevo').onclick=()=>{modo='nuevo';solicitud=crypto.randomUUID();mostrar(null);form.elements.tipo_procedimiento.focus();};
-$('editar').onclick=()=>{modo='editar';mostrar(actual);form.elements.denominacion.focus();};
+$('editar').onclick = () => {
+  if (ocupado) return;
+  if (modo === 'nuevo') {
+    modo = 'consulta';
+    solicitud = null;
+    listar(actual?.id);
+    $('nuevo').focus();
+    return;
+  }
+  if (modo !== 'consulta' || !actual) return;
+  modo = 'editar';
+  mostrar(actual);
+  form.elements.denominacion.focus();
+};
 form.onsubmit=async event=>{
   event.preventDefault();
   if(ocupado||modo==='consulta'||!form.reportValidity())return;
