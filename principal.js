@@ -44,7 +44,7 @@ function salir() {
 function controles() {
   const lectura=modo==='consulta';
   form.className=modo;
-  $('abrir-nomen').disabled = modo !== 'nuevo' || ocupado;
+  $('abrir-tipos').disabled = $('abrir-nomen').disabled = modo !== 'nuevo' || ocupado;
   $('abrir-cert').disabled = !lectura || !actual || ocupado;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
@@ -168,10 +168,12 @@ const altaNomen = $('alta-nomen');
 const entidadNomen = $('entidad-nomen');
 const nombreNomen = $('nombre-nomen');
 const avisoNomen = $('aviso-nomen');
+let gestionTipos = false;
 let fichaNomen = null, accionNomen = 'consulta', cargandoNomen = false;
 
 function controlesNomen() {
   const lectura = accionNomen === 'consulta';
+  $('abr-tipo').disabled = !gestionTipos || cargandoNomen || lectura;
   nombreNomen.disabled = cargandoNomen || lectura;
   entidadNomen.disabled = $('volver-nomen').disabled = cargandoNomen;
   $('nomen-nuevo').disabled = cargandoNomen || !entidadNomen.value;
@@ -183,6 +185,8 @@ function controlesNomen() {
 function seleccionarNomen(item) {
   fichaNomen = item;
   accionNomen = 'consulta';
+  $('abr-tipo').value = item?.abr ?? '';
+  $('contador-tipo').value = item?.correlativo ?? '';
   nombreNomen.value = item?.nombre ?? '';
   for (const fila of $('nomen-filas').rows) fila.setAttribute('aria-selected',String(fila.dataset.id === String(item?.id)));
   controlesNomen();
@@ -197,8 +201,16 @@ function dibujarNomen(filas,id) {
     boton.type = 'button'; boton.textContent = item.nombre;
     boton.onclick = () => { if (!cargandoNomen) { avisoNomen.textContent=''; seleccionarNomen(item); } };
     fila.insertCell().append(boton);
+    if (gestionTipos) {
+      for (const valor of [item.abr,item.correlativo]) {
+        const celda = fila.insertCell();
+        celda.className = 'tipo-detalle';
+        celda.textContent = valor;
+        celda.onclick = boton.onclick;
+      }
+    }
   }
-  $('nomen-total').textContent = filas.length + (filas.length === 1 ? ' nomenclatura' : ' nomenclaturas');
+  $('nomen-total').textContent = filas.length + (gestionTipos ? (filas.length === 1 ? ' tipo' : ' tipos') : (filas.length === 1 ? ' nomenclatura' : ' nomenclaturas'));
   seleccionarNomen(filas.find(i=>i.id === id) ?? null);
 }
 async function gestionarNomen(accion) {
@@ -206,24 +218,37 @@ async function gestionarNomen(accion) {
   const entidad = entidadNomen.value || panel.ruc;
   const previa = fichaNomen;
   const valor = nombreNomen.value.trim();
-  if (['crear','editar'].includes(accion) && !valor) { avisoNomen.textContent = 'Ingrese una nomenclatura.'; return; }
+  if (['crear','editar'].includes(accion) && !valor) { avisoNomen.textContent = 'Ingrese el nombre.'; return; }
   cargandoNomen = true; controlesNomen(); avisoNomen.textContent = '';
   try {
-    const {data,error} = await db.rpc('gestionar_nomenclaturas_procedimiento',{token,entidad,accion,registro:previa?.id ?? null,anterior:previa?.nombre ?? null,valor});
+    const argumentos = {token,entidad,accion,registro:previa?.id ?? null,anterior:previa?.nombre ?? null,valor};
+    if (gestionTipos) {
+      argumentos.abreviatura = $('abr-tipo').value.trim();
+      argumentos.abreviatura_anterior = previa?.abr ?? null;
+    }
+    const {data,error} = await db.rpc(gestionTipos ? 'gestionar_tipos_procedimiento' : 'gestionar_nomenclaturas_procedimiento',argumentos);
     if (error) throw error;
     entidadNomen.replaceChildren(...data.entidades.map(e=>new Option(e.nombre + ' · ' + e.ruc,e.ruc)));
     entidadNomen.value = entidad;
     if (entidad === panel.ruc) {
-      const combo = $('nomenclaturas');
+      const combo = $(gestionTipos ? 'tipos' : 'nomenclaturas');
       const elegida = combo.value;
-      panel.nomenclaturas = data.filas.map(i=>i.nombre);
-      combo.replaceChildren(new Option('Seleccione…',''), ...panel.nomenclaturas.map(n=>new Option(n,n)));
+      const nombres = data.filas.map(i=>i.nombre);
+      if (gestionTipos) {
+        panel.orden_tipos = nombres;
+        panel.tipos = Object.fromEntries(data.filas.map(i=>[i.nombre,i.abr]));
+      } else panel.nomenclaturas = nombres;
+      combo.replaceChildren(new Option('Seleccione…',''), ...nombres.map(n=>new Option(n,n)));
       const modificada = data.filas.find(i=>i.id === data.id);
       const seleccionar = accion === 'crear' || (accion === 'editar' && elegida === previa.nombre);
       combo.value = seleccionar ? modificada.nombre : elegida;
-      if (accion === 'editar' && modificada.nombre !== previa.nombre) {
+      if (accion === 'editar' && (modificada.nombre !== previa.nombre || modificada.abr !== previa.abr)) {
         for (const r of panel.registros) {
-          if (r.nomenclatura?.trim().toUpperCase() === previa.nombre.trim().toUpperCase()) {
+          if (gestionTipos && (r.tipo_procedimiento === previa.nombre || r.tipo_procedimiento_abr === previa.abr)) {
+            r.tipo_procedimiento = modificada.nombre;
+            r.tipo_procedimiento_abr = modificada.abr;
+            r.version_ficha++;
+          } else if (!gestionTipos && r.nomenclatura?.trim().toUpperCase() === previa.nombre.trim().toUpperCase()) {
             r.nomenclatura = modificada.nombre;
             r.version_ficha++;
           }
@@ -231,20 +256,39 @@ async function gestionarNomen(accion) {
       }
     }
     dibujarNomen(data.filas,data.id);
-    avisoNomen.textContent = {listar:'',crear:'Nomenclatura guardada.',editar:'Nomenclatura actualizada.',eliminar:'Nomenclatura eliminada.'}[accion];
+    avisoNomen.textContent = {listar:'',crear:'Registro guardado.',editar:'Registro actualizado.',eliminar:'Registro eliminado.'}[accion];
   } catch (error) {
-    avisoNomen.textContent = error.code === '23503' && accion === 'eliminar' ? 'No se puede eliminar: esta nomenclatura ya se usa en Datos.' :
-      error.code === '23505' ? 'Ya existe esa nomenclatura en esta entidad.' :
+    avisoNomen.textContent = error.code === '23503' && accion === 'eliminar' ? 'No se puede eliminar: el registro ya se usa en Datos.' :
+      error.code === '23505' ? 'El nombre o la abreviatura ya existe en esta entidad.' :
       error.code === '40001' ? 'El registro cambió. Vuelva a abrir la lista.' : 'No se pudo completar la operación.';
   } finally { cargandoNomen = false; controlesNomen(); }
 }
-$('abrir-nomen').onclick = () => {
+function abrirCatalogo(tipos) {
   if (modo !== 'nuevo' || !panel) return;
+  gestionTipos = tipos;
+  const titulo = tipos ? 'Tipos de procedimiento' : 'Nomenclaturas';
+  altaNomen.querySelector('.nomen-barra').textContent = titulo;
+  $('titulo-nomen').textContent = 'Relación de ' + titulo.toLowerCase();
+  const etiqueta = tipos ? 'Tipo de procedimiento' : 'Nomenclatura';
+  altaNomen.querySelector('label[for="nombre-nomen"]').textContent = etiqueta;
+  nombreNomen.maxLength = tipos ? 255 : 150;
+  $('extras-tipo').hidden = !tipos;
+  const tabla = altaNomen.querySelector('table');
+  tabla.setAttribute('aria-label',titulo + ' de la entidad');
+  const cabecera = tabla.tHead.rows[0];
+  cabecera.replaceChildren();
+  for (const texto of (tipos ? [etiqueta,'Abreviatura','Próximo correlativo'] : [etiqueta])) {
+    const th = document.createElement('th');
+    th.scope = 'col'; th.textContent = texto; cabecera.append(th);
+  }
+  avisoNomen.textContent = '';
   entidadNomen.replaceChildren(new Option(panel.entidad + ' · ' + panel.ruc,panel.ruc));
   dibujarNomen([],null); altaNomen.showModal(); gestionarNomen('listar');
-};
+}
+$('abrir-nomen').onclick = () => abrirCatalogo(false);
+$('abrir-tipos').onclick = () => abrirCatalogo(true);
 entidadNomen.onchange = () => { dibujarNomen([],null); gestionarNomen('listar'); };
-$('nomen-nuevo').onclick = () => { seleccionarNomen(null); accionNomen='crear'; avisoNomen.textContent=''; controlesNomen(); nombreNomen.focus(); };
+$('nomen-nuevo').onclick = () => { seleccionarNomen(null); accionNomen='crear'; if (gestionTipos) $('contador-tipo').value = '0'; avisoNomen.textContent=''; controlesNomen(); nombreNomen.focus(); };
 $('nomen-editar').onclick = () => {
   if (accionNomen === 'editar') { $('form-nomen').requestSubmit(); return; }
   accionNomen='editar'; controlesNomen(); nombreNomen.focus();

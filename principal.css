@@ -86,8 +86,8 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .campo-nomen {flex:1;min-width:124px;}
 .campo-nomen > label {display:block;margin-bottom:3px;}
 .campo-nomen > div {display:flex;gap:3px;}
-#abrir-nomen {padding:0 7px;background:#25824c;color:white;font-weight:bold;}
-#abrir-nomen:disabled {opacity:.55;}
+:is(#abrir-nomen,#abrir-tipos) {padding:0 7px;background:#25824c;color:white;font-weight:bold;}
+:is(#abrir-nomen,#abrir-tipos):disabled {opacity:.55;}
 #alta-nomen {width:min(390px,92vw);border:1px solid #376586;background:#e8f3f8;padding:12px;}
 #alta-nomen h2 {font-size:18px;background:#193f62;color:white;padding:8px;margin:0;}
 #alta-nomen label {display:grid;gap:4px;}
@@ -110,3 +110,9 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 #nomen-eliminar {background:#eda7ac;}
 #aviso-nomen {margin:0 16px 12px;}
 @media(max-width:600px){.nomen-gestion{grid-template-columns:1fr;gap:10px;}}
+
+.campo-tipo {flex:2;min-width:160px;}
+.campo-tipo select {min-width:0;flex:1;}
+#extras-tipo input {width:100%;padding:5px;margin:4px 0;text-transform:uppercase;}
+.nomen-grid td.tipo-detalle {padding:4px;color:#19394c;background:white;}
+.nomen-grid tr[aria-selected=true] td.tipo-detalle {background:#16374c;color:white;}
