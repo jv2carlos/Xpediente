@@ -50,3 +50,12 @@
 #previa-volver {background:#be2929;}
 #previa-abrir {display:block; width:fit-content; margin-top:5px; color:#183f61;}
 #previa-hoja {width:100%; flex:1; min-height:0; border:0; background:#dae3eb;}
+
+#cert #cert-codigo {font-size:20px;}
+#cert .cert-combo select, #cert-alta select, #cert-alta input {min-width:0;width:100%;min-height:27px;padding:4px 5px;color:#172733;border:1px solid #9db4c4;font:12px Arial,sans-serif;}
+#cert .cert-combo select {background:#fffbdc;}
+#cert .cert-combo select:disabled {opacity:1;}
+#cert-opciones h3 {margin:0 0 12px;background:#193f62;color:white;padding:10px;}
+#cert-alta label {display:grid;gap:4px;margin-bottom:10px;}
+#cert-alta-guardar {background:#218641;color:white;}
+#cert-alta-aviso:empty {display:none;}

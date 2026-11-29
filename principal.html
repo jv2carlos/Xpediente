@@ -8,8 +8,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
   <script defer src="./principal.js?v=30"></script>
-  <link rel="stylesheet" href="./certificacion.css?v=31">
-  <script defer src="./formato-certificacion.js?v=31"></script>
+  <link rel="stylesheet" href="./certificacion.css?v=32">
+  <script defer src="./formato-certificacion.js?v=32"></script>
   <script defer src="./certificacion.js?v=31"></script>
 </head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
@@ -31,16 +31,23 @@
     </section>
     <form id="cert-form"><div class="cert-datos"><h3>Datos de la solicitud</h3>
       <div class="cert-fila"><label>Número de informe<input name="informe" required></label>
-      <label>Nomenclatura<span class="cert-combo"><input name="nomenclatura" required><button type="button" data-lista="nomenclatura" aria-label="Elegir nomenclatura">…</button></span></label>
+      <label>Nomenclatura<span class="cert-combo"><select name="nomenclatura" aria-label="Nomenclatura" required></select><button type="button" data-lista="nomenclatura" aria-label="Crear nomenclatura">…</button></span></label>
       <label>Fecha<input type="date" name="fecha" required></label></div>
-      <label>Dependencia a la que se dirige la solicitud<span class="cert-combo"><textarea name="destino" required></textarea><button type="button" data-lista="destino" aria-label="Elegir dependencia de destino">…</button></span></label>
-      <label>Dependencia que solicita<span class="cert-combo"><textarea name="solicitante" required></textarea><button type="button" data-lista="solicitante" aria-label="Elegir dependencia solicitante">…</button></span></label>
+      <label>Dependencia a la que se dirige la solicitud<span class="cert-combo"><select name="destino" aria-label="Dependencia a la que se dirige la solicitud" required></select><button type="button" data-lista="destino" aria-label="Crear dependencia de destino">…</button></span></label>
+      <label>Dependencia que solicita<span class="cert-combo"><select name="solicitante" aria-label="Dependencia que solicita" required></select><button type="button" data-lista="solicitante" aria-label="Crear dependencia solicitante">…</button></span></label>
       <div class="cert-prevision"><label>Año de la previsión presupuestal<input name="anio" type="number" min="1000" max="9999"></label><label>Monto de la previsión presupuestal<input name="monto" type="number" min="0" step="0.01"></label></div>
     </div><div class="cert-acciones"><button type="button" id="cert-nuevo">Nuevo</button><button id="cert-guardar">Guardar</button><button type="button" id="cert-editar">Editar</button><button type="button" id="cert-imprimir">Imprimir</button></div></form>
     <p id="cert-aviso" role="status"></p>
   </div>
 </dialog>
-<dialog id="cert-opciones" aria-labelledby="cert-lista-titulo"><h3 id="cert-lista-titulo"></h3><div id="cert-lista"></div><button type="button" id="cert-volver">Volver</button></dialog>
+<dialog id="cert-opciones" aria-labelledby="cert-lista-titulo">
+  <h3 id="cert-lista-titulo"></h3>
+  <form id="cert-alta"><label>Entidad<select id="cert-alta-entidad" required></select></label>
+    <label><span id="cert-alta-etiqueta"></span><input id="cert-alta-nombre" required maxlength="500"></label>
+    <p id="cert-alta-aviso" role="status"></p>
+    <div><button type="submit" id="cert-alta-guardar">Guardar</button><button type="button" id="cert-volver">Volver</button></div>
+  </form>
+</dialog>
 <dialog id="cert-previa" aria-labelledby="previa-titulo">
   <div class="previa-titulo"><h2 id="previa-titulo">Vista previa · Solicitud de Certificación</h2><button type="button" id="previa-x" aria-label="Cerrar vista previa">×</button></div>
   <div class="previa-acciones"><strong id="previa-informe"></strong>
