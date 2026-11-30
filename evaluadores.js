@@ -24,11 +24,16 @@
     dialog.querySelector('[data-members]').disabled = edicion !== 'propuesta' || ocupado;
     dialog.querySelector('[data-team]').disabled = !listo || ocupado || (!guardados.propuesta && edicion !== 'propuesta');
   }
+  function nomenclaturaConAnio(nombre, clave) {
+    if (!nombre) return '';
+    const anio = guardados[clave]?.ficha.anio_nomenclatura || anioActual();
+    return anio + '-' + nombre.replace(/^(?:[12]\d{3}\s*-\s*)+/,'');
+  }
   function llenar(clave) {
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
     for (const campo of formularios[clave].querySelectorAll('input')) {
       const valor = guardados[clave]?.ficha[campo.name] ?? '';
-      campo.value = campo.name === 'nomenclatura' ? valor.replace(/^(?:[12]\d{3}\s*-\s*)+/,'') : valor;
+      campo.value = campo.name === 'nomenclatura' ? nomenclaturaConAnio(valor, clave) : valor;
     }
   }
   async function consultar(extra = {}) {
@@ -99,9 +104,6 @@
       document.body.classList.add('ev-print','ev-'+clave);
       for (const campo of dialog.querySelectorAll('input,textarea')) {
         const valor = document.createElement('span'); valor.className = 'ev-impreso'; valor.textContent = campo.value;
-        if (campo === form.elements.nomenclatura && campo.value) {
-          valor.textContent = (guardados[clave].ficha.anio_nomenclatura || anioActual()) + '-' + campo.value;
-        }
         campo.after(valor);
       }
       try { window.print(); }
@@ -134,7 +136,8 @@
     botonesCatalogo();
   }
   function usar(item) {
-    formularios[claveCatalogo].elements[campoCatalogo].value = item.nombre;
+    formularios[claveCatalogo].elements[campoCatalogo].value = tipo === 'nomenclatura'
+      ? nomenclaturaConAnio(item.nombre, claveCatalogo) : item.nombre;
     if (tipo === 'nomenclatura') delete referencias[claveCatalogo].nomenclatura;
     referencias[claveCatalogo][claveReferencia()] = item.id;
   }

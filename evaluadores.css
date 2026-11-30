@@ -4,3 +4,6 @@
 
 .ev-impreso{display:none}@media print{body.ev-print #evaluadores input,body.ev-print #evaluadores textarea{display:none}body.ev-print .ev-impreso{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1em;color:#111}}
 .ev-dep{display:flex;align-items:center}.ev-dep input{min-width:0;flex:1}.ev-dep button{padding:2px 5px}#ev-catalogo{width:min(670px,96vw);border:2px solid #274960;padding:12px;background:#edf7fb;color:#19374b}#ev-catalogo header{padding:8px;justify-content:space-between}#ev-catalogo h3{margin:0}.ev-cat-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ev-cat-grid{height:190px;overflow:auto;background:white}.ev-cat-grid td{padding:0;white-space:normal}.ev-cat-grid button{width:100%;text-align:left;background:white}.ev-cat-grid [aria-selected=true] button{background:#193f60;color:white}#ev-cat-nombre{width:100%;margin:4px 0}.ev-cat-acciones{display:flex;flex-wrap:wrap;gap:4px}.ev-cat-acciones button{padding:6px}#ev-cat-eliminar{background:#f3b2b8}#ev-cat-elegir{background:#23794c;color:white}@media(max-width:550px){.ev-cat-layout{grid-template-columns:1fr}}
+
+#ev-propuesta .ev-grid.ev-peach tbody tr:nth-child(-n+2) th[scope=row]{background:#a5eaf7}
+#evaluadores input::placeholder{color:#697780;opacity:.8}
