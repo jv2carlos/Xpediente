@@ -26,7 +26,10 @@
   }
   function llenar(clave) {
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
-    for (const campo of formularios[clave].querySelectorAll('input')) campo.value = guardados[clave]?.ficha[campo.name] ?? '';
+    for (const campo of formularios[clave].querySelectorAll('input')) {
+      const valor = guardados[clave]?.ficha[campo.name] ?? '';
+      campo.value = campo.name === 'nomenclatura' ? valor.replace(/^(?:[12]\d{3}\s*-\s*)+/,'') : valor;
+    }
   }
   async function consultar(extra = {}) {
     const {data,error} = await db.rpc('evaluadores_expediente',{token,registro:id,...extra});
@@ -96,8 +99,8 @@
       document.body.classList.add('ev-print','ev-'+clave);
       for (const campo of dialog.querySelectorAll('input,textarea')) {
         const valor = document.createElement('span'); valor.className = 'ev-impreso'; valor.textContent = campo.value;
-        if (clave === 'propuesta' && campo === form.elements.nomenclatura && campo.value) {
-          valor.textContent = (guardados.propuesta.ficha.anio_nomenclatura || anioActual()) + '-' + campo.value;
+        if (campo === form.elements.nomenclatura && campo.value) {
+          valor.textContent = (guardados[clave].ficha.anio_nomenclatura || anioActual()) + '-' + campo.value;
         }
         campo.after(valor);
       }
@@ -114,12 +117,8 @@
     return claveCatalogo === 'propuesta' && campoCatalogo === 'nomenclatura';
   }
   function claveReferencia() {
-    return esOficioDec() ? 'nomenclatura_dec' : campoCatalogo;
-  }
-  function etiqueta(item) {
-    if (tipo !== 'nomenclatura' || esOficioDec()) return item.nombre;
-    const anio = guardados[claveCatalogo]?.ficha.anio_nomenclatura || anioActual();
-    return anio + '-' + item.nombre.replace(/^[12]\d{3}\s*-\s*/,'');
+    if (tipo !== 'nomenclatura') return campoCatalogo;
+    return esOficioDec() ? 'nomenclatura_dec' : 'nomenclatura_comite';
   }
   function botonesCatalogo() {
     nombre.disabled = trabajando || accion === 'consulta';
@@ -135,7 +134,8 @@
     botonesCatalogo();
   }
   function usar(item) {
-    formularios[claveCatalogo].elements[campoCatalogo].value = etiqueta(item);
+    formularios[claveCatalogo].elements[campoCatalogo].value = item.nombre;
+    if (tipo === 'nomenclatura') delete referencias[claveCatalogo].nomenclatura;
     referencias[claveCatalogo][claveReferencia()] = item.id;
   }
   async function gestionar(operacion) {
@@ -143,13 +143,15 @@
     trabajando = true; botonesCatalogo(); mensaje.textContent = '';
     try {
       const parametros = {token,entidad:panel.ruc,accion:operacion,registro:elegido?.id ?? null,anterior:elegido?.nombre ?? null,valor:nombre.value.trim().toLocaleUpperCase('es-PE')};
-      if (!esOficioDec()) parametros.tipo = tipo;
-      const {data,error} = await db.rpc(esOficioDec() ? 'gestionar_nomenclatura_dec' : 'gestionar_catalogo_certificacion',parametros);
+      let rpc = 'gestionar_catalogo_certificacion';
+      if (tipo === 'nomenclatura') rpc = esOficioDec() ? 'gestionar_nomenclatura_dec' : 'gestionar_nomenclatura_comite';
+      else parametros.tipo = tipo;
+      const {data,error} = await db.rpc(rpc,parametros);
       if (error) throw error;
       const filas = $('ev-cat-filas'); filas.replaceChildren();
       for (const item of data.filas) {
         const fila = filas.insertRow(); fila.dataset.id = item.id;
-        const boton = document.createElement('button'); boton.type = 'button'; boton.textContent = etiqueta(item);
+        const boton = document.createElement('button'); boton.type = 'button'; boton.textContent = item.nombre;
         boton.onclick = () => { if (!trabajando) seleccionar(item); };
         fila.insertCell().append(boton);
       }
@@ -167,7 +169,7 @@
   }
   function abrirCatalogo(clave,campo) {
     claveCatalogo = clave; campoCatalogo = campo; tipo = campo === 'nomenclatura' ? campo : 'dependencia';
-    $('ev-cat-titulo').textContent = esOficioDec() ? 'Nomenclatura solicitud evaluadores DEC' : tipo === 'nomenclatura' ? 'Nomenclaturas por entidad' : 'Dependencias por entidad';
+    $('ev-cat-titulo').textContent = esOficioDec() ? 'Nomenclatura solicitud evaluadores DEC' : tipo === 'nomenclatura' ? 'Nomenclaturas de la solicitud para designar miembros del comité' : 'Dependencias por entidad';
     $('ev-cat-col').textContent = $('ev-cat-label').textContent = tipo === 'nomenclatura' ? 'Nomenclatura' : 'Dependencia';
     $('ev-cat-entidad').textContent = panel.entidad + ' · ' + panel.ruc;
     $('ev-cat-filas').replaceChildren(); seleccionar(null); catalogo.showModal(); gestionar('listar');
