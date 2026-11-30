@@ -96,6 +96,9 @@
       document.body.classList.add('ev-print','ev-'+clave);
       for (const campo of dialog.querySelectorAll('input,textarea')) {
         const valor = document.createElement('span'); valor.className = 'ev-impreso'; valor.textContent = campo.value;
+        if (clave === 'propuesta' && campo === form.elements.nomenclatura && campo.value) {
+          valor.textContent = (guardados.propuesta.ficha.anio_nomenclatura || anioActual()) + '-' + campo.value;
+        }
         campo.after(valor);
       }
       try { window.print(); }
@@ -107,8 +110,14 @@
   }
   const catalogo = $('ev-catalogo'), nombre = $('ev-cat-nombre'), mensaje = $('ev-cat-aviso');
   let claveCatalogo, campoCatalogo, tipo, elegido, accion, trabajando = false;
+  function esOficioDec() {
+    return claveCatalogo === 'propuesta' && campoCatalogo === 'nomenclatura';
+  }
+  function claveReferencia() {
+    return esOficioDec() ? 'nomenclatura_dec' : campoCatalogo;
+  }
   function etiqueta(item) {
-    if (tipo !== 'nomenclatura') return item.nombre;
+    if (tipo !== 'nomenclatura' || esOficioDec()) return item.nombre;
     const anio = guardados[claveCatalogo]?.ficha.anio_nomenclatura || anioActual();
     return anio + '-' + item.nombre.replace(/^[12]\d{3}\s*-\s*/,'');
   }
@@ -127,13 +136,15 @@
   }
   function usar(item) {
     formularios[claveCatalogo].elements[campoCatalogo].value = etiqueta(item);
-    referencias[claveCatalogo][campoCatalogo] = item.id;
+    referencias[claveCatalogo][claveReferencia()] = item.id;
   }
   async function gestionar(operacion) {
     if (trabajando) return;
     trabajando = true; botonesCatalogo(); mensaje.textContent = '';
     try {
-      const {data,error} = await db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo,accion:operacion,registro:elegido?.id ?? null,anterior:elegido?.nombre ?? null,valor:nombre.value.trim().toLocaleUpperCase('es-PE')});
+      const parametros = {token,entidad:panel.ruc,accion:operacion,registro:elegido?.id ?? null,anterior:elegido?.nombre ?? null,valor:nombre.value.trim().toLocaleUpperCase('es-PE')};
+      if (!esOficioDec()) parametros.tipo = tipo;
+      const {data,error} = await db.rpc(esOficioDec() ? 'gestionar_nomenclatura_dec' : 'gestionar_catalogo_certificacion',parametros);
       if (error) throw error;
       const filas = $('ev-cat-filas'); filas.replaceChildren();
       for (const item of data.filas) {
@@ -142,11 +153,11 @@
         boton.onclick = () => { if (!trabajando) seleccionar(item); };
         fila.insertCell().append(boton);
       }
-      const id = data.id ?? referencias[claveCatalogo][campoCatalogo];
+      const id = data.id ?? referencias[claveCatalogo][claveReferencia()];
       seleccionar(data.filas.find(x=>String(x.id) === String(id)) ?? null);
-      if (operacion === 'eliminar' && !data.filas.some(x=>x.id===referencias[claveCatalogo][campoCatalogo])) {
-        if (referencias[claveCatalogo][campoCatalogo]) formularios[claveCatalogo].elements[campoCatalogo].value = '';
-        delete referencias[claveCatalogo][campoCatalogo];
+      if (operacion === 'eliminar' && !data.filas.some(x=>x.id===referencias[claveCatalogo][claveReferencia()])) {
+        if (referencias[claveCatalogo][claveReferencia()]) formularios[claveCatalogo].elements[campoCatalogo].value = '';
+        delete referencias[claveCatalogo][claveReferencia()];
       }
       if (elegido && (operacion === 'crear' || operacion === 'editar')) usar(elegido);
       mensaje.textContent = operacion === 'listar' ? (data.filas.length ? '' : 'Todavía no hay registros en esta entidad.') : 'Cambio guardado.';
@@ -156,7 +167,7 @@
   }
   function abrirCatalogo(clave,campo) {
     claveCatalogo = clave; campoCatalogo = campo; tipo = campo === 'nomenclatura' ? campo : 'dependencia';
-    $('ev-cat-titulo').textContent = tipo === 'nomenclatura' ? 'Nomenclaturas por entidad' : 'Dependencias por entidad';
+    $('ev-cat-titulo').textContent = esOficioDec() ? 'Nomenclatura solicitud evaluadores DEC' : tipo === 'nomenclatura' ? 'Nomenclaturas por entidad' : 'Dependencias por entidad';
     $('ev-cat-col').textContent = $('ev-cat-label').textContent = tipo === 'nomenclatura' ? 'Nomenclatura' : 'Dependencia';
     $('ev-cat-entidad').textContent = panel.entidad + ' · ' + panel.ruc;
     $('ev-cat-filas').replaceChildren(); seleccionar(null); catalogo.showModal(); gestionar('listar');
