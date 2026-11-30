@@ -4,12 +4,14 @@
   const roles = ['Presidente titular','Presidente suplente','Primer miembro','Suplente 1','Segundo miembro','Suplente 2'];
   let id, guardados = {}, edicion = null, ocupado = false, listo = false;
 
+  const referencias = {propuesta:{},comite:{}};
+  const anioActual = () => new Intl.DateTimeFormat('es-PE',{year:'numeric',timeZone:'America/Lima'}).format(new Date());
   function controles() {
     $('ev-modo').textContent = ocupado ? 'Procesando…' : edicion ? 'Edición' : 'Solo lectura';
     $('ev-cerrar').disabled = ocupado;
     for (const [clave,form] of Object.entries(formularios)) {
       const activo = edicion === clave, existe = !!guardados[clave];
-      for (const campo of form.querySelectorAll('input')) campo.readOnly = !activo || ocupado;
+      for (const campo of form.querySelectorAll('input')) campo.readOnly = campo.name === 'nomenclatura' || !activo || ocupado;
       const permite = selector => form.querySelector(selector);
       permite('[data-new]').textContent = activo && !existe ? 'Guardar' : 'Nuevo';
       permite('[data-edit]').textContent = activo && existe ? 'Actualizar' : 'Editar';
@@ -17,12 +19,13 @@
       permite('[data-edit]').disabled = !listo || ocupado || !existe || (!!edicion && !activo);
       permite('[data-cancel]').disabled = !activo || ocupado;
       permite('[data-print]').disabled = !existe || !!edicion || ocupado;
-      permite('[data-oficio]').disabled = !activo || ocupado;
+      for (const boton of form.querySelectorAll('[data-catalogo]')) boton.disabled = !activo || ocupado;
     }
     dialog.querySelector('[data-members]').disabled = edicion !== 'propuesta' || ocupado;
     dialog.querySelector('[data-team]').disabled = !listo || ocupado || (!guardados.propuesta && edicion !== 'propuesta');
   }
   function llenar(clave) {
+    referencias[clave] = {...guardados[clave]?.ficha._catalogo};
     for (const campo of formularios[clave].querySelectorAll('input')) campo.value = guardados[clave]?.ficha[campo.name] ?? '';
   }
   async function consultar(extra = {}) {
@@ -60,8 +63,9 @@
     form.onsubmit = async e => {
       e.preventDefault();
       if (ocupado || edicion !== clave || !form.reportValidity()) return;
-      const ficha = Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
-      if (!ficha.oficio) { aviso.textContent = 'Ingrese el número de oficio.'; form.elements.oficio.focus(); return; }
+      const ficha = Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim().toLocaleUpperCase("es-PE")]));
+      ficha._catalogo = referencias[clave];
+      if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de oficio.'; form.elements.oficio.focus(); return; }
       ocupado = true; controles();
       try {
         guardados = await consultar({bloque:clave,ficha,revision:guardados[clave]?.version ?? null});
@@ -74,14 +78,20 @@
       if (edicion === clave) form.requestSubmit(); else iniciar(clave);
     };
     form.querySelector('[data-cancel]').onclick = () => { edicion = null; llenar(clave); aviso.textContent = ''; controles(); };
-    form.querySelector('[data-oficio]').onclick = () => {
-      const contenido = tituloAux('OFICIO N°');
-      const label = document.createElement('label'); label.textContent = 'Número de oficio';
-      const input = document.createElement('input'); input.maxLength = 100; input.value = form.elements.oficio.value;
-      const aplicar = document.createElement('button'); aplicar.type = 'button'; aplicar.textContent = 'Aceptar';
-      aplicar.onclick = () => { form.elements.oficio.value = input.value.trim(); auxiliar.close(); };
-      label.append(input); contenido.append(label,aplicar); auxiliar.showModal(); input.focus();
-    };
+    for (const boton of form.querySelectorAll('[data-catalogo]')) {
+      boton.onclick = () => abrirCatalogo(clave,boton.dataset.catalogo);
+    }
+    for (const campo of form.querySelectorAll('input')) {
+      campo.oninput = () => {
+        if (campo.inputMode === 'numeric') campo.value = campo.value.replace(/\D/g,'');
+        else if (campo.type !== 'date') {
+          const pos = campo.selectionStart;
+          const texto = campo.value.toLocaleUpperCase('es-PE');
+          if (campo.value !== texto) { campo.value = texto; campo.setSelectionRange(pos,pos); }
+        }
+        delete referencias[clave][campo.name];
+      };
+    }
     form.querySelector('[data-print]').onclick = () => {
       document.body.classList.add('ev-print','ev-'+clave);
       for (const campo of dialog.querySelectorAll('input,textarea')) {
@@ -95,9 +105,70 @@
       }
     };
   }
-  for (const campo of formularios.propuesta.querySelectorAll('input[inputmode=numeric]')) {
-    campo.oninput = () => { campo.value = campo.value.replace(/\D/g,''); };
+  const catalogo = $('ev-catalogo'), nombre = $('ev-cat-nombre'), mensaje = $('ev-cat-aviso');
+  let claveCatalogo, campoCatalogo, tipo, elegido, accion, trabajando = false;
+  function etiqueta(item) {
+    if (tipo !== 'nomenclatura') return item.nombre;
+    const anio = guardados[claveCatalogo]?.ficha.anio_nomenclatura || anioActual();
+    return anio + '-' + item.nombre.replace(/^[12]\d{3}\s*-\s*/,'');
   }
+  function botonesCatalogo() {
+    nombre.disabled = trabajando || accion === 'consulta';
+    $('ev-cat-cerrar').disabled = trabajando;
+    $('ev-cat-nuevo').disabled = trabajando;
+    $('ev-cat-guardar').disabled = trabajando || accion === 'consulta';
+    $('ev-cat-guardar').textContent = accion === 'editar' ? 'Actualizar' : 'Guardar';
+    for (const id of ['ev-cat-editar','ev-cat-eliminar','ev-cat-elegir']) $(id).disabled = trabajando || !elegido || accion !== 'consulta';
+  }
+  function seleccionar(item) {
+    elegido = item; accion = 'consulta'; nombre.value = item?.nombre ?? '';
+    for (const fila of $('ev-cat-filas').rows) fila.setAttribute('aria-selected',String(fila.dataset.id === String(item?.id)));
+    botonesCatalogo();
+  }
+  function usar(item) {
+    formularios[claveCatalogo].elements[campoCatalogo].value = etiqueta(item);
+    referencias[claveCatalogo][campoCatalogo] = item.id;
+  }
+  async function gestionar(operacion) {
+    if (trabajando) return;
+    trabajando = true; botonesCatalogo(); mensaje.textContent = '';
+    try {
+      const {data,error} = await db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo,accion:operacion,registro:elegido?.id ?? null,anterior:elegido?.nombre ?? null,valor:nombre.value.trim().toLocaleUpperCase('es-PE')});
+      if (error) throw error;
+      const filas = $('ev-cat-filas'); filas.replaceChildren();
+      for (const item of data.filas) {
+        const fila = filas.insertRow(); fila.dataset.id = item.id;
+        const boton = document.createElement('button'); boton.type = 'button'; boton.textContent = etiqueta(item);
+        boton.onclick = () => { if (!trabajando) seleccionar(item); };
+        fila.insertCell().append(boton);
+      }
+      const id = data.id ?? referencias[claveCatalogo][campoCatalogo];
+      seleccionar(data.filas.find(x=>String(x.id) === String(id)) ?? null);
+      if (operacion === 'eliminar' && !data.filas.some(x=>x.id===referencias[claveCatalogo][campoCatalogo])) {
+        if (referencias[claveCatalogo][campoCatalogo]) formularios[claveCatalogo].elements[campoCatalogo].value = '';
+        delete referencias[claveCatalogo][campoCatalogo];
+      }
+      if (elegido && (operacion === 'crear' || operacion === 'editar')) usar(elegido);
+      mensaje.textContent = operacion === 'listar' ? (data.filas.length ? '' : 'Todavía no hay registros en esta entidad.') : 'Cambio guardado.';
+    } catch (error) {
+      mensaje.textContent = error.code === '23503' ? 'Este registro ya se usa en una solicitud y no se puede eliminar.' : error.code === '23505' ? 'Este nombre ya existe en la entidad.' : 'No se pudo completar la operación. Vuelva a cargar el catálogo.';
+    } finally { trabajando = false; botonesCatalogo(); }
+  }
+  function abrirCatalogo(clave,campo) {
+    claveCatalogo = clave; campoCatalogo = campo; tipo = campo === 'nomenclatura' ? campo : 'dependencia';
+    $('ev-cat-titulo').textContent = tipo === 'nomenclatura' ? 'Nomenclaturas por entidad' : 'Dependencias por entidad';
+    $('ev-cat-col').textContent = $('ev-cat-label').textContent = tipo === 'nomenclatura' ? 'Nomenclatura' : 'Dependencia';
+    $('ev-cat-entidad').textContent = panel.entidad + ' · ' + panel.ruc;
+    $('ev-cat-filas').replaceChildren(); seleccionar(null); catalogo.showModal(); gestionar('listar');
+  }
+  nombre.oninput = () => {nombre.value = nombre.value.toLocaleUpperCase('es-PE');};
+  $('ev-cat-nuevo').onclick = () => { seleccionar(null); accion = 'crear'; botonesCatalogo(); nombre.focus(); };
+  $('ev-cat-editar').onclick = () => { accion = 'editar'; botonesCatalogo(); nombre.focus(); };
+  $('ev-cat-form').onsubmit = e => { e.preventDefault(); if (accion !== 'consulta' && nombre.value.trim()) gestionar(accion); };
+  $('ev-cat-eliminar').onclick = () => { if (elegido && confirm('¿Eliminar «'+elegido.nombre+'» de esta entidad?')) gestionar('eliminar'); };
+  $('ev-cat-elegir').onclick = () => { if (elegido) { usar(elegido); catalogo.close(); } };
+  $('ev-cat-cerrar').onclick = () => catalogo.close();
+  catalogo.oncancel = e => { if (trabajando) e.preventDefault(); };
   dialog.querySelector('[data-members]').onclick = () => formularios.propuesta.elements.integrante_0.focus();
   dialog.querySelector('[data-team]').onclick = () => {
     const contenido = tituloAux('CONFORMACIÓN DE LOS EVALUADORES');
