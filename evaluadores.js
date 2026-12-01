@@ -6,22 +6,20 @@
 
   const referencias = {propuesta:{},comite:{}};
   const anioActual = () => new Intl.DateTimeFormat('es-PE',{year:'numeric',timeZone:'America/Lima'}).format(new Date());
-  const combos = [...formularios.propuesta.querySelectorAll('select')];
-  let dependencias = [], nomenclaturasComite = [];
-  const comboComite = formularios.comite.elements.nomenclatura;
-  function opcionesComite(valor, historico) {
-    comboComite.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturasComite.map(item =>
-      new Option(nomenclaturaConAnio(item.nombre,'comite'),String(item.id))));
-    comboComite.value = String(valor ?? '');
-    if (!comboComite.value && historico) {
-      comboComite.add(new Option(nomenclaturaConAnio(historico,'comite'),''));
-      comboComite.selectedIndex = comboComite.options.length-1;
+  const combos = [formularios.propuesta.elements.destino, formularios.propuesta.elements.solicitante];
+  let dependencias = [];
+  const nomenclaturas = {propuesta:[], comite:[]};
+  function opcionesNomen(clave, valor, historico) {
+    const combo = formularios[clave].elements.nomenclatura;
+    combo.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturas[clave].map(item =>
+      new Option(nomenclaturaConAnio(item.nombre,clave),String(item.id))));
+    combo.value = String(valor ?? '');
+    if (!combo.value && historico) {
+      combo.add(new Option(nomenclaturaConAnio(historico,clave),''));
+      combo.selectedIndex = combo.options.length-1;
     }
   }
-  comboComite.onchange = () => {
-    delete referencias.comite.nomenclatura;
-    referencias.comite.nomenclatura_comite = comboComite.value;
-  };
+  const clavesNomen = {propuesta:'nomenclatura_dec', comite:'nomenclatura_comite'};
   function opcionesDependencias() {
     for (const combo of combos) {
       const anterior = combo.value;
@@ -59,7 +57,7 @@
   }
   function llenar(clave) {
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
-    if (clave === 'comite') opcionesComite(referencias.comite.nomenclatura_comite,guardados.comite?.ficha.nomenclatura);
+    opcionesNomen(clave,referencias[clave][clavesNomen[clave]],guardados[clave]?.ficha.nomenclatura);
     if (clave === 'propuesta') {
       opcionesDependencias();
       for (const combo of combos) {
@@ -91,9 +89,11 @@
     $('ev-objeto').value = actual.objeto_contractual ?? '';
     aviso.textContent = ''; llenar('propuesta'); llenar('comite'); controles(); dialog.showModal();
     try {
-      const [fichas,catalogoDependencias,catalogoComite] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('gestionar_nomenclatura_comite',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
+      const [fichas,catalogoDependencias,catalogoComite,catalogoDec] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('gestionar_nomenclatura_comite',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null}),db.rpc('gestionar_nomenclatura_dec',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
       if (catalogoComite.error) throw catalogoComite.error;
-      nomenclaturasComite = catalogoComite.data.filas;
+      nomenclaturas.comite = catalogoComite.data.filas;
+      if (catalogoDec.error) throw catalogoDec.error;
+      nomenclaturas.propuesta = catalogoDec.data.filas;
       if (catalogoDependencias.error) throw catalogoDependencias.error;
       dependencias = catalogoDependencias.data.filas;
       guardados = fichas; llenar('propuesta'); llenar('comite'); listo = true;
@@ -115,15 +115,12 @@
   }
   $('ev-aux-volver').onclick = () => auxiliar.close();
   for (const [clave,form] of Object.entries(formularios)) {
+    form.elements.nomenclatura.onchange = () => { referencias[clave][clavesNomen[clave]] = form.elements.nomenclatura.value; };
     form.onsubmit = async e => {
       e.preventDefault();
       if (ocupado || edicion !== clave || !form.reportValidity()) return;
       const ficha = Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim().toLocaleUpperCase("es-PE")]));
       if (clave === 'propuesta') {
-        if (!referencias.propuesta.nomenclatura_dec) {
-          aviso.textContent = 'Seleccione la nomenclatura del oficio con el botón de tres puntos.';
-          form.querySelector('[data-catalogo="nomenclatura"]').focus(); return;
-        }
         for (const combo of combos) {
           referencias.propuesta[combo.name] = combo.value;
           ficha[combo.name] = combo.selectedOptions[0].text;
@@ -136,9 +133,9 @@
         for (const campo of form.querySelectorAll('input[required]')) {
           if (!campo.value.trim()) { aviso.textContent = 'Complete el campo '+campo.name+'.'; campo.focus(); return; }
         }
-        delete referencias.comite.nomenclatura;
-        referencias.comite.nomenclatura_comite = comboComite.value;
       }
+      delete referencias[clave].nomenclatura;
+      referencias[clave][clavesNomen[clave]] = form.elements.nomenclatura.value;
       ficha._catalogo = referencias[clave];
       if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de oficio.'; form.elements.oficio.focus(); return; }
       ocupado = true; controles();
@@ -225,9 +222,9 @@
       else parametros.tipo = tipo;
       const {data,error} = await db.rpc(rpc,parametros);
       if (error) throw error;
-      if (tipo === 'nomenclatura' && claveCatalogo === 'comite') {
-        nomenclaturasComite = data.filas;
-        opcionesComite(comboComite.value);
+      if (tipo === 'nomenclatura') {
+        nomenclaturas[claveCatalogo] = data.filas;
+        opcionesNomen(claveCatalogo,formularios[claveCatalogo].elements.nomenclatura.value);
       }
       if (tipo === 'dependencia') {
         dependencias = data.filas;
