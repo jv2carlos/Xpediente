@@ -77,6 +77,13 @@
       ocupado = true; controles();
       try {
         guardados = await consultar({bloque:clave,ficha,revision:guardados[clave]?.version ?? null});
+        if (guardados.expediente && actual?.id === id) {
+          const cambio = guardados.expediente;
+          actual.etapa_seleccion = cambio.etapa_seleccion;
+          actual.fecha_estado = cambio.fecha_estado;
+          if (actual.version_ficha + 1 === cambio.version_ficha) actual.version_ficha = cambio.version_ficha;
+          mostrar(actual);
+        }
         edicion = null; llenar('propuesta'); llenar('comite'); aviso.textContent = 'Sección guardada.';
       } catch(error) {
         aviso.textContent = error.code === '40001' ? 'La sección cambió en otra sesión. Vuelva a abrir el formulario.' : 'No se pudo guardar. Revise los datos e intente nuevamente.';
