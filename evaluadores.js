@@ -7,7 +7,21 @@
   const referencias = {propuesta:{},comite:{}};
   const anioActual = () => new Intl.DateTimeFormat('es-PE',{year:'numeric',timeZone:'America/Lima'}).format(new Date());
   const combos = [...formularios.propuesta.querySelectorAll('select')];
-  let dependencias = [];
+  let dependencias = [], nomenclaturasComite = [];
+  const comboComite = formularios.comite.elements.nomenclatura;
+  function opcionesComite(valor, historico) {
+    comboComite.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturasComite.map(item =>
+      new Option(nomenclaturaConAnio(item.nombre,'comite'),String(item.id))));
+    comboComite.value = String(valor ?? '');
+    if (!comboComite.value && historico) {
+      comboComite.add(new Option(nomenclaturaConAnio(historico,'comite'),''));
+      comboComite.selectedIndex = comboComite.options.length-1;
+    }
+  }
+  comboComite.onchange = () => {
+    delete referencias.comite.nomenclatura;
+    referencias.comite.nomenclatura_comite = comboComite.value;
+  };
   function opcionesDependencias() {
     for (const combo of combos) {
       const anterior = combo.value;
@@ -45,6 +59,7 @@
   }
   function llenar(clave) {
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
+    if (clave === 'comite') opcionesComite(referencias.comite.nomenclatura_comite,guardados.comite?.ficha.nomenclatura);
     if (clave === 'propuesta') {
       opcionesDependencias();
       for (const combo of combos) {
@@ -76,7 +91,9 @@
     $('ev-objeto').value = actual.objeto_contractual ?? '';
     aviso.textContent = ''; llenar('propuesta'); llenar('comite'); controles(); dialog.showModal();
     try {
-      const [fichas,catalogoDependencias] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'})]);
+      const [fichas,catalogoDependencias,catalogoComite] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('gestionar_nomenclatura_comite',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
+      if (catalogoComite.error) throw catalogoComite.error;
+      nomenclaturasComite = catalogoComite.data.filas;
       if (catalogoDependencias.error) throw catalogoDependencias.error;
       dependencias = catalogoDependencias.data.filas;
       guardados = fichas; llenar('propuesta'); llenar('comite'); listo = true;
@@ -114,6 +131,13 @@
         for (const campo of form.querySelectorAll('input[required]')) {
           if (!campo.value.trim()) { aviso.textContent = 'Complete el campo '+(campo.getAttribute('aria-label') || campo.name)+'.'; campo.focus(); return; }
         }
+      }
+      if (clave === 'comite') {
+        for (const campo of form.querySelectorAll('input[required]')) {
+          if (!campo.value.trim()) { aviso.textContent = 'Complete el campo '+campo.name+'.'; campo.focus(); return; }
+        }
+        delete referencias.comite.nomenclatura;
+        referencias.comite.nomenclatura_comite = comboComite.value;
       }
       ficha._catalogo = referencias[clave];
       if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de oficio.'; form.elements.oficio.focus(); return; }
@@ -186,8 +210,8 @@
     botonesCatalogo();
   }
   function usar(item) {
-    formularios[claveCatalogo].elements[campoCatalogo].value = tipo === 'nomenclatura'
-      ? nomenclaturaConAnio(item.nombre, claveCatalogo) : formularios[claveCatalogo].elements[campoCatalogo].tagName === 'SELECT' ? String(item.id) : item.nombre;
+    const campo = formularios[claveCatalogo].elements[campoCatalogo];
+    campo.value = campo.tagName === 'SELECT' ? String(item.id) : tipo === 'nomenclatura' ? nomenclaturaConAnio(item.nombre, claveCatalogo) : item.nombre;
     if (tipo === 'nomenclatura') delete referencias[claveCatalogo].nomenclatura;
     referencias[claveCatalogo][claveReferencia()] = item.id;
   }
@@ -201,6 +225,10 @@
       else parametros.tipo = tipo;
       const {data,error} = await db.rpc(rpc,parametros);
       if (error) throw error;
+      if (tipo === 'nomenclatura' && claveCatalogo === 'comite') {
+        nomenclaturasComite = data.filas;
+        opcionesComite(comboComite.value);
+      }
       if (tipo === 'dependencia') {
         dependencias = data.filas;
         opcionesDependencias();
