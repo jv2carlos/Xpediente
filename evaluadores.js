@@ -266,17 +266,23 @@
     const propuesta = Object.fromEntries([...form.elements].filter(c => c.name).map(c => [c.name,
       c.tagName === 'SELECT' ? (c.selectedOptions[0]?.text ?? '') : c.value]));
     if (!form.elements.nomenclatura.value && !guardados.propuesta?.ficha.nomenclatura) propuesta.nomenclatura = '';
-    if (!vistaComite(conformacion, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, $('ev-cuantia').value)) {
-      aviso.textContent = 'Permita abrir la ventana de vista previa en su navegador.';
-    }
+    vistaComite(conformacion, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, $('ev-cuantia').value);
   }
   dialog.querySelector('[data-team]').onclick = () => previsualizar(true);
 })();
 
 function vistaComite(conformacion, expediente, propuesta, codigo, iniciales, importe) {
-  const ventana = window.open('', '_blank');
-  if (!ventana) return false;
-  ventana.opener = null;
+  const previa = document.createElement('dialog');
+  previa.setAttribute('aria-label', 'Vista previa · ' + codigo);
+  previa.style.cssText = 'width:min(1000px,96vw);height:92vh;padding:0;border:2px solid #193f61;background:#dde5eb';
+  const marco = document.createElement('iframe');
+  marco.title = 'Vista previa de impresión · ' + codigo;
+  marco.style.cssText = 'display:block;width:100%;height:100%;border:0';
+  previa.append(marco);
+  document.body.append(previa);
+  previa.addEventListener('close', () => previa.remove(), {once:true});
+  previa.showModal();
+  const ventana = marco.contentWindow;
   const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fecha = valor => /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor.split('-').reverse().join('/') : valor;
   const oficio = [propuesta.oficio, propuesta.nomenclatura].filter(Boolean).join('-');
@@ -318,7 +324,7 @@ function vistaComite(conformacion, expediente, propuesta, codigo, iniciales, imp
   const css=`@page{size:${conformacion?'A4':'letter'} portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#dde5eb;color:#111;font:10pt Arial,sans-serif}nav{position:sticky;top:0;background:#193f61;color:white;padding:12px;z-index:1}button{padding:7px 12px;margin:0 5px}article{background:white;width:${conformacion?'210mm':'215.9mm'};height:${conformacion?'297mm':'279.4mm'};padding:${conformacion?'8mm 11mm':'10mm 17mm'};margin:10px auto;display:flex;flex-direction:column;break-after:page}article:last-child{break-after:auto}main{flex:1;min-height:0}section{font-size:${conformacion?'9':'9.2'}pt}header,h2,h3,aside{border:1px solid black;margin:0;padding:4px}header,h2{text-align:center;background:#83daee;font-weight:bold;font-size:13pt}header{position:relative}small{position:absolute;right:3px;bottom:2px;font-size:6pt}h2{background:#c9ebf6;font-size:12pt}h3,aside{background:#eee}aside{font-size:7pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #222;padding:2.5px 4px;overflow-wrap:anywhere;vertical-align:middle}th{background:#c9ebf6;text-align:left}th.num,.centro{text-align:center}.legal{color:#153dad;font-size:.9em}.firma{height:${conformacion?'19mm':'24mm'}}footer{text-align:center;font-size:8pt;margin-top:2mm}@media print{body{background:white}nav{display:none}article{margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
   const doc=ventana.document;
   doc.open();
-  doc.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${titulo} · ${esc(codigo)}</title><style>${css}</style><nav>Vista previa <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
+  doc.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${titulo} · ${esc(codigo)}</title><style>${css}</style><nav>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
   doc.close();
   function ajustar() {
     for(const main of doc.querySelectorAll('main')) {
@@ -329,7 +335,7 @@ function vistaComite(conformacion, expediente, propuesta, codigo, iniciales, imp
   }
   ajustar();
   ventana.onbeforeprint=ajustar;
-  doc.getElementById('imprimir').onclick=()=>{ajustar();ventana.print();};
-  doc.getElementById('cerrar').onclick=()=>ventana.close();
+  doc.getElementById('imprimir').onclick=()=>{ajustar();ventana.focus();ventana.print();};
+  doc.getElementById('cerrar').onclick=()=>previa.close();
   return true;
 }
