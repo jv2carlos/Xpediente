@@ -83,9 +83,6 @@
     id = actual.id; guardados = {}; edicion = null; listo = false; ocupado = true;
     $('ev-codigo').textContent = $('codigo').textContent;
     $('ev-den').value = actual.denominacion ?? '';
-    $('ev-cuantia').value = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
-    $('ev-plazo').value = actual.plazo_entrega ?? '';
-    $('ev-objeto').value = actual.objeto_contractual ?? '';
     aviso.textContent = ''; llenar('propuesta'); llenar('comite'); controles(); dialog.showModal();
     try {
       const [fichas,catalogoDependencias,catalogoComite,catalogoDec] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('gestionar_nomenclatura_comite',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null}),db.rpc('gestionar_nomenclatura_dec',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
@@ -255,7 +252,8 @@
     const propuesta = Object.fromEntries([...form.elements].filter(c => c.name).map(c => [c.name,
       c.tagName === 'SELECT' ? (c.selectedOptions[0]?.text ?? '') : c.value]));
     if (!form.elements.nomenclatura.value && !guardados[clave]?.ficha.nomenclatura) propuesta.nomenclatura = '';
-    vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, $('ev-cuantia').value);
+    const cuantia = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
+    vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, cuantia);
   }
   dialog.querySelector('[data-team]').onclick = () => previsualizar('conformacion');
 })();
