@@ -56,6 +56,15 @@ function controles() {
   $('nuevo').disabled=!panel || !lectura || ocupado;
   $('guardar').textContent = modo === 'editar' ? 'Actualizar' : 'Guardar expediente';
 }
+function codigoExpediente(r) {
+  const convocatorias = ['PRIMERA', 'SEGUNDA', 'TERCERA', 'CUARTA', 'QUINTA', 'SEXTA', 'SETIMA', 'OCTAVA', 'NOVENA', 'DECIMA'];
+  const nombre = String(r.convocatoria ?? '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('SEPTIMA', 'SETIMA');
+  const orden = convocatorias.indexOf(nombre) + 1;
+  const numero = r.nro_procedimiento == null ? '' : String(r.nro_procedimiento).padStart(3, '0');
+  const anio = r.anio_expediente ?? String(r.fecha_recepcion || '').slice(0, 4);
+  return [r.tipo_procedimiento_abr, numero, anio, r.nomenclatura, orden || r.convocatoria]
+    .filter(valor => valor != null && valor !== '').join('-') || 'Expediente ' + r.id;
+}
 function mostrar(r) {
   for(const input of inputs) {
     const valor=r?.[input.name] ?? '';
@@ -70,7 +79,7 @@ function mostrar(r) {
   }
   importe.setCustomValidity('');
   $('registro').value=r?.id ?? '';
-  $('codigo').textContent=r ? [r.tipo_procedimiento_abr,r.nro_procedimiento,r.anio_expediente ?? String(r.fecha_recepcion||'').slice(0,4),r.nomenclatura,r.objeto_contractual].filter(valor=>valor!=null && valor!=='').join('-') || 'Expediente '+r.id : modo==='nuevo'?'Nuevo expediente':'Seleccione un procedimiento';
+  $('codigo').textContent=r ? codigoExpediente(r) : modo==='nuevo'?'Nuevo expediente':'Seleccione un procedimiento';
   controles();
 }
 function listar(preferido) {
