@@ -92,6 +92,7 @@ function listar(preferido) {
   const buscar=document.querySelector('[name=buscar]:checked').value;
   const texto=$('consulta').value.trim().toLocaleLowerCase('es');
   const filas=panel.registros.filter(r=>String(r[buscar]??'').toLocaleLowerCase('es').includes(texto));
+  $('total-registros').textContent = filas.length;
   actual=filas.find(r=>r.id===preferido) || filas[0] || null;
   $('filas').replaceChildren();
   for(const r of filas) {
