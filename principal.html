@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Página principal · Xped-X</title>
-  <link rel="stylesheet" href="./principal.css?v=76">
+  <link rel="stylesheet" href="./principal.css?v=77">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./principal.js?v=76"></script>
+  <script defer src="./principal.js?v=77"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=50"></script>
   <script defer src="./certificacion.js?v=50"></script>
 <link rel="stylesheet" href="./evaluadores.css?v=67"><script defer src="./evaluadores.js?v=69"></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
-<div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"></div>
+<div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
 <div class="tabla"><table><thead><tr><th>Tipo</th><th>Nro. Proc.</th><th>Convocatoria</th><th>Denominación</th><th>Cuantía</th><th>Objeto</th><th>Nro. RQ</th><th>Meta</th></tr></thead><tbody id="filas"></tbody></table></div>
 <h2 id="codigo">Seleccione un procedimiento</h2>
 <form id="ficha"><div class="detalle"><div class="campos"><div class="campo-nomen campo-tipo"><label for="tipos">Tipo de procedimiento</label><div><select name="tipo_procedimiento" id="tipos" required></select><button id="abrir-tipos" type="button" aria-label="Gestionar tipos de procedimiento" disabled>…</button></div></div><label>Objeto<select name="objeto_contractual" id="objetos" required></select></label><label>Fuente financ.<select name="fuente_f" id="fuentes" required></select></label><div class="campo-nomen"><label for="nomenclaturas">Nomenclatura</label><div><select name="nomenclatura" id="nomenclaturas" required></select><button type="button" id="abrir-nomen" aria-label="Crear nomenclatura del procedimiento" disabled>…</button></div></div><label>Convocatoria<select name="convocatoria" id="convocatorias" required></select></label><label>Cuantía<input name="cuantia" type="text" inputmode="decimal" required></label></div>
