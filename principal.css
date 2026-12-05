@@ -123,3 +123,5 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 #confirmar-alta p { margin:18px 16px; }
 #confirmar-alta form { display:flex; justify-content:flex-end; gap:8px; padding:0 16px 16px; }
 #confirmar-alta button[value="guardar"] { background:#187344; color:white; }
+
+.cuenta-registros { margin-inline-start:auto; white-space:nowrap; text-align:right; }
