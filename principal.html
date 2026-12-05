@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Página principal · Xped-X</title>
-  <link rel="stylesheet" href="./principal.css?v=75">
+  <link rel="stylesheet" href="./principal.css?v=76">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./principal.js?v=75"></script>
+  <script defer src="./principal.js?v=76"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=50"></script>
   <script defer src="./certificacion.js?v=50"></script>
@@ -88,4 +88,12 @@
 <p id="ev-aviso" role="status"></p></dialog>
 <dialog id="ev-aux"><h3 id="ev-aux-titulo"></h3><div id="ev-aux-contenido"></div><button type="button" id="ev-aux-volver">Cerrar</button></dialog>
 <dialog id="ev-catalogo" aria-labelledby="ev-cat-titulo"><header><h3 id="ev-cat-titulo"></h3><button type="button" id="ev-cat-cerrar">Cerrar</button></header><p id="ev-cat-entidad"></p><div class="ev-cat-layout"><div class="ev-cat-grid"><table><thead><tr><th id="ev-cat-col"></th></tr></thead><tbody id="ev-cat-filas"></tbody></table></div><form id="ev-cat-form"><label id="ev-cat-label" for="ev-cat-nombre"></label><input id="ev-cat-nombre" maxlength="500" required disabled><div class="ev-cat-acciones"><button type="button" id="ev-cat-nuevo">Nuevo</button><button id="ev-cat-guardar" type="submit">Guardar</button><button type="button" id="ev-cat-editar">Editar</button><button type="button" id="ev-cat-eliminar">Eliminar</button><button type="button" id="ev-cat-elegir">Seleccionar</button></div></form></div><p id="ev-cat-aviso" role="status"></p></dialog>
+<dialog id="confirmar-alta" aria-labelledby="titulo-confirmar-alta" aria-describedby="pregunta-confirmar-alta">
+  <h2 id="titulo-confirmar-alta">Guardar expediente</h2>
+  <p id="pregunta-confirmar-alta">¿Estás seguro de guardar el nuevo expediente?</p>
+  <form method="dialog">
+    <button value="cancelar" autofocus>Cancelar</button>
+    <button value="guardar">Sí, guardar</button>
+  </form>
+</dialog>
 </body></html>
