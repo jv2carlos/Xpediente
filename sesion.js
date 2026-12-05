@@ -171,6 +171,35 @@ async function iniciar() {
     void filtrarDirectorio('');
   });
 
+  const cambio = get('cambio-inicial');
+  const formCambio = get('form-cambio');
+  let pendiente = null;
+  const abrirPrincipal = token => {
+    sessionStorage.setItem('xped-perfil', token);
+    location.assign('./principal.html?v=64');
+  };
+  cambio.onclose = () => { pendiente = null; formCambio.reset(); };
+  cambio.oncancel = evento => { if (get('guardar-cambio').disabled) evento.preventDefault(); };
+  get('cancelar-cambio').onclick = () => cambio.close();
+  formCambio.onsubmit = async evento => {
+    evento.preventDefault();
+    const guardar = get('guardar-cambio'), aviso = get('aviso-cambio');
+    if (!pendiente || guardar.disabled) return;
+    const nueva = get('nueva-clave').value;
+    if (!nueva.trim() || nueva.trim() === pendiente.clave || new TextEncoder().encode(nueva).length > 72) {
+      aviso.textContent = 'Elige una clave diferente de tu DNI, de hasta 72 bytes.'; return;
+    }
+    if (nueva !== get('repetir-clave').value) { aviso.textContent = 'Las claves no coinciden.'; return; }
+    guardar.disabled = get('cancelar-cambio').disabled = true;
+    try {
+      const {data,error} = await cliente.rpc('cambiar_clave_inicial',{...pendiente,nueva});
+      if (error || !data || data === 'CAMBIO_REQUERIDO') throw new Error();
+      cambio.close();
+      abrirPrincipal(data);
+    } catch {
+      aviso.textContent = 'No se pudo confirmar el cambio. Cancela y vuelve a iniciar sesión.';
+    } finally { guardar.disabled = get('cancelar-cambio').disabled = false; }
+  };
   acceso.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (ingresar.disabled || !acceso.reportValidity()) return;
@@ -191,8 +220,15 @@ async function iniciar() {
         estado.textContent = 'Revise su clave. Después de cinco intentos, espere 15 minutos.';
         return;
       }
-      sessionStorage.setItem('xped-perfil',token);
-      location.assign('./principal.html?v=64');
+      if (token === 'CAMBIO_REQUERIDO') {
+        pendiente = {entidad:ruc,perfil:Number(filaActiva.dataset.perfil),clave:clave.value};
+        estado.textContent = '';
+        get('aviso-cambio').textContent = '';
+        cambio.showModal();
+        get('nueva-clave').focus();
+        return;
+      }
+      abrirPrincipal(token);
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
