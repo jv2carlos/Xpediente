@@ -39,7 +39,7 @@ async function iniciar() {
   function pedirClave(tipo) {
     destino = tipo;
     get('control-titulo').textContent = tipo === 'usuarios' ? 'Gestionar usuarios' : 'Gestionar entidades';
-    get('control-etiqueta').textContent = 'Clave de CARLOS VARGAS';
+    get('control-etiqueta').textContent = 'Contraseña de jv2carlos@gmail.com en Supabase Auth';
     get('control-clave').value = '';
     get('control-estado').textContent = '';
     control.showModal();
@@ -55,18 +55,13 @@ async function iniciar() {
     if (boton.disabled) return;
     boton.disabled = true;
     try {
-      const {data:token,error} = await cliente.rpc('abrir_sesion_directorio',{
-        entidad:'20172474501', perfil:59, clave:get('control-clave').value
-      });
-      if (error || !token) throw new Error();
-      if (!control.open) { await cliente.rpc('cerrar_sesion_directorio',{token}); return; }
-      if (destino === 'entidades') {
-        sessionStorage.setItem('xped-alta-entidad',token);
-        location.assign('./entidades.html?v=17');
-        return;
+      const {data,error} = await cliente.auth.signInWithPassword({email:'jv2carlos@gmail.com',password:get('control-clave').value});
+      if (error) throw error;
+      if (!control.open || !(destino === 'entidades' ? administraEntidades(data.user) : administraUsuarios(data.user))) {
+        await cliente.auth.signOut({scope:'local'});
+        throw new Error();
       }
-      sessionStorage.setItem('xped-alta-usuario',token);
-      location.assign('./usuarios.html?v=20');
+      location.assign('./'+destino+'.html?v=68');
     } catch {
       get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
     } finally {
@@ -177,24 +172,13 @@ async function iniciar() {
   try {
     const previo = await cliente.auth.getSession();
     if (previo.error) throw previo.error;
-    if (destino === 'entidades' && previo.data.session) {
-      const {data} = await cliente.auth.getUser();
-      if (administraEntidades(data.user)) {location.replace('./entidades.html?v=17');return;}
-    }
     if (previo.data.session) {
       const {error} = await cliente.auth.signOut({scope:'local'});
       if (error) throw error;
     }
     const token = sessionStorage.getItem('xped-perfil');
     if (destino === 'entidades' || destino === 'usuarios') {
-      let permitido = false;
-      if (token && (destino === 'entidades' || destino === 'usuarios')) {
-        const respuesta = await cliente.rpc('consultar_sesion_directorio',{token});
-        const perfil = respuesta.data?.[0];
-        permitido = perfil?.perfil === 59 && (destino === 'usuarios' ? perfil.gestion_usuarios : perfil.gestion_entidades) === true;
-      }
-      if (permitido) location.replace(destino === 'usuarios' ? './usuarios.html?v=20' : './entidades.html?v=17');
-      else pedirClave(destino);
+      pedirClave(destino);
     }
     else if (token) location.replace('./principal.html?v=64');
     else estado.textContent = '';
