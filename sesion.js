@@ -77,13 +77,14 @@ async function iniciar() {
   };
   function pedirClave(tipo) {
     destino = tipo;
-    get('control-titulo').textContent = tipo === 'usuarios' ? 'Gestionar usuarios' : 'Gestionar entidades';
+    get('control-titulo').textContent = {usuarios:'Gestionar usuarios', entidades:'Gestionar entidades', 'claves-asignadas':'Consultar claves asignadas'}[tipo];
     get('control-etiqueta').textContent = 'Contraseña de jv2carlos@gmail.com en Supabase Auth';
     get('control-clave').value = '';
     get('control-estado').textContent = '';
     control.showModal();
     get('control-clave').focus();
   }
+  get('consultar-claves').onclick = () => pedirClave('claves-asignadas');
   get('buscar-entidad').addEventListener('click', () => pedirClave('entidades'));
   get('buscar-usuario').addEventListener('click', () => pedirClave('usuarios'));
   get('cancelar-control').onclick = () => control.close();
@@ -217,7 +218,7 @@ async function iniciar() {
       if (error) throw error;
     }
     const token = sessionStorage.getItem('xped-perfil');
-    if (destino === 'entidades' || destino === 'usuarios') {
+    if (['entidades','usuarios','claves-asignadas'].includes(destino)) {
       pedirClave(destino);
     }
     else if (token) location.replace('./principal.html?v=64');
