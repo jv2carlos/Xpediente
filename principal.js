@@ -22,6 +22,9 @@ importe.addEventListener('focus', () => {
   importe.value = importe.value.replaceAll(',', '');
   importeAnterior = importe.value;
 });
+importe.addEventListener('click', () => {
+  if (modo === 'nuevo') importe.select();
+});
 importe.addEventListener('beforeinput', evento => {
   if (evento.data == null || !evento.inputType.startsWith('insert')) return;
   const valor = importe.value.slice(0, importe.selectionStart) + evento.data + importe.value.slice(importe.selectionEnd);
@@ -54,7 +57,7 @@ function controles() {
   $('editar').textContent = modo === 'nuevo' ? 'Cancelar' : 'Editar';
   $('editar').disabled = ocupado || (modo !== 'nuevo' && (!lectura || !actual));
   $('nuevo').disabled=!panel || !lectura || ocupado;
-  $('guardar').textContent = modo === 'editar' ? 'Actualizar' : 'Guardar expediente';
+  $('guardar').textContent = modo === 'editar' ? 'Actualizar' : 'Guardar';
 }
 function codigoExpediente(r) {
   const convocatorias = ['PRIMERA', 'SEGUNDA', 'TERCERA', 'CUARTA', 'QUINTA', 'SEXTA', 'SETIMA', 'OCTAVA', 'NOVENA', 'DECIMA'];
@@ -168,6 +171,7 @@ form.onsubmit=async event=>{
   ficha.cuantia=numeroCuantia(importe.value);
   if(ficha.cuantia===null){importe.setCustomValidity('Ingrese una cuantía con hasta dos decimales.');importe.reportValidity();return;}
   ficha.tipo_procedimiento_abr=panel.tipos?.[ficha.tipo_procedimiento] || (actual?.tipo_procedimiento===ficha.tipo_procedimiento?actual.tipo_procedimiento_abr:null);
+  if (modo === 'nuevo' && !window.confirm('¿Estás seguro de guardar el nuevo expediente?')) return;
   ocupado=true;controles();let guardado=false;
   try {
     const {data,error}=await db.rpc('guardar_procedimiento',{token,ficha,registro:modo==='editar'?actual.id:null,version_leida:modo==='editar'?actual.version_ficha:null,solicitud:modo==='nuevo'?solicitud:null});
