@@ -10,7 +10,7 @@ const editar = obtener('editar');
 const eliminar = obtener('eliminar');
 const filas = obtener('filas');
 const cliente = conectarSupabase();
-let tokenAlta = sessionStorage.getItem('xped-alta-entidad') || sessionStorage.getItem('xped-perfil');
+const tokenAlta = null;
 let actual = null;
 let modo = 'consulta';
 let ocupado = false;
@@ -149,8 +149,7 @@ async function iniciarGestion() {
   });
   try {
     const { data } = await cliente.auth.getUser();
-    if (administraEntidades(data.user)) tokenAlta = null;
-    else if (!tokenAlta) {
+    if (!administraEntidades(data.user)) {
       location.replace('./index.html?abrir=entidades&v=17');
       return;
     }
