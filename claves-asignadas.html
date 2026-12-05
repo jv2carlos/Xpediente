@@ -7,7 +7,15 @@
   <link rel="stylesheet" href="./estilos.css?v=15">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./claves-asignadas.js?v=71"></script>
+  <script defer src="./claves-asignadas.js?v=72"></script>
+  <style>
+    #perfiles tr {cursor:pointer}
+    #perfiles tr.elegido td {background:#193e56;color:white}
+    #perfiles button {color:inherit;background:transparent;border:0;padding:.2rem;text-align:left}
+    #editor {border:1px solid #7897a6;border-radius:5px;max-width:min(90vw,26rem)}
+    #editor::backdrop {background:#12344a66}
+    #editor input {width:100%;margin:.45rem 0}
+  </style>
 </head>
 <body>
   <main class="ventana">
@@ -19,7 +27,17 @@
         <tbody id="perfiles"></tbody>
       </table></div>
       <p id="aviso" role="status">Verificando acceso…</p>
+      <button type="button" id="restablecer" disabled>Restablecer clave</button>
       <button id="cerrar" type="button">Cerrar</button>
     </section>
   </main>
+  <dialog id="editor" aria-labelledby="titulo-editor">
+    <form id="form-clave"><h2 id="titulo-editor">Restablecer clave</h2>
+      <p id="destinatario"></p><label for="nueva">Nueva clave</label>
+      <input id="nueva" type="password" autocomplete="new-password" required>
+      <p id="resultado" role="status"></p>
+      <button id="guardar" type="submit">Guardar</button>
+      <button id="cancelar" type="button">Cancelar</button>
+    </form>
+  </dialog>
 </body></html>
