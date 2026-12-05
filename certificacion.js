@@ -89,7 +89,7 @@
     if (!datos?.solicitud || editando || esperando || actual?.id !== registro) return;
     const formato = formatoCertificacion(actual, datos.solicitud, panel);
     urlFormato = URL.createObjectURL(new Blob([formato.html], {type:'text/html;charset=utf-8'}));
-    $('previa-informe').textContent = 'Informe N° ' + formato.informe;
+    $('previa-informe').textContent = 'Documento N° ' + formato.informe;
     $('previa-abrir').href = urlFormato;
     $('previa-imprimir').disabled = true;
     hoja.onload = () => { if (urlFormato && hoja.contentDocument?.querySelector('.papel')) $('previa-imprimir').disabled = false; };
