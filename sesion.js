@@ -25,6 +25,8 @@ function mostrarAcceso() {
 }
 
 async function iniciar() {
+  const retorno = new URLSearchParams(location.hash.slice(1));
+  const recuperando = retorno.get('type') === 'recovery' || new URLSearchParams(location.search).has('recuperacion');
   const cliente = conectarSupabase();
   if (!cliente) {
     estado.textContent = 'No se pudo cargar Supabase. Recargue la página.';
@@ -36,6 +38,43 @@ async function iniciar() {
 
   let destino = new URLSearchParams(location.search).get('abrir');
   const control = get('control-gestion');
+  if (recuperando) {
+    const {data,error} = await cliente.auth.getUser();
+    if (error || !data.user || retorno.get('type') !== 'recovery' || data.user.email?.toLowerCase() !== 'jv2carlos@gmail.com') {
+      estado.textContent = 'El enlace de recuperación venció o es inválido. Solicite uno nuevo desde Gestionar entidades.';
+      return;
+    }
+    get('control-titulo').textContent = 'Crear nueva contraseña de Xped-X';
+    get('control-etiqueta').textContent = 'Nueva contraseña para jv2carlos@gmail.com';
+    const clave = get('control-clave');
+    clave.autocomplete = 'new-password';
+    get('recuperar-control').hidden = true;
+    get('cancelar-control').onclick = async () => { await cliente.auth.signOut({scope:'local'}); location.replace('./index.html'); };
+    control.showModal();
+    get('control-form').onsubmit = async event => {
+      event.preventDefault();
+      const boton = event.submitter;
+      boton.disabled = true;
+      try {
+        const respuesta = await cliente.auth.updateUser({password:clave.value});
+        if (respuesta.error) {get('control-estado').textContent = respuesta.error.message;return;}
+        clave.value = '';
+        await cliente.auth.signOut({scope:'local'});
+        location.replace('./index.html?abrir=entidades&v=69');
+      } finally {boton.disabled = false;}
+    };
+    return;
+  }
+  get('recuperar-control').onclick = async event => {
+    const boton = event.currentTarget;
+    boton.disabled = true;
+    try {
+      const redirectTo = new URL('./index.html?recuperacion=1', location.href).href;
+      const {error} = await cliente.auth.resetPasswordForEmail('jv2carlos@gmail.com',{redirectTo});
+      get('control-estado').textContent = error ? 'No se pudo enviar el enlace. Espere unos minutos y vuelva a intentar.' : 'Revise el correo de jv2carlos@gmail.com y abra el enlace de recuperación.';
+    } catch {get('control-estado').textContent = 'No se pudo conectar con Supabase.';}
+    finally {boton.disabled = false;}
+  };
   function pedirClave(tipo) {
     destino = tipo;
     get('control-titulo').textContent = tipo === 'usuarios' ? 'Gestionar usuarios' : 'Gestionar entidades';
