@@ -10,12 +10,7 @@
     for (const combo of combos) {
       const anterior = combo.value;
       const opciones = combo.name === 'nomenclatura' ? datos.nomenclaturas : datos.dependencias;
-      combo.replaceChildren(new Option('Seleccione…',''), ...opciones.map(nombre => {
-        const etiqueta = combo.name === 'nomenclatura'
-          ? nomenclaturaCertificacion(nombre, datos.solicitud?.anio_nomenclatura ?? datos.hoy.slice(0,4))
-          : nombre;
-        return new Option(etiqueta,nombre);
-      }));
+      combo.replaceChildren(new Option('Seleccione…',''), ...opciones.map(nombre => new Option(nombre, nombre)));
       combo.value = anterior;
     }
   }
@@ -25,7 +20,9 @@
     for (const boton of formulario.querySelectorAll('[data-lista]')) boton.disabled = esperando || !datos;
     $('cert-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
     $('cert-nuevo').disabled = esperando || editando || !datos || !!datos.solicitud;
-    $('cert-editar').disabled = esperando || editando || !datos?.solicitud;
+    const nueva = editando && !datos?.solicitud;
+    $('cert-editar').textContent = nueva ? 'Cancelar' : 'Editar';
+    $('cert-editar').disabled = esperando || (!nueva && (editando || !datos?.solicitud));
     $('cert-guardar').disabled = esperando || !editando;
     $('cert-imprimir').disabled = esperando || editando || !datos?.solicitud;
     for (const boton of ventana.querySelectorAll('[data-cerrar]')) boton.disabled = esperando;
@@ -72,7 +69,19 @@
     llenar({informe:datos.informe_previo, fecha:datos.hoy});
     editando = true; controlesCert(); campos.informe.focus();
   };
-  $('cert-editar').onclick = () => { editando = true; controlesCert(); campos.informe.focus(); };
+  $('cert-editar').onclick = () => {
+    if (editando && !datos.solicitud) {
+      editando = false;
+      llenar(null);
+      $('cert-aviso').textContent = '';
+      controlesCert();
+      $('cert-nuevo').focus();
+      return;
+    }
+    editando = true;
+    controlesCert();
+    campos.informe.focus();
+  };
   const previa = $('cert-previa');
   const hoja = $('previa-hoja');
   let urlFormato;
