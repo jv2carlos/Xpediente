@@ -10,7 +10,7 @@ const dni = qs('usuario-dni');
 const nombre = qs('usuario-nombre');
 const iniciales = qs('usuario-iniciales');
 const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc';
-const tokenAlta = sessionStorage.getItem('xped-alta-usuario') || sessionStorage.getItem('xped-perfil');
+const tokenAlta = null;
 let altaLimitada = false;
 let actual = null;
 let modo = 'consulta';
@@ -38,7 +38,7 @@ function seleccionar(usuario, nuevoModo = 'consulta') {
   dni.value = usuario?.nro_dni ?? '';
   dni.required = true;
   const clave = qs('usuario-clave');
-  clave.required = altaLimitada && !usuario;
+  clave.required = !usuario;
   qs('ayuda-clave').textContent = usuario ? 'La clave actual se conserva.' : 'Clave de ingreso del nuevo usuario.';
   nombre.value = usuario?.nombre_usuario ?? '';
   iniciales.value = usuario?.iniciales ?? '';
@@ -139,7 +139,7 @@ async function modificar(eliminar = false) {
       try {await listarUsuarios();} catch {mensaje.textContent+=' Recargue para actualizar la lista.';}
       return;
     }
-    if (altaLimitada) {
+    if (!actual && !eliminar) {
       const {error}=await cliente.rpc('registrar_usuario_por_perfil',{
         token:tokenAlta, documento:datos.nro_dni, nombre:datos.nombre_usuario,
         inicial:datos.iniciales, entidad:datos.ruc, clave
@@ -221,12 +221,7 @@ async function iniciarUsuarios() {
     const { data } = await cliente.auth.getUser();
     autorizado = administraUsuarios(data.user);
     let entidades;
-    if (!autorizado && tokenAlta) {
-      const {data:perfiles,error}=await cliente.rpc('consultar_sesion_directorio',{token:tokenAlta});
-      if (error) throw error;
-      altaLimitada=perfiles?.[0]?.perfil===59 && perfiles[0].gestion_usuarios===true;
-      autorizado=altaLimitada;
-    }
+
     if (!autorizado) {
       sessionStorage.removeItem('xped-alta-usuario');
       location.replace('./index.html?abrir=usuarios&v=13');
