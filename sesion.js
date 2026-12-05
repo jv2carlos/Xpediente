@@ -157,6 +157,7 @@ async function iniciar() {
         });
         fila.insertCell().append(boton);
         fila.insertCell().textContent = usuario.iniciales ?? '';
+        fila.insertCell().textContent = usuario.fecha ? usuario.fecha.split('-').reverse().join('/') : '';
       }
       estadoUsuarios.textContent = data.length ? '' : 'Esta entidad aún no tiene usuarios asignados.';
     } catch {
