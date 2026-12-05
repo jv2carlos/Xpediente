@@ -18,12 +18,14 @@ function importeEditable(valor) {
   return /^\d*(?:\.\d{0,2})?$/.test(valor) || /^\d{1,3}(?:,\d{3})+(?:\.\d{0,2})?$/.test(valor);
 }
 importe.addEventListener('focus', () => {
-  if (modo === 'consulta') return;
-  importe.value = importe.value.replaceAll(',', '');
-  importeAnterior = importe.value;
+  if (!importe.readOnly) {
+    importe.value = importe.value.replaceAll(',', '');
+    importeAnterior = importe.value;
+  }
+  importe.select();
 });
 importe.addEventListener('click', () => {
-  if (modo === 'nuevo') importe.select();
+  importe.select();
 });
 importe.addEventListener('beforeinput', evento => {
   if (evento.data == null || !evento.inputType.startsWith('insert')) return;
@@ -171,7 +173,14 @@ form.onsubmit=async event=>{
   ficha.cuantia=numeroCuantia(importe.value);
   if(ficha.cuantia===null){importe.setCustomValidity('Ingrese una cuantía con hasta dos decimales.');importe.reportValidity();return;}
   ficha.tipo_procedimiento_abr=panel.tipos?.[ficha.tipo_procedimiento] || (actual?.tipo_procedimiento===ficha.tipo_procedimiento?actual.tipo_procedimiento_abr:null);
-  if (modo === 'nuevo' && !window.confirm('¿Estás seguro de guardar el nuevo expediente?')) return;
+  if (modo === 'nuevo') {
+    const dialogo = $('confirmar-alta');
+    if (dialogo.open) return;
+    dialogo.returnValue = 'cancelar';
+    const respuesta = new Promise(resolve => dialogo.addEventListener('close', () => resolve(dialogo.returnValue), {once:true}));
+    dialogo.showModal();
+    if (await respuesta !== 'guardar') return;
+  }
   ocupado=true;controles();let guardado=false;
   try {
     const {data,error}=await db.rpc('guardar_procedimiento',{token,ficha,registro:modo==='editar'?actual.id:null,version_leida:modo==='editar'?actual.version_ficha:null,solicitud:modo==='nuevo'?solicitud:null});
