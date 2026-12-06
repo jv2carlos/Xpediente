@@ -374,7 +374,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
     .au .derecha {text-align:right}
     .au .banda {background:linear-gradient(white,#aaa);font-size:10pt}
     .au .parrafo {font-weight:normal;text-align:justify;padding:2mm 1mm}
-    .au .firma {height:26mm}
+    .au .firma {height:32.5mm}
     .au .den {height:15mm}
     .au .destinatario {white-space:pre-line}
     .au .destinatario p {margin:5mm 0 0}
