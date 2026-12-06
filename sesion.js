@@ -25,6 +25,8 @@ function mostrarAcceso() {
 }
 
 async function iniciar() {
+  // Una navegación nueva recupera el HTML que referencia los recursos publicados.
+  const paginaPrincipal = () => './principal.html?v=' + Date.now();
   const retorno = new URLSearchParams(location.hash.slice(1));
   const recuperando = retorno.get('type') === 'recovery' || new URLSearchParams(location.search).has('recuperacion');
   const cliente = conectarSupabase();
@@ -176,7 +178,7 @@ async function iniciar() {
   let pendiente = null;
   const abrirPrincipal = token => {
     sessionStorage.setItem('xped-perfil', token);
-    location.assign('./principal.html?v=64');
+    location.assign(paginaPrincipal());
   };
   cambio.onclose = () => { pendiente = null; formCambio.reset(); };
   cambio.oncancel = evento => { if (get('guardar-cambio').disabled) evento.preventDefault(); };
@@ -257,7 +259,7 @@ async function iniciar() {
     if (['entidades','usuarios','claves-asignadas'].includes(destino)) {
       pedirClave(destino);
     }
-    else if (token) location.replace('./principal.html?v=64');
+    else if (token) location.replace(paginaPrincipal());
     else estado.textContent = '';
     ingresar.disabled = false;
   } catch {
