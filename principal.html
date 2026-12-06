@@ -10,7 +10,7 @@
   <script defer src="./principal.js?v=77"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=79"></script>
-  <script defer src="./certificacion.js?v=102"></script>
+  <script defer src="./certificacion.js?v=103"></script>
 <link rel="stylesheet" href="./evaluadores.css?v=102"><script defer src="./evaluadores.js?v=101"></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
@@ -57,7 +57,7 @@
       <label>Dependencia a la que se dirige la solicitud<span class="cert-combo"><select name="destino" aria-label="Dependencia a la que se dirige la solicitud" required></select><button type="button" data-lista="destino" aria-label="Crear dependencia de destino">…</button></span></label>
       <label>Dependencia que solicita<span class="cert-combo"><select name="solicitante" aria-label="Dependencia que solicita" required></select><button type="button" data-lista="solicitante" aria-label="Crear dependencia solicitante">…</button></span></label>
       <div class="cert-prevision"><label>Año de la previsión presupuestal<input name="anio" type="number" min="1000" max="9999"></label><label>Monto de la previsión presupuestal<input name="monto" type="number" min="0" step="0.01"></label></div>
-    </div><div class="cert-acciones"><button type="button" id="cert-nuevo">Nuevo</button><button id="cert-guardar">Guardar</button><button type="button" id="cert-editar">Editar</button><button type="button" id="cert-imprimir">Imprimir</button></div></form>
+    </div><div class="cert-acciones"><button type="button" id="cert-nuevo">Nuevo</button><button id="cert-guardar">Guardar</button><button type="button" id="cert-editar">Editar</button><button type="button" id="cert-imprimir">Imprimir</button><button type="button" id="oc-designacion" hidden style="background:#2578ac;color:white">Oficial de Compras</button></div></form>
     <p id="cert-aviso" role="status"></p>
   </div>
 </dialog>

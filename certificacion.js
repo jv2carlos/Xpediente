@@ -27,6 +27,8 @@
     $('cert-editar').disabled = esperando || (!nueva && (editando || !datos?.solicitud));
     $('cert-guardar').disabled = esperando || !editando;
     $('cert-imprimir').disabled = esperando || editando || !datos?.solicitud;
+    $('oc-designacion').hidden = !oficial;
+    $('oc-designacion').disabled = !oficial || $('cert-imprimir').disabled;
     for (const boton of ventana.querySelectorAll('[data-cerrar]')) boton.disabled = esperando;
   }
   function llenar(solicitud) {
@@ -94,42 +96,62 @@
     controlesCert();
     campos.informe.focus();
   };
-  function formatoOficial(sol) {
-    const papel = document.createElement('main');
-    papel.className = 'papel';
-    const texto = (tag, valor) => {
-      const elemento = document.createElement(tag);
-      elemento.textContent = valor;
-      papel.append(elemento);
-    };
-    const informe = [sol.informe, sol.fecha.slice(0,4), sol.nomenclatura].join('-');
-    texto('h1', tituloOficial);
-    texto('h2', $('cert-codigo').textContent);
-    for (const [campo, valor] of [
-      ['Documento N°', informe], ['Fecha', sol.fecha.split('-').reverse().join('-')],
-      ['Dependencia destino', sol.destino], ['Dependencia que solicita', sol.solicitante],
-      ['Denominación', actual.denominacion], ['Cuantía', $('cert-cuantia').value],
-      ['Plazo de entrega', actual.plazo_entrega], ['Objeto', actual.objeto_contractual]
-    ]) {
-      if (campo === 'Dependencia destino') {
-        const tabla = document.createElement('table');
-        const titulo = tabla.insertRow().insertCell();
-        titulo.colSpan = 3;
-        titulo.textContent = $('propuesta-oficial').querySelector('thead th').textContent;
-        const fila = tabla.insertRow();
-        for (const dato of ['OFICIAL DE COMPRA',[sol.oficial_nombre,sol.oficial_dni].filter(Boolean).join(' - '),sol.oficial_dependencia]) fila.insertCell().textContent = dato || '';
-        papel.append(tabla);
-      }
-      texto('h3',campo); texto('p',valor);
-    }
-    return {informe, html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>Solicitud de Oficial de Compras</title><style>@page{size:A4 portrait;margin:20mm}body{font:11pt Arial;color:#172d3a}h1{font-size:16pt;text-align:center}h2{font-size:13pt}h3{margin:1em 0 .2em;font-size:10pt}p{margin:0;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin:12pt 0}td{border:1px solid black;padding:5pt;text-align:center}tr:first-child td,tr:nth-child(2) td:first-child{background:#fff2cc;font-weight:bold}tr:first-child td{text-align:left}</style>'+papel.outerHTML+'</html>'};
+  function formatoOficial(sol, designacion) {
+    const e = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fecha = v => String(v ?? '').slice(0,10).split('-').reverse().join('/');
+    const nro = String(actual.nro_procedimiento).padStart(3,'0');
+    const anio = actual.anio_expediente;
+    const sigla = panel.entidad;
+    const tipo = e(actual.tipo_procedimiento);
+    const titulo = designacion ? 'DESIGNACIÓN DE OFICIAL DE COMPRAS' : tituloOficial;
+    const convocatoria = $('codigo').textContent.split('-').pop();
+    const proceso = tipo+' N° '+e([nro,anio,'OC',sigla,convocatoria].join('-'));
+    const informe = designacion ? [nro,anio,'OC',actual.tipo_procedimiento_abr,sigla].join('-') :
+      [String(sol.informe).padStart(3,'0'),sol.fecha.slice(0,4),sol.nomenclatura.replace(/^\d{4}-/,'')].join('-');
+    const monto = e($('cert-cuantia').value);
+    const seccion = (n,cuerpo) => '<section><aside>'+n+'</aside><div>'+cuerpo+'</div></section>';
+    const banda = texto => '<h3>'+texto+'</h3>';
+    const fila = (titulo,valor,clase='') => '<div class="fila '+clase+'"><b>'+titulo+'</b><span>'+valor+'</span></div>';
+    const persona = '<div class="persona"><b>OFICIAL DE '+(designacion?'COMPRAS':'COMPRA')+'</b><span>'+e([sol.oficial_nombre,sol.oficial_dni].filter(Boolean).join(' - '))+'</span><span>'+e(sol.oficial_dependencia)+'</span></div>';
+    const legal = 'Artículo 56. Evaluadores 56.1. Los procedimientos de selección competitivos se encuentran a cargo de evaluadores, conforme a los siguientes tipos: a) Oficial de compra: comprador público de la DEC. b) Comité: conformado por tres integrantes de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación. c) Jurado: conformado por tres o cinco expertos en el objeto de contratación.';
+    const ficha = (rotulo,filas) => '<div class="ficha"><b>'+rotulo+'</b><div>'+filas+'</div></div>';
+    const firma = cargo => '<div class="firma"></div><h3 class="pie">'+cargo+'</h3>';
+    const documento = seccion(1,ficha('DATOS DEL DOCUMENTO',fila(designacion?'N°':'DOCUMENTO N°',e(informe))+
+      (designacion?'':fila('REFERENCIA:','EXPED. N° '+e(actual.nro_rq)))+
+      fila('Fecha',designacion ? new Intl.DateTimeFormat('es-PE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Lima'}).format(new Date()) : fecha(sol.fecha))));
+    const base = n => seccion(n,banda('BASE LEGAL')+'<p class="legal">'+legal+'</p>');
+    const obs = n => seccion(n,banda('OBSERVACIONES')+'<div class="observaciones"></div>');
+    const cuerpo = designacion ? documento+
+      seccion(2,banda('DATOS DEL PROCEDIMIENTO DE SELECCIÓN:')+'<h2>'+tipo+'</h2>'+
+        fila('2.1　 OBJETO DEL CONTRACTUAL',e(actual.objeto_contractual))+
+        fila('2.2　 DENOMINACIÓN DE LA CONVOCATORIA',e(actual.denominacion),'den')+
+        fila('2.3　 CUANTÍA DE LA CONTRATACIÓN',monto)+fila('2.4　 NÚMERO DE REFERENCIA DEL PAC',e(actual.nro_ref_pac)))+
+      seccion(3,ficha('DATOS DEL REQUERIMIENTO',fila('Número',e(actual.nro_rq))+fila('Fecha de recepción',fecha(actual.fecha_recepcion))))+
+      seccion(4,banda('DATOS DEL OFICIAL DE COMPRA')+'<div class="persona columnas"><b>CARGO</b><b>NOMBRES Y APELLIDOS</b><b>DEPENDENCIA</b></div>'+persona)+base(5)+obs(6)+
+      seccion(7,banda('DECISIÓN QUE SE ADOPTA')+'<p>Procédase a designar como <strong>OFICIAL DE COMPRA</strong> para el procedimiento de selección: <strong>'+proceso+'</strong>, de acuerdo con el detalle de los numerales 2 y 4 del presente documento.</p>')+
+      seccion(8,firma('NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE')) :
+      '<h4>SOLICITUD DE DESIGNACIÓN DE OFICIAL DE COMPRA</h4><small>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</small>'+documento+
+      seccion(2,fila('DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA',e(sol.destino),'destino'))+
+      seccion(3,fila('DEPENDENCIA QUE SOLICITA LA PROPUESTA',e(sol.solicitante)))+
+      seccion(4,banda('DATOS DEL PROCEDIMIENTO DE SELECCIÓN')+fila('4.1　 DENOMINACIÓN DE LA CONVOCATORIA',e(actual.denominacion),'den')+
+        banda('4.2　 TIPO DE PROCEDIMIENTO DE SELECCIÓN')+'<h2>'+tipo+'</h2>'+fila('4.3　 NOMENCLATURA DEL PROCEDIMIENTO',proceso)+fila('4.4　 CUANTÍA DE LA CONTRATACIÓN',monto))+
+      seccion(5,banda('PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD')+persona)+
+      seccion(6,banda('SOLICITUD DE PROPUESTA')+'<p>Por medio de la presente, se solicita proponer al OFICIAL DE COMPRA, de los cuales es comprador público de la DEC.</p>')+base(7)+obs(8)+
+      seccion(9,firma('NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES'));
+    const css = '@page{size:letter portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd;font:8.5pt Arial;color:#111}.papel{background:white;width:215.9mm;min-height:279.4mm;margin:auto;padding:19mm 25mm 12mm 22mm}.marco{border:1.5pt solid black}header{background:#ffda68;text-align:center;position:relative;padding:2mm 7mm}header i{position:absolute;right:2px;top:3mm;font:bold 6pt Arial}h1,h2,h3,h4,p{margin:0}h1,h2{font-size:12pt;text-align:center;padding:2mm}header h2{font-size:10.5pt;margin-top:2mm;padding-inline:0}h3,b,aside{background:#fff2cc}h3,h4,small{display:block;padding:1mm;font-size:8.5pt}h4,small{background:#eee}small{font-size:7pt}section{display:grid;grid-template-columns:5% 1fr;border-top:1.2pt solid black}section>div{min-width:0}aside{text-align:center;font-weight:bold;border-right:1px solid;padding-top:1mm}.fila,.persona,.ficha{display:grid;border-top:1px solid}.fila{grid-template-columns:37% 1fr}.ficha{grid-template-columns:37% 1fr}.ficha .fila{grid-template-columns:33% 1fr}.fila>*,.persona>*,.ficha>b{padding:1mm;overflow-wrap:anywhere}.fila>b,.persona>*+*,.ficha>b{border-right:1px solid}.persona{grid-template-columns:23% 53% 24%;align-items:stretch;text-align:center;font-weight:bold;min-height:8mm}.persona>*{align-content:center;border-right:1px solid}.persona>:last-child{border:0}.den{min-height:13mm}.destino span{color:#b00000;font-weight:bold;text-align:center}p{padding:1.3mm;text-align:justify}.legal{color:#1744a5;min-height:16mm}.observaciones{height:4mm}.firma{height:30mm}.pie{text-align:center;border-top:1px solid}.columnas{min-height:6mm}@media print{body{background:white}}';
+    return {informe,html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>'+titulo+'</title><style>'+css+'</style><main class="papel"><div class="marco"><header><h1>'+titulo+'</h1><i>'+e(panel.iniciales)+'</i><h2>'+proceso+'</h2></header>'+cuerpo+'</div></main></html>'};
   }
   const previa = $('cert-previa');
   const hoja = $('previa-hoja');
   let urlFormato;
-  $('cert-imprimir').onclick = () => {
+  $('cert-imprimir').onclick = () => mostrarImpresion(false);
+  $('oc-designacion').onclick = () => mostrarImpresion(true);
+  function mostrarImpresion(designacion) {
     if (!datos?.solicitud || editando || esperando || actual?.id !== registro) return;
-    const formato = oficial ? formatoOficial(datos.solicitud) : formatoCertificacion(actual, datos.solicitud, panel);
+    $('previa-titulo').textContent = 'Vista previa · ' + (designacion ? 'Designación de Oficial de Compras' : $('cert-titulo').textContent);
+    $('previa-informe').nextElementSibling.textContent = 'Revisa el formato y presiona Imprimir / Guardar PDF. Usa papel ' + (oficial ? 'Carta' : 'A4') + ' en orientación vertical.';
+    hoja.title = designacion ? 'Designación de Oficial de Compras' : $('cert-titulo').textContent;
+    const formato = oficial ? formatoOficial(datos.solicitud, designacion) : formatoCertificacion(actual, datos.solicitud, panel);
     urlFormato = URL.createObjectURL(new Blob([formato.html], {type:'text/html;charset=utf-8'}));
     $('previa-informe').textContent = 'Documento N° ' + formato.informe;
     $('previa-abrir').href = urlFormato;
