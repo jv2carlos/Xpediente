@@ -385,7 +385,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const tramite = [tipo, 'N°', codigo.replace(/^[^-]+(?:-[A-Z]+)*-(?=\d)/,'').split('-').slice(0,-1).join('-')].join(' ');
   const titulo = anexo ? 'ANEXO N° 3' : au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'CONFORMACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ';
   const banda = (n, nombre, filas = 1) => `<tr><th class="num" rowspan="${filas}">${n}</th><th colspan="3">${nombre}</th></tr>`;
-  const fila = (n, nombre, dato) => `<tr>${n === null ? '' : `<th class="num">${n}</th>`}<th>${nombre}</th><td colspan="2">${esc(dato)}</td></tr>`;
+  const fila = (n, nombre, dato, clase = '') => `<tr${clase ? ' class="'+clase+'"' : ''}>${n === null ? '' : `<th class="num">${n}</th>`}<th>${nombre}</th><td colspan="2">${esc(dato)}</td></tr>`;
   const bloque = (n, nombre, cuerpo) => banda(n,nombre,conformacion ? 2 : 1)+`<tr>${conformacion ? '' : '<th></th>'}<td colspan="3">${cuerpo}</td></tr>`;
 
   const miembros = (indices, cargos) => `<tr><th>CARGO</th><th>NOMBRES Y APELLIDOS · DNI</th><th>DEPENDENCIA</th></tr>` + indices.map((i,j)=>`<tr class="${conformacion ? 'miembro-comite' : 'miembro-dec'}"><th>${cargos[j]}</th><td>${esc([propuesta['integrante_'+i],propuesta['dni_'+i]].filter(Boolean).join(' - '))}</td><td>${esc(propuesta['dependencia_'+i])}</td></tr>`).join('');
@@ -405,7 +405,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
       banda(1,'DATOS DEL DOCUMENTO',3)+fila(null,'Documento N°',oficio)+fila(null,'Fecha',fecha(propuesta.fecha))+
       banda(2,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',6)+
       fila(null,'TIPO DE PROCEDIMIENTO',tipo)+fila(null,'OBJETO CONTRACTUAL',expediente.objeto_contractual)+
-      fila(null,'DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion)+fila(null,'CUANTÍA DE LA CONTRATACIÓN',importe)+fila(null,'NÚMERO DE REFERENCIA DEL PAC',expediente.nro_ref_pac)+
+      fila(null,'DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion,'den-convocatoria')+fila(null,'CUANTÍA DE LA CONTRATACIÓN',importe)+fila(null,'NÚMERO DE REFERENCIA DEL PAC',expediente.nro_ref_pac)+
       banda(3,'DATOS DEL REQUERIMIENTO',3)+fila(null,'Nro. requerimiento / expediente',expediente.nro_rq)+fila(null,'Fecha de recepción',fechaRecepcion)+
       banda(4,'DATOS DE LOS MIEMBROS TITULARES DEL COMITÉ DE SELECCIÓN',5)+miembros([0,2,4],['Presidente','Primer miembro','Segundo miembro'])+
       banda(5,'DATOS DE LOS MIEMBROS SUPLENTES DEL COMITÉ DE SELECCIÓN',5)+miembros([1,3,5],['Suplente del presidente','Suplente del primer miembro','Suplente del segundo miembro'])+
@@ -438,6 +438,8 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
     .anexo03 .nota-anexo{position:absolute;bottom:3mm;left:0;right:0;font-size:9pt}
     .nota-anexo:before{content:'';display:block;width:50mm;border-top:1px solid;margin-bottom:1.5mm}
     .anexo03 main{position:relative}.anexo03 footer{display:none}
+    .den-convocatoria td {line-height:1.2;height:calc(5lh + 6px)}
+    nav.conformacion #cerrar {background:#841c2d;color:white;border:1px solid #631523}
     .titulo-comite {height:calc(2lh + 20px);display:grid;place-items:center;padding-inline:3em}
     .titulo-comite small {font-size:7pt;bottom:auto;top:50%;transform:translateY(-50%)}
     .miembro-comite {height:calc(2.4em + 6px);line-height:1.2}
@@ -457,7 +459,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
     .au .destinatario p {margin:5mm 0 0}
     .au .miembro {height:6mm}
     .au .centro th {text-align:center}
-    </style><nav>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article${anexo?' class="anexo03"':''}><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
+    </style><nav${conformacion ? ' class="conformacion"' : ''}>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article${anexo?' class="anexo03"':''}><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
   doc.close();
   function ajustar() {
     for(const main of doc.querySelectorAll('main')) {
