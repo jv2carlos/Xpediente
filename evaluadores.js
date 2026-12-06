@@ -397,6 +397,9 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
 }
 
 function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,esc,fecha}) {
+  const area = String(solicitud.area ?? '');
+  const separador = /\s-\s*|-\s+/.test(area) ? /(\s-|-(?=\s))[ \t]*(?=\S)/ : /(-)(?=\S)/;
+  const destinatario = area.replace(separador, '$1\n');
   const numeral = (n, filas) => `<th class="num" rowspan="${filas}">${n}</th>`;
   const valores = ['Primer miembro:', 'Suplente:', 'Segundo miembro:', 'Suplente:']
     .map(cargo => `<tr class="miembro"><th>${cargo}</th><td colspan="2"></td><td></td><td></td></tr>`).join('');
@@ -405,7 +408,7 @@ function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,e
     <table><colgroup><col style="width:4.5%"><col style="width:20.5%"><col style="width:14.5%"><col style="width:20.5%"><col style="width:12.5%"><col style="width:27.5%"></colgroup>
     <tr>${numeral(1,2)}<th rowspan="2">DATOS DEL DOCUMENTO</th><th colspan="3" class="derecha">DOCUMENTO N°</th><td>${esc(oficio)}</td></tr>
     <tr><th colspan="3" class="derecha">Fecha</th><td class="centro">${esc(fecha(solicitud.fecha))}</td></tr>
-    <tr><td colspan="6" class="destinatario">${esc(solicitud.area)}<p>Presente. -</p></td></tr>
+    <tr><td colspan="6" class="destinatario">${esc(destinatario)}<p>Presente. -</p></td></tr>
     <tr><th colspan="2">REFERENCIA Nro Req, Exp</th><td colspan="4">${esc(solicitud.referencia)}</td></tr>
     <tr><th colspan="2">ASUNTO:</th><td colspan="4">SOLICITA PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.</td></tr>
     <tr><td colspan="6">Es grato dirigirme a Ud., con la finalidad de que se sirva alcanzar la propuesta de miembros para integrar el Comité para dar continuidad al Procedimiento de Selección:</td></tr>
