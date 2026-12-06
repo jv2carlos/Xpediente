@@ -156,6 +156,24 @@
     }
     edicion = clave; aviso.textContent = ''; controles(); formularios[clave].elements.oficio.focus();
   }
+  const comboComite = formularios.propuesta.elements.conformacion;
+  let desplegarComite = false;
+  auxiliar.addEventListener('close', () => {
+    if (!desplegarComite) return;
+    desplegarComite = false;
+    if (!edicion) iniciar('propuesta');
+    if (comboComite.disabled) return;
+    comboComite.size = Math.max(2,Math.min(6,comboComite.options.length));
+    comboComite.focus();
+  });
+  function cerrarListaComite() { comboComite.removeAttribute('size'); }
+  comboComite.addEventListener('blur', cerrarListaComite);
+  comboComite.addEventListener('change', cerrarListaComite);
+  comboComite.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && comboComite.size > 1) {
+      e.preventDefault(); e.stopPropagation(); cerrarListaComite();
+    }
+  });
   $('ev-aux-volver').onclick = () => auxiliar.close();
   for (const [clave,form] of Object.entries(formularios)) {
     form.elements.nomenclatura.onchange = () => { referencias[clave][clavesNomen[clave]] = form.elements.nomenclatura.value; };
@@ -320,18 +338,29 @@
   }
   dialog.querySelector('[data-team]').onclick = () => {
     if (!formularios.propuesta.elements.conformacion.value) {
+      desplegarComite = true;
       mostrarAviso('Comité', 'Seleccione la nomenclatura para el comité antes de abrir la vista previa.');
       return;
     }
     previsualizar('conformacion');
   };
-  dialog.querySelector('[data-anexo]').onclick = () => mostrarAviso('Anexo 03', 'El formato del Anexo 03 está pendiente de definir.');
+  dialog.querySelector('[data-anexo]').onclick = () => {
+    const campos = formularios.propuesta.elements;
+    for (let i = 0; i < 6; i++) {
+      if (!campos['integrante_'+i].value.trim() || !/^\d{8}$/.test(campos['dni_'+i].value)) {
+        mostrarAviso('Anexo 03','Complete los nombres y los DNI de los seis integrantes.');
+        return;
+      }
+    }
+    previsualizar('anexo');
+  };
 })();
 
 function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe) {
   const conformacion = formato === 'conformacion';
   const au = formato === 'comite';
-  const a4 = au || conformacion;
+  const anexo = formato === 'anexo';
+  const a4 = au || conformacion || anexo;
   const previa = document.createElement('dialog');
   previa.setAttribute('aria-label', 'Vista previa · ' + codigo);
   previa.style.cssText = 'width:min(1000px,96vw);height:92vh;padding:0;border:2px solid #193f61;background:#dde5eb';
@@ -351,7 +380,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
     : [propuesta.oficio, propuesta.nomenclatura].filter(Boolean).join('-');
   const tipo = expediente.tipo_procedimiento;
   const tramite = [tipo, 'N°', codigo.replace(/^[^-]+(?:-[A-Z]+)*-(?=\d)/,'').split('-').slice(0,-1).join('-')].join(' ');
-  const titulo = au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'CONFORMACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ';
+  const titulo = anexo ? 'ANEXO N° 3' : au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'CONFORMACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ';
   const banda = (n, nombre, filas = 1) => `<tr><th class="num" rowspan="${filas}">${n}</th><th colspan="3">${nombre}</th></tr>`;
   const fila = (n, nombre, dato) => `<tr>${n === null ? '' : `<th class="num">${n}</th>`}<th>${nombre}</th><td colspan="2">${esc(dato)}</td></tr>`;
   const bloque = (n, nombre, cuerpo) => banda(n,nombre,conformacion ? 2 : 1)+`<tr>${conformacion ? '' : '<th></th>'}<td colspan="3">${cuerpo}</td></tr>`;
@@ -363,7 +392,10 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const encabezado = `<header${conformacion ? ' class="titulo-comite"' : a4 ? '' : ' class="titulo-dec"'}>${titulo}${au?'':`<small>${esc(iniciales)}</small>`}</header><h2>${esc(tramite)}</h2>`;
   const tabla = cuerpo => `<table><colgroup><col style="width:6%"><col style="width:${conformacion ? 32 : 31}%"><col style="width:${conformacion ? 36 : 34}%"><col style="width:${conformacion ? 26 : 29}%"></colgroup>${cuerpo}</table>`;
   let paginas;
-  if (au) {
+  if (anexo) {
+    const fechaLarga = new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'}).format(new Date());
+    paginas = [0,2,4,1,3,5].map(i => hojaAnexo03(esc(propuesta['integrante_'+i]),esc(propuesta['dni_'+i]),fechaLarga));
+  } else if (au) {
     paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha})];
   } else if (conformacion) {
     paginas=[encabezado+tabla(
@@ -391,6 +423,18 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const doc=ventana.document;
   doc.open();
   doc.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${titulo} · ${esc(codigo)}</title><style>${css}
+    article.anexo03{padding:13mm 30mm 20mm;color:black;font-family:Arial,sans-serif}
+    .anexo03 section{font-size:10pt;line-height:1.16;text-align:justify}
+    .anexo03 h1,.anexo03 h2{text-align:center;background:none;border:0;padding:0}
+    .anexo03 h1{font-size:13pt;margin:0 0 5mm}
+    .anexo03 h2{font-size:10pt;margin:0 0 4mm}
+    .anexo03 p,.anexo03 ul{margin:0 0 4mm}
+    .anexo03 ul{padding-left:7.5mm}
+    .anexo03 .firma-anexo{margin-top:16mm}
+    .anexo03 .fecha-anexo{text-align:right;font-style:italic}
+    .anexo03 .nota-anexo{position:absolute;bottom:3mm;left:0;right:0;font-size:9pt}
+    .nota-anexo:before{content:'';display:block;width:50mm;border-top:1px solid;margin-bottom:1.5mm}
+    .anexo03 main{position:relative}.anexo03 footer{display:none}
     .titulo-comite {height:calc(2lh + 20px);display:grid;place-items:center;padding-inline:3em}
     .titulo-comite small {font-size:7pt;bottom:auto;top:50%;transform:translateY(-50%)}
     .miembro-comite {height:calc(2.4em + 6px);line-height:1.2}
@@ -410,7 +454,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
     .au .destinatario p {margin:5mm 0 0}
     .au .miembro {height:6mm}
     .au .centro th {text-align:center}
-    </style><nav>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
+    </style><nav>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article${anexo?' class="anexo03"':''}><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
   doc.close();
   function ajustar() {
     for(const main of doc.querySelectorAll('main')) {
@@ -458,4 +502,21 @@ function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,e
     <tr>${numeral(6,2)}<td colspan="5" class="firma"></td></tr>
     <tr><th colspan="5" class="centro">NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES</th></tr>
     </table></div>`;
+}
+
+function hojaAnexo03(nombre,dni,fecha) {
+  return `<h1>ANEXO N° 3</h1><h2>CONSENTIMIENTO PARA EL TRATAMIENTO DE DATOS PERSONALES</h2>
+  <p>Con la finalidad de dar cumplimiento a la Ley N° 29733, Ley de Protección de Datos Personales y su Reglamento, aprobado por Decreto Supremo N° 016-2024-JUS, relativa a la protección de la información de las personas en lo que respecta al tratamiento de datos personales y su consentimiento, siguiendo las recomendaciones e instrucciones emitidas por la Autoridad Nacional de Datos Personales.</p>
+  <p>SE INFORMA:</p><ul>
+  <li>Los datos de carácter personal solicitados y facilitados por usted, son incorporados en los bancos de datos personales pertenecientes al Organismo Especializado para las Contrataciones Públicas Eficientes (en adelante OECE) como único destinatario.</li>
+  <li>Solo son solicitados aquellos datos estrictamente necesarios para prestar adecuadamente los servicios solicitados al OECE o en el cumplimiento de las funciones de la entidad contratante establecidas en el artículo 11 de la Ley N° 32069, Ley General de Contrataciones Públicas, puede ser necesario recoger datos de contacto de terceros, tales como tutores, o personas a cargo designadas por los mismos.</li>
+  <li>Todos los datos recogidos cuentan con el compromiso de confidencialidad, con las medidas de seguridad establecidas legalmente, y bajo ningún concepto son cedidos o tratados por terceras personas, físicas o jurídicas, sin el previo consentimiento del ciudadano, tutor o representante legal, salvo en aquellos casos en los que su uso sea imprescindible para el cumplimiento de las funciones de la entidad y en obligación legal de ser comunicado.</li>
+  <li>Los nombres y apellidos de los usuarios activos de las entidades contratantes son publicados en la Plataforma Única del Estado Peruano GOB.PE/OECE, con la finalidad de informar a los mismos.</li>
+  <li>Una vez finalizada la actualización en el SEACE de los datos del ciudadano, éstos son archivados y conservados con la confidencialidad y seguridad de la información definida por la normatividad de la materia.</li></ul>
+  <p>Asimismo, señalo haber sido informado de la Política de Privacidad del OECE que incluye la posibilidad de ejercer los derechos de acceso, rectificación, cancelación y oposición (ARCO) y derecho de información, indicándolo por escrito a través de los canales formales para su presentación. Dicha política se encuentra publicada en el portal institucional del OECE.</p>
+  <p>Manifiesto mi consentimiento al tratamiento de mis datos personales, ante la información comunicada.</p>
+  <p><b>FIRMA DE AUTORIZACIÓN:</b></p><p>Nombre y apellidos del ciudadano: <u>${nombre}</u></p><p>DNI: <u>${dni}</u></p>
+  <p class="firma-anexo">FIRMA DIGITAL O MANUSCRITA<sup>1</sup>: ______________________________</p>
+  <p class="fecha-anexo">${fecha}</p>
+  <div class="nota-anexo"><sup>1</sup> Firmar digitalmente si cuenta con Certificado digital, emitido por una entidad autorizada o acreditada según la normativa de firmas y certificados digitales, caso contrario, realizar la firma manuscrita.</div>`;
 }

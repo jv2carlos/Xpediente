@@ -37,3 +37,6 @@
 
 .ev-nomen-conformacion .ev-comite-botones {display:flex;justify-content:center;align-items:center;gap:4px;margin-bottom:4px}
 .ev-comite-botones [data-team],.ev-comite-botones [data-anexo] {margin:0;padding:5px;font-weight:bold}
+
+.ev-comite-botones [data-team]{padding-inline:calc(6.25px + .39em)}
+#ev-nomen-conformacion{background:white} #ev-nomen-conformacion[size],#ev-nomen-conformacion:open,#ev-nomen-conformacion option{background:#fff9d6;color:#111}
