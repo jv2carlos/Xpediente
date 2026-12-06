@@ -46,7 +46,7 @@
 #propuesta-oficial th,#propuesta-oficial td{border:1px solid #211d17;padding:4px;text-align:center;color:#141414;background:white}
 #propuesta-oficial th{background:#d9effb;font-weight:normal;font-size:7pt}
 #propuesta-oficial thead th{text-align:left}
-#cert.solicitud-oficial .cert-exp{background:#d9effb;border-color:#a1cce3}
+#cert.solicitud-oficial .cert-exp{background:#e7daf5;border-color:#bca3d3}
 #propuesta-oficial .oficial-rotulo{width:17.1655%}
 #propuesta-oficial tbody th{text-align:left}
 .oficial-identidad{display:flex;align-items:center;gap:2px}
