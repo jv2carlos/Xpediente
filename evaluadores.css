@@ -44,11 +44,12 @@
 #propuesta-oficial{padding:0;border:0;margin:6px 0;min-width:0}
 #propuesta-oficial table{width:100%;border-collapse:collapse;table-layout:fixed}
 #propuesta-oficial th,#propuesta-oficial td{border:1px solid #211d17;padding:4px;text-align:center;color:#141414;background:white}
-#propuesta-oficial th{background:#fff2cc;font-weight:normal}
+#propuesta-oficial th{background:#d9effb;font-weight:normal;font-size:7pt}
 #propuesta-oficial thead th{text-align:left}
 #cert.solicitud-oficial .cert-exp{background:#d9effb;border-color:#a1cce3}
-#propuesta-oficial tbody th{width:21%}
+#propuesta-oficial .oficial-rotulo{width:max(82px,calc(25% - 60px))}
+#propuesta-oficial tbody th{text-align:left}
 .oficial-identidad{display:flex;align-items:center;gap:2px}
 #propuesta-oficial input,#propuesta-oficial select{min-width:0;width:100%;box-sizing:border-box;color:black;background:white}
-#propuesta-oficial input[name=oficial_nombre]{text-transform:uppercase;flex:1}
-#propuesta-oficial input[name=oficial_dni]{flex:0 0 calc(8ch + 1.2em + 2px);padding-inline:.5em;font-variant-numeric:tabular-nums}
+#propuesta-oficial input[name=oficial_nombre]{text-transform:uppercase;flex:1;text-align:left;font-size:7pt}
+#propuesta-oficial input[name=oficial_dni]{flex:0 0 min(175px,32%);font-size:7pt;padding-inline:.5em;font-variant-numeric:tabular-nums}
