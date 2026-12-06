@@ -34,3 +34,6 @@
 .ev-nomen-conformacion div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px; }
 .ev-nomen-conformacion select { width:100%; min-width:0; }
 .ev-nomen-conformacion button { background:#008c48; color:white; font-weight:bold; }
+
+.ev-nomen-conformacion .ev-comite-botones {display:flex;justify-content:center;align-items:center;gap:4px;margin-bottom:4px}
+.ev-comite-botones [data-team],.ev-comite-botones [data-anexo] {margin:0;padding:5px;font-weight:bold}

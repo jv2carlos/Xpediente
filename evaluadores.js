@@ -11,7 +11,7 @@
   function opcionesNomen(clave, valor, historico, campo = 'nomenclatura') {
     const combo = formularios[clave].elements[campo];
     const catalogo = campo === 'conformacion' ? 'conformacion' : clave;
-    combo.replaceChildren(new Option(campo === 'conformacion' ? 'Seleccionar nomenclatura' : 'Seleccione una nomenclatura…',''),...nomenclaturas[catalogo].map(item =>
+    combo.replaceChildren(new Option(campo === 'conformacion' ? 'Nomenclatura Comité' : 'Seleccione una nomenclatura…',''),...nomenclaturas[catalogo].map(item =>
       new Option(nomenclaturaFormulario(item.nombre),String(item.id))));
     combo.value = String(valor ?? '');
     if (!combo.value && historico) {
@@ -50,7 +50,6 @@
         boton.disabled = ocupado || !disponible;
       }
     }
-    dialog.querySelector('[data-members]').disabled = edicion !== 'propuesta' || ocupado;
     dialog.querySelector('[data-team]').disabled = !listo || ocupado || (!guardados.propuesta && edicion !== 'propuesta');
   }
   function nomenclaturaConAnio(nombre, clave) {
@@ -303,7 +302,6 @@
   $('ev-cat-elegir').onclick = () => { if (elegido) { usar(elegido); catalogo.close(); } };
   $('ev-cat-cerrar').onclick = () => catalogo.close();
   catalogo.oncancel = e => { if (trabajando) e.preventDefault(); };
-  dialog.querySelector('[data-members]').onclick = () => formularios.propuesta.elements.integrante_0.focus();
   function previsualizar(formato) {
     const clave = formato === 'comite' ? 'comite' : 'propuesta';
     const form = formularios[clave];
@@ -315,7 +313,19 @@
     const cuantia = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
     vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, cuantia);
   }
-  dialog.querySelector('[data-team]').onclick = () => previsualizar('conformacion');
+  function mostrarAviso(titulo, mensaje) {
+    $('ev-aux-titulo').textContent = titulo;
+    $('ev-aux-contenido').textContent = mensaje;
+    auxiliar.showModal();
+  }
+  dialog.querySelector('[data-team]').onclick = () => {
+    if (!formularios.propuesta.elements.conformacion.value) {
+      mostrarAviso('Comité', 'Seleccione la nomenclatura para el comité antes de abrir la vista previa.');
+      return;
+    }
+    previsualizar('conformacion');
+  };
+  dialog.querySelector('[data-anexo]').onclick = () => mostrarAviso('Anexo 03', 'El formato del Anexo 03 está pendiente de definir.');
 })();
 
 function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe) {
