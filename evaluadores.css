@@ -47,9 +47,9 @@
 #propuesta-oficial th{background:#d9effb;font-weight:normal;font-size:7pt}
 #propuesta-oficial thead th{text-align:left}
 #cert.solicitud-oficial .cert-exp{background:#d9effb;border-color:#a1cce3}
-#propuesta-oficial .oficial-rotulo{width:max(82px,calc(25% - 60px))}
+#propuesta-oficial .oficial-rotulo{width:17.1655%}
 #propuesta-oficial tbody th{text-align:left}
 .oficial-identidad{display:flex;align-items:center;gap:2px}
 #propuesta-oficial input,#propuesta-oficial select{min-width:0;width:100%;box-sizing:border-box;color:black;background:white}
 #propuesta-oficial input[name=oficial_nombre]{text-transform:uppercase;flex:1;text-align:left;font-size:7pt}
-#propuesta-oficial input[name=oficial_dni]{flex:0 0 min(175px,32%);font-size:7pt;padding-inline:.5em;font-variant-numeric:tabular-nums}
+#propuesta-oficial input[name=oficial_dni]{flex:0 0 min(174.453125px,32%);font-size:7pt;padding-inline:.5em;font-variant-numeric:tabular-nums}
