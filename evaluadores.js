@@ -11,7 +11,7 @@
   function opcionesNomen(clave, valor, historico, campo = 'nomenclatura') {
     const combo = formularios[clave].elements[campo];
     const catalogo = campo === 'conformacion' ? 'conformacion' : clave;
-    combo.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturas[catalogo].map(item =>
+    combo.replaceChildren(new Option(campo === 'conformacion' ? 'Seleccionar nomenclatura' : 'Seleccione una nomenclatura…',''),...nomenclaturas[catalogo].map(item =>
       new Option(nomenclaturaFormulario(item.nombre),String(item.id))));
     combo.value = String(valor ?? '');
     if (!combo.value && historico) {
@@ -45,7 +45,10 @@
       permite('[data-edit]').disabled = !listo || ocupado || !existe || (!!edicion && !activo);
       permite('[data-cancel]').disabled = !activo || ocupado;
       permite('[data-print]').disabled = !existe || !!edicion || ocupado;
-      for (const boton of form.querySelectorAll('[data-catalogo]')) boton.disabled = !activo || ocupado;
+      for (const boton of form.querySelectorAll('[data-catalogo]')) {
+        const disponible = boton.dataset.catalogo === 'conformacion' ? listo && (!edicion || activo) : activo;
+        boton.disabled = ocupado || !disponible;
+      }
     }
     dialog.querySelector('[data-members]').disabled = edicion !== 'propuesta' || ocupado;
     dialog.querySelector('[data-team]').disabled = !listo || ocupado || (!guardados.propuesta && edicion !== 'propuesta');
@@ -242,6 +245,7 @@
     botonesCatalogo();
   }
   function usar(item) {
+    if (campoCatalogo === 'conformacion' && !edicion) iniciar('propuesta');
     const campo = formularios[claveCatalogo].elements[campoCatalogo];
     campo.value = campo.tagName === 'SELECT' ? String(item.id) : tipo === 'nomenclatura' ? nomenclaturaFormulario(item.nombre) : item.nombre;
     if (tipo === 'nomenclatura') delete referencias[claveCatalogo].nomenclatura;
