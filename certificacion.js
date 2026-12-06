@@ -47,6 +47,7 @@
   async function abrirSolicitud(esOficial) {
     if (!actual || modo !== 'consulta') return;
     oficial = esOficial;
+    ventana.classList.toggle('solicitud-oficial', oficial);
     $('propuesta-oficial').hidden = !oficial;
     $('propuesta-oficial').disabled = !oficial;
     $('cert-titulo').textContent = oficial ? tituloOficial : 'Solicitud de Certificación';
@@ -221,12 +222,13 @@
       if (entidad === datos.ruc) {
         const nombres = filasAlta.map(i=>i.nombre);
         const clave = tipoAlta === 'nomenclatura' ? 'nomenclaturas' : 'dependencias';
-        const camposTipo = tipoAlta === 'nomenclatura' ? ['nomenclatura'] : (oficial ? ['destino','solicitante','oficial_dependencia'] : ['destino','solicitante']);
+        const camposTipo = tipoAlta === 'nomenclatura' ? ['nomenclatura'] : ['destino','solicitante'];
         const seleccion = camposTipo.map(c=>campos[c].value);
         const nuevo = filasAlta.find(i=>i.id === data.id)?.nombre;
         datos[clave] = nombres;
         if (accion === 'editar' && datos.solicitud && nuevo !== previo.nombre) {
           const usados = camposTipo.filter(c=>datos.solicitud[c]?.toUpperCase() === previo.nombre.toUpperCase());
+          if (oficial && tipoAlta === 'dependencia' && datos.solicitud.oficial_dependencia === previo.nombre) datos.solicitud.oficial_dependencia = nuevo;
           if (usados.length && !oficial) datos.solicitud.version++;
           for (const c of usados) datos.solicitud[c] = nuevo;
         }
@@ -271,6 +273,7 @@
     evento.preventDefault();
     if (!editando || esperando || !formulario.reportValidity()) return;
     const ficha = Object.fromEntries(new FormData(formulario));
+    if (oficial) ficha.oficial_dependencia = datos.solicitud?.oficial_dependencia || ficha.solicitante;
     esperando = true; controlesCert();
     try {
       datos = await consultar(ficha);
