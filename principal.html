@@ -10,8 +10,8 @@
   <script defer src="./principal.js?v=77"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=79"></script>
-  <script defer src="./certificacion.js?v=101"></script>
-<link rel="stylesheet" href="./evaluadores.css?v=99"><script defer src="./evaluadores.js?v=101"></script></head>
+  <script defer src="./certificacion.js?v=102"></script>
+<link rel="stylesheet" href="./evaluadores.css?v=102"><script defer src="./evaluadores.js?v=101"></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
 <div class="tabla"><table><thead><tr><th>Tipo</th><th>Nro. Proc.</th><th>Convocatoria</th><th>Denominación</th><th>Cuantía</th><th>Objeto</th><th>Nro. RQ</th><th>Meta</th></tr></thead><tbody id="filas"></tbody></table></div>
@@ -47,6 +47,13 @@
       <div class="cert-fila"><label>Número de Documento<input name="informe" required></label>
       <label>Nomenclatura<span class="cert-combo"><select name="nomenclatura" aria-label="Nomenclatura" required></select><button type="button" data-lista="nomenclatura" aria-label="Crear nomenclatura">…</button></span></label>
       <label>Fecha<input type="date" name="fecha" required></label></div>
+      <fieldset id="propuesta-oficial" hidden disabled aria-label="PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD">
+        <table><thead><tr><th colspan="3">PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD</th></tr></thead><tbody><tr>
+        <th scope="row">OFICIAL DE COMPRA</th>
+        <td><div class="oficial-identidad"><input name="oficial_nombre" aria-label="Nombres y apellidos del oficial" placeholder="Nombres y apellidos" maxlength="200" required><span> - </span><input name="oficial_dni" aria-label="DNI del oficial" placeholder="DNI" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required></div></td>
+        <td><select name="oficial_dependencia" aria-label="Dependencia del oficial" required></select></td>
+        </tr></tbody></table>
+      </fieldset>
       <label>Dependencia a la que se dirige la solicitud<span class="cert-combo"><select name="destino" aria-label="Dependencia a la que se dirige la solicitud" required></select><button type="button" data-lista="destino" aria-label="Crear dependencia de destino">…</button></span></label>
       <label>Dependencia que solicita<span class="cert-combo"><select name="solicitante" aria-label="Dependencia que solicita" required></select><button type="button" data-lista="solicitante" aria-label="Crear dependencia solicitante">…</button></span></label>
       <div class="cert-prevision"><label>Año de la previsión presupuestal<input name="anio" type="number" min="1000" max="9999"></label><label>Monto de la previsión presupuestal<input name="monto" type="number" min="0" step="0.01"></label></div>

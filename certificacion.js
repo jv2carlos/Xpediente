@@ -45,6 +45,8 @@
   async function abrirSolicitud(esOficial) {
     if (!actual || modo !== 'consulta') return;
     oficial = esOficial;
+    $('propuesta-oficial').hidden = !oficial;
+    $('propuesta-oficial').disabled = !oficial;
     $('cert-titulo').textContent = oficial ? tituloOficial : 'Solicitud de Certificación';
     $('previa-titulo').textContent = 'Vista previa · ' + $('cert-titulo').textContent;
     formulario.querySelector('.cert-prevision').style.display = oficial ? 'none' : '';
@@ -108,8 +110,19 @@
       ['Dependencia destino', sol.destino], ['Dependencia que solicita', sol.solicitante],
       ['Denominación', actual.denominacion], ['Cuantía', $('cert-cuantia').value],
       ['Plazo de entrega', actual.plazo_entrega], ['Objeto', actual.objeto_contractual]
-    ]) { texto('h3',campo); texto('p',valor); }
-    return {informe, html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>Solicitud de Oficial de Compras</title><style>@page{size:A4 portrait;margin:20mm}body{font:11pt Arial;color:#172d3a}h1{font-size:16pt;text-align:center}h2{font-size:13pt}h3{margin:1em 0 .2em;font-size:10pt}p{margin:0;overflow-wrap:anywhere}</style>'+papel.outerHTML+'</html>'};
+    ]) {
+      if (campo === 'Dependencia destino') {
+        const tabla = document.createElement('table');
+        const titulo = tabla.insertRow().insertCell();
+        titulo.colSpan = 3;
+        titulo.textContent = $('propuesta-oficial').querySelector('thead th').textContent;
+        const fila = tabla.insertRow();
+        for (const dato of ['OFICIAL DE COMPRA',[sol.oficial_nombre,sol.oficial_dni].filter(Boolean).join(' - '),sol.oficial_dependencia]) fila.insertCell().textContent = dato || '';
+        papel.append(tabla);
+      }
+      texto('h3',campo); texto('p',valor);
+    }
+    return {informe, html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>Solicitud de Oficial de Compras</title><style>@page{size:A4 portrait;margin:20mm}body{font:11pt Arial;color:#172d3a}h1{font-size:16pt;text-align:center}h2{font-size:13pt}h3{margin:1em 0 .2em;font-size:10pt}p{margin:0;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin:12pt 0}td{border:1px solid black;padding:5pt;text-align:center}tr:first-child td,tr:nth-child(2) td:first-child{background:#fff2cc;font-weight:bold}tr:first-child td{text-align:left}</style>'+papel.outerHTML+'</html>'};
   }
   const previa = $('cert-previa');
   const hoja = $('previa-hoja');
@@ -186,7 +199,7 @@
       if (entidad === datos.ruc) {
         const nombres = filasAlta.map(i=>i.nombre);
         const clave = tipoAlta === 'nomenclatura' ? 'nomenclaturas' : 'dependencias';
-        const camposTipo = tipoAlta === 'nomenclatura' ? ['nomenclatura'] : ['destino','solicitante'];
+        const camposTipo = tipoAlta === 'nomenclatura' ? ['nomenclatura'] : (oficial ? ['destino','solicitante','oficial_dependencia'] : ['destino','solicitante']);
         const seleccion = camposTipo.map(c=>campos[c].value);
         const nuevo = filasAlta.find(i=>i.id === data.id)?.nombre;
         datos[clave] = nombres;

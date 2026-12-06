@@ -40,3 +40,15 @@
 
 .ev-comite-botones [data-team]{padding-inline:calc(6.25px + .39em)}
 #ev-nomen-conformacion{background:white} #ev-nomen-conformacion[size],#ev-nomen-conformacion:open,#ev-nomen-conformacion option{background:#fff9d6;color:#111}
+
+#propuesta-oficial{padding:0;border:0;margin:6px 0;min-width:0}
+#propuesta-oficial table{width:100%;border-collapse:collapse;table-layout:fixed}
+#propuesta-oficial th,#propuesta-oficial td{border:1px solid #211d17;padding:4px;text-align:center;color:#141414;background:white}
+#propuesta-oficial th{background:#fff2cc}
+#propuesta-oficial thead th{text-align:left}
+#propuesta-oficial table{table-layout:auto}
+#propuesta-oficial tbody th{width:21%}#propuesta-oficial td:last-child{width:27%}
+.oficial-identidad{display:flex;align-items:center;gap:2px}
+#propuesta-oficial input,#propuesta-oficial select{min-width:0;width:100%;box-sizing:border-box;color:black;background:white}
+#propuesta-oficial input[name=oficial_nombre]{text-transform:uppercase;flex:1}
+#propuesta-oficial input[name=oficial_dni]{width:9ch}
