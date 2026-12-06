@@ -69,7 +69,7 @@
       }
     }
     for (const campo of formularios[clave].querySelectorAll('input')) {
-      const valor = guardados[clave]?.ficha[campo.name] ?? '';
+      const valor = guardados[clave]?.ficha[campo.name] ?? (clave === 'propuesta' ? guardados.miembros?.[campo.name] : '') ?? '';
       campo.value = campo.name === 'nomenclatura' ? nomenclaturaConAnio(valor, clave) : valor;
     }
   }
@@ -81,9 +81,14 @@
   const selectorEvaluador = $('selector-evaluador');
   const selectorForm = $('form-selector-evaluador');
   const avisoSelector = $('aviso-selector-evaluador');
+  const tiposEvaluador = {comite:'COMITÉ', oficial:'OFICIAL DE COMPRAS', jurado:'JURADO'};
+  let guardandoTipo = false;
+  selectorEvaluador.addEventListener('cancel', evento => { if (guardandoTipo) evento.preventDefault(); });
   $('abrir-evaluadores').onclick = () => {
     if (!actual || modo !== 'consulta' || ocupado) return;
     selectorForm.reset();
+    const elegido = Object.keys(tiposEvaluador).find(k => tiposEvaluador[k] === actual.tipo_evaluadores);
+    if (elegido) selectorForm.elements.tipo.value = elegido;
     avisoSelector.textContent = '';
     selectorEvaluador.showModal();
   };
@@ -91,8 +96,25 @@
   selectorForm.onchange = () => { avisoSelector.textContent = ''; };
   selectorForm.onsubmit = async evento => {
     evento.preventDefault();
+    if (guardandoTipo || !actual || modo !== 'consulta') return;
+    const tipo = tiposEvaluador[selectorForm.elements.tipo.value];
+    guardandoTipo = true;
+    selectorForm.inert = true;
+    $('cerrar-selector-evaluador').disabled = true;
+    try {
+      const {error} = await db.rpc('evaluadores_expediente',{token,registro:actual.id,bloque:'tipo',ficha:{tipo}});
+      if (error) throw error;
+      actual.tipo_evaluadores = tipo;
+    } catch {
+      avisoSelector.textContent = 'No se pudo guardar el tipo de evaluador. Vuelva a intentarlo.';
+      return;
+    } finally {
+      guardandoTipo = false;
+      selectorForm.inert = false;
+      $('cerrar-selector-evaluador').disabled = false;
+    }
     if (selectorForm.elements.tipo.value !== 'comite') {
-      avisoSelector.textContent = 'El formulario de ' + (selectorForm.elements.tipo.value === 'jurado' ? 'Jurado' : 'Oficial de Compras') + ' aún no está disponible.';
+      avisoSelector.textContent = 'Tipo guardado. El formulario de ' + (selectorForm.elements.tipo.value === 'jurado' ? 'Jurado' : 'Oficial de Compras') + ' aún no está disponible.';
       return;
     }
     selectorEvaluador.close();
