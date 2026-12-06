@@ -78,7 +78,24 @@
     if (error) throw error;
     return data;
   }
-  $('abrir-evaluadores').onclick = async () => {
+  const selectorEvaluador = $('selector-evaluador');
+  const selectorForm = $('form-selector-evaluador');
+  const avisoSelector = $('aviso-selector-evaluador');
+  $('abrir-evaluadores').onclick = () => {
+    if (!actual || modo !== 'consulta' || ocupado) return;
+    selectorForm.reset();
+    avisoSelector.textContent = '';
+    selectorEvaluador.showModal();
+  };
+  $('cerrar-selector-evaluador').onclick = () => selectorEvaluador.close();
+  selectorForm.onchange = () => { avisoSelector.textContent = ''; };
+  selectorForm.onsubmit = async evento => {
+    evento.preventDefault();
+    if (selectorForm.elements.tipo.value !== 'comite') {
+      avisoSelector.textContent = 'El formulario de ' + (selectorForm.elements.tipo.value === 'jurado' ? 'Jurado' : 'Oficial de Compras') + ' aún no está disponible.';
+      return;
+    }
+    selectorEvaluador.close();
     if (!actual || modo !== 'consulta' || ocupado) return;
     id = actual.id; guardados = {}; edicion = null; listo = false; ocupado = true;
     $('ev-codigo').textContent = $('codigo').textContent;
