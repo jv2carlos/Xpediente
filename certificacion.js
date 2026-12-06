@@ -66,7 +66,7 @@
   ventana.oncancel = evento => { evento.preventDefault(); cerrar(); };
   ventana.querySelectorAll('[data-cerrar]').forEach(boton => boton.onclick = cerrar);
   $('cert-nuevo').onclick = () => {
-    llenar({informe:datos.informe_previo, fecha:datos.hoy});
+    llenar({informe:datos.informe_previo, fecha:datos.fecha_previa ?? datos.hoy});
     editando = true; controlesCert(); campos.informe.focus();
   };
   $('cert-editar').onclick = () => {
