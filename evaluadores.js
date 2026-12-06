@@ -336,12 +336,12 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
       banda(2,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN')+
       fila('2.1','TIPO DE PROCEDIMIENTO',tipo)+fila('2.2','OBJETO CONTRACTUAL',expediente.objeto_contractual)+
       fila('2.3','DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion)+fila('2.4','CUANTÍA DE LA CONTRATACIÓN',importe)+fila('2.5','NÚMERO DE REFERENCIA DEL PAC',expediente.nro_ref_pac)+
-      banda(4,'DATOS DEL REQUERIMIENTO')+fila('','Nro. requerimiento / expediente',expediente.nro_rq)+fila('','Fecha de recepción',fecha(expediente.fecha_recepcion))+
-      banda(5,'DATOS DE LOS MIEMBROS TITULARES DEL COMITÉ DE SELECCIÓN')+miembros([0,2,4],['Presidente','Primer miembro','Segundo miembro'])+
-      banda(6,'DATOS DE LOS MIEMBROS SUPLENTES DEL COMITÉ DE SELECCIÓN')+miembros([1,3,5],['Suplente del presidente','Suplente del primer miembro','Suplente del segundo miembro'])+
-      bloque(8,'BASE LEGAL',`<div class="legal">${legal}<br>${legal59}</div>`)+bloque(9,'OBSERVACIONES','&nbsp;')+
-      bloque(10,'DECISIÓN QUE SE ADOPTA','Procédase a designar a los miembros titulares y suplentes del procedimiento mencionado en el numeral 2, de acuerdo con el detalle de los numerales 6 y 7 del presente documento.')+
-      firma(11,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
+      banda(3,'DATOS DEL REQUERIMIENTO')+fila('','Nro. requerimiento / expediente',expediente.nro_rq)+fila('','Fecha de recepción',fecha(expediente.fecha_recepcion))+
+      banda(4,'DATOS DE LOS MIEMBROS TITULARES DEL COMITÉ DE SELECCIÓN')+miembros([0,2,4],['Presidente','Primer miembro','Segundo miembro'])+
+      banda(5,'DATOS DE LOS MIEMBROS SUPLENTES DEL COMITÉ DE SELECCIÓN')+miembros([1,3,5],['Suplente del presidente','Suplente del primer miembro','Suplente del segundo miembro'])+
+      bloque(6,'BASE LEGAL',`<div class="legal">${legal}<br>${legal59}</div>`)+bloque(7,'OBSERVACIONES','&nbsp;')+
+      bloque(8,'DECISIÓN QUE SE ADOPTA','Procédase a designar a los miembros titulares y suplentes del procedimiento mencionado en el numeral 2, de acuerdo con el detalle del numeral 4 (titulares) y del numeral 5 (suplentes).')+
+      firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
   } else {
     paginas=[encabezado+'<h3>SOLICITUD DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</aside>'+tabla(
       banda(1,'DATOS DEL DOCUMENTO')+fila('','OFICIO N°',oficio)+fila('','REFERENCIA',propuesta.referencia)+fila('','Fecha',fecha(propuesta.fecha))+
