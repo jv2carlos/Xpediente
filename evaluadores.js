@@ -324,16 +324,17 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const oficio = [propuesta.oficio, propuesta.nomenclatura].filter(Boolean).join('-');
   const tipo = expediente.tipo_procedimiento;
   const tramite = [tipo, 'N°', codigo.replace(/^[^-]+(?:-[A-Z]+)*-(?=\d)/,'').split('-').slice(0,-1).join('-')].join(' ');
-  const titulo = au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'CONFORMACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR LOS EVALUADORES';
-  const banda = (n, nombre) => `<tr><th class="num">${n}</th><th colspan="3">${nombre}</th></tr>`;
-  const fila = (n, nombre, dato) => `<tr><th class="num">${n}</th><th>${nombre}</th><td colspan="2">${esc(dato)}</td></tr>`;
+  const titulo = au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'CONFORMACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ';
+  const banda = (n, nombre, filas = 1) => `<tr><th class="num" rowspan="${filas}">${n}</th><th colspan="3">${nombre}</th></tr>`;
+  const fila = (n, nombre, dato) => `<tr>${n === null ? '' : `<th class="num">${n}</th>`}<th>${nombre}</th><td colspan="2">${esc(dato)}</td></tr>`;
   const bloque = (n, nombre, cuerpo) => banda(n,nombre)+`<tr><th></th><td colspan="3">${cuerpo}</td></tr>`;
-  const miembros = (indices, cargos) => `<tr><th></th><th>CARGO</th><th>NOMBRES Y APELLIDOS · DNI</th><th>DEPENDENCIA</th></tr>` + indices.map((i,j)=>`<tr><th></th><th>${cargos[j]}</th><td>${esc([propuesta['integrante_'+i],propuesta['dni_'+i]].filter(Boolean).join(' - '))}</td><td>${esc(propuesta['dependencia_'+i])}</td></tr>`).join('');
+  const espacioNumeral = conformacion ? '<th></th>' : '';
+  const miembros = (indices, cargos) => `<tr>${espacioNumeral}<th>CARGO</th><th>NOMBRES Y APELLIDOS · DNI</th><th>DEPENDENCIA</th></tr>` + indices.map((i,j)=>`<tr class="${conformacion ? '' : 'miembro-dec'}">${espacioNumeral}<th>${cargos[j]}</th><td>${esc([propuesta['integrante_'+i],propuesta['dni_'+i]].filter(Boolean).join(' - '))}</td><td>${esc(propuesta['dependencia_'+i])}</td></tr>`).join('');
   const firma = (n, cargo) => `<tr><th class="num">${n}</th><td colspan="3" class="firma"></td></tr><tr><th></th><th colspan="3" class="centro">${cargo}</th></tr>`;
   const legal = 'Artículo 56. Evaluadores 56.1. Los procedimientos de selección competitivos se encuentran a cargo de evaluadores, conforme a los siguientes tipos: a) Oficial de compra: comprador público de la DEC. b) Comité: conformado por tres integrantes de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación. c) Jurado: conformado por tres o cinco expertos en el objeto de contratación.';
   const legal59 = 'Artículo 59. Comité 59.1. La autoridad de la gestión administrativa designa a los integrantes titulares y suplentes de los comités. Los suplentes solo actúan en ausencia de los titulares, tomando su lugar en adelante. En dicho caso, la autoridad de la gestión administrativa evalúa el motivo de la ausencia del titular a efectos de determinar su responsabilidad, si la hubiere.';
   const encabezado = `<header>${titulo}${a4?'':`<small>${esc(iniciales)}</small>`}</header><h2>${esc(tramite)}</h2>`;
-  const tabla = cuerpo => `<table><colgroup><col style="width:6%"><col style="width:32%"><col style="width:36%"><col style="width:26%"></colgroup>${cuerpo}</table>`;
+  const tabla = cuerpo => `<table><colgroup><col style="width:6%"><col style="width:${conformacion ? 32 : 24}%"><col style="width:${conformacion ? 36 : 37}%"><col style="width:${conformacion ? 26 : 33}%"></colgroup>${cuerpo}</table>`;
   let paginas;
   if (au) {
     paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha})];
@@ -351,18 +352,19 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
       firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
   } else {
     paginas=[encabezado+'<h3>SOLICITUD DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</aside>'+tabla(
-      banda(1,'DATOS DEL DOCUMENTO')+fila('','Documento N°',oficio)+fila('','REFERENCIA',propuesta.referencia)+fila('','Fecha',fecha(propuesta.fecha))+
+      banda(1,'DATOS DEL DOCUMENTO',4)+fila(null,'Documento N°',oficio)+fila(null,'REFERENCIA',propuesta.referencia)+fila(null,'Fecha',fecha(propuesta.fecha))+
       fila(2,'DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA',propuesta.destino)+fila(3,'DEPENDENCIA QUE SOLICITA LA PROPUESTA',propuesta.solicitante)+
       fila(4,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',codigo)+
-      banda(5,'PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD')+miembros([0,1],['Presidente Titular','Presidente Suplente'])+
+      banda(5,'PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD',4)+miembros([0,1],['Presidente Titular','Presidente Suplente'])+
       bloque(6,'SOLICITUD DE PROPUESTA','Por medio de la presente, se solicita proponer a los miembros que van a integrar el comité, de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación. Se debe proponer también a los miembros suplentes, precisando a qué titular reemplazará en caso de ausencia.')+
       bloque(7,'BASE LEGAL',`<div class="legal">${legal}</div>`)+bloque(8,'OBSERVACIONES','&nbsp;')+firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES')),
-      '<h3>PROPUESTA DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÁREA USUARIA O ÁREA COMPETENTE)</aside>'+tabla(bloque(10,'PROPUESTA DE MIEMBRO(S) TITULAR(ES) Y SUPLENTE(S)','Sobre la base del pedido formulado por la dependencia encargada de las contrataciones, se propone lo siguiente:')+miembros([2,3,4,5],['Primer miembro','Suplente','Segundo miembro','Suplente'])+bloque(11,'OBSERVACIONES','&nbsp;')+firma(12,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO RESPONSABLE DEL ÁREA USUARIA O DEL ÁREA COMPETENTE'))];
+      '<h3>PROPUESTA DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÁREA USUARIA O ÁREA COMPETENTE)</aside>'+tabla(banda(10,'PROPUESTA DE MIEMBRO(S) TITULAR(ES) Y SUPLENTE(S)',7)+'<tr><td colspan="3">Sobre la base del pedido formulado por la dependencia encargada de las contrataciones, se propone lo siguiente:</td></tr>'+miembros([2,3,4,5],['Primer miembro','Suplente','Segundo miembro','Suplente'])+bloque(11,'OBSERVACIONES','&nbsp;')+firma(12,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO RESPONSABLE DEL ÁREA USUARIA O DEL ÁREA COMPETENTE'))];
   }
   const css=`@page{size:${a4?'A4':'letter'} portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#dde5eb;color:#111;font:10pt Arial,sans-serif}nav{position:sticky;top:0;background:#193f61;color:white;padding:12px;z-index:1}button{padding:7px 12px;margin:0 5px}article{background:white;width:${a4?'210mm':'215.9mm'};height:${a4?'297mm':'279.4mm'};padding:${a4?'8mm 11mm':'10mm 17mm'};margin:10px auto;display:flex;flex-direction:column;break-after:page}article:last-child{break-after:auto}main{flex:1;min-height:0}section{font-size:${a4?'9':'9.2'}pt}header,h2,h3,aside{border:1px solid black;margin:0;padding:4px}header,h2{text-align:center;background:#83daee;font-weight:bold;font-size:13pt}header{position:relative}small{position:absolute;right:3px;bottom:2px;font-size:6pt}h2{background:#c9ebf6;font-size:12pt}h3,aside{background:#eee}aside{font-size:7pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #222;padding:2.5px 4px;overflow-wrap:anywhere;vertical-align:middle}th{background:#c9ebf6;text-align:left}th.num,.centro{text-align:center}.legal{color:#153dad;font-size:.9em}.firma{height:${a4?'19mm':'24mm'}}footer{text-align:center;font-size:8pt;margin-top:2mm}@media print{body{background:white}nav{display:none}article{margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
   const doc=ventana.document;
   doc.open();
   doc.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${titulo} · ${esc(codigo)}</title><style>${css}
+    .miembro-dec {height:calc(2 * 1.2em + 6px);line-height:1.2}
     .au {font: bold 8pt Arial,sans-serif;border:1px solid black}
     .au header {background:#00afe3;font-size:11pt;padding:2mm 12mm}
     .au h2 {background:#93e5f7;font-size:11pt;padding:3mm}
