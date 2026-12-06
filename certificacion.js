@@ -5,6 +5,8 @@
   const selector = $('cert-opciones');
   let registro, datos, editando, esperando;
 
+  let oficial = false;
+  const tituloOficial = 'SOLICITUD Y PROPUESTA PARA DESIGNAR OFICIAL DE COMPRAS';
   const combos = [...formulario.querySelectorAll('select')];
   function opcionesCert() {
     for (const combo of combos) {
@@ -34,12 +36,20 @@
     }
   }
   async function consultar(ficha = null) {
-    const respuesta = await db.rpc('certificacion_expediente', {token, registro, ficha, revision:datos?.solicitud?.version ?? null});
+    const respuesta = await db.rpc(oficial ? 'solicitud_oficial_expediente' : 'certificacion_expediente', {token, registro, ficha, revision:datos?.solicitud?.version ?? null});
     if (respuesta.error) throw respuesta.error;
     return respuesta.data;
   }
-  $('abrir-cert').onclick = async () => {
+  $('abrir-cert').onclick = () => abrirSolicitud(false);
+  ventana.addEventListener('abrir-oficial', () => abrirSolicitud(true));
+  async function abrirSolicitud(esOficial) {
     if (!actual || modo !== 'consulta') return;
+    oficial = esOficial;
+    $('cert-titulo').textContent = oficial ? tituloOficial : 'Solicitud de Certificación';
+    $('previa-titulo').textContent = 'Vista previa · ' + $('cert-titulo').textContent;
+    formulario.querySelector('.cert-prevision').style.display = oficial ? 'none' : '';
+    campos.informe.pattern = oficial ? '[0-9]{1,100}' : '.*';
+    campos.informe.inputMode = oficial ? 'numeric' : 'text';
     registro = actual.id;
     datos = null;
     editando = false;
@@ -82,12 +92,31 @@
     controlesCert();
     campos.informe.focus();
   };
+  function formatoOficial(sol) {
+    const papel = document.createElement('main');
+    papel.className = 'papel';
+    const texto = (tag, valor) => {
+      const elemento = document.createElement(tag);
+      elemento.textContent = valor;
+      papel.append(elemento);
+    };
+    const informe = [sol.informe, sol.fecha.slice(0,4), sol.nomenclatura].join('-');
+    texto('h1', tituloOficial);
+    texto('h2', $('cert-codigo').textContent);
+    for (const [campo, valor] of [
+      ['Documento N°', informe], ['Fecha', sol.fecha.split('-').reverse().join('-')],
+      ['Dependencia destino', sol.destino], ['Dependencia que solicita', sol.solicitante],
+      ['Denominación', actual.denominacion], ['Cuantía', $('cert-cuantia').value],
+      ['Plazo de entrega', actual.plazo_entrega], ['Objeto', actual.objeto_contractual]
+    ]) { texto('h3',campo); texto('p',valor); }
+    return {informe, html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>Solicitud de Oficial de Compras</title><style>@page{size:A4 portrait;margin:20mm}body{font:11pt Arial;color:#172d3a}h1{font-size:16pt;text-align:center}h2{font-size:13pt}h3{margin:1em 0 .2em;font-size:10pt}p{margin:0;overflow-wrap:anywhere}</style>'+papel.outerHTML+'</html>'};
+  }
   const previa = $('cert-previa');
   const hoja = $('previa-hoja');
   let urlFormato;
   $('cert-imprimir').onclick = () => {
     if (!datos?.solicitud || editando || esperando || actual?.id !== registro) return;
-    const formato = formatoCertificacion(actual, datos.solicitud, panel);
+    const formato = oficial ? formatoOficial(datos.solicitud) : formatoCertificacion(actual, datos.solicitud, panel);
     urlFormato = URL.createObjectURL(new Blob([formato.html], {type:'text/html;charset=utf-8'}));
     $('previa-informe').textContent = 'Documento N° ' + formato.informe;
     $('previa-abrir').href = urlFormato;
@@ -163,7 +192,7 @@
         datos[clave] = nombres;
         if (accion === 'editar' && datos.solicitud && nuevo !== previo.nombre) {
           const usados = camposTipo.filter(c=>datos.solicitud[c]?.toUpperCase() === previo.nombre.toUpperCase());
-          if (usados.length) datos.solicitud.version++;
+          if (usados.length && !oficial) datos.solicitud.version++;
           for (const c of usados) datos.solicitud[c] = nuevo;
         }
         opcionesCert();
@@ -175,7 +204,7 @@
       mostrarGridAlta(accion === 'eliminar' ? null : data.id);
       avisoAlta.textContent = {crear:'Registro guardado.',editar:'Registro actualizado.',eliminar:'Registro eliminado.',listar:filasAlta.length ? '' : 'Esta entidad aún no tiene registros.'}[accion];
     } catch (error) {
-      avisoAlta.textContent = error.code === '23503' && accion === 'eliminar' ? 'No se puede eliminar: ya se usa en una solicitud de certificación.' :
+      avisoAlta.textContent = error.code === '23503' && accion === 'eliminar' ? 'Este registro ya se usa en una solicitud.' :
         error.code === '23505' ? 'Ya existe ese nombre en esta entidad.' :
         error.code === '40001' ? 'El registro cambió. Vuelva a abrir el catálogo.' : 'No se pudo completar la operación.';
     } finally { ocupadoAlta = false; controlesAlta(); }

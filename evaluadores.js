@@ -122,6 +122,11 @@
       selectorForm.inert = false;
       $('cerrar-selector-evaluador').disabled = false;
     }
+    if (tipo === 'OFICIAL DE COMPRAS') {
+      selectorEvaluador.close();
+      $('cert').dispatchEvent(new Event('abrir-oficial'));
+      return;
+    }
     if (selectorForm.elements.tipo.value !== 'comite') {
       avisoSelector.textContent = 'Tipo guardado. El formulario de ' + (selectorForm.elements.tipo.value === 'jurado' ? 'Jurado' : 'Oficial de Compras') + ' aún no está disponible.';
       return;
