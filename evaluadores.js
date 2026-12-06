@@ -11,10 +11,10 @@
   function opcionesNomen(clave, valor, historico) {
     const combo = formularios[clave].elements.nomenclatura;
     combo.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturas[clave].map(item =>
-      new Option(nomenclaturaConAnio(item.nombre,clave),String(item.id))));
+      new Option(nomenclaturaFormulario(item.nombre,clave),String(item.id))));
     combo.value = String(valor ?? '');
     if (!combo.value && historico) {
-      combo.add(new Option(nomenclaturaConAnio(historico,clave),''));
+      combo.add(new Option(nomenclaturaFormulario(historico,clave),''));
       combo.selectedIndex = combo.options.length-1;
     }
   }
@@ -53,6 +53,9 @@
     if (!nombre) return '';
     const anio = guardados[clave]?.ficha.anio_nomenclatura || anioActual();
     return anio + '-' + nombre.replace(/^(?:[12]\d{3}\s*-\s*)+/,'');
+  }
+  function nomenclaturaFormulario(nombre, clave) {
+    return clave === 'propuesta' ? nombre.replace(/^(?:[12]\d{3}\s*-\s*)+/, '') : nomenclaturaConAnio(nombre, clave);
   }
   function llenar(clave) {
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
@@ -142,6 +145,9 @@
   $('ev-cerrar').onclick = cerrar;
   dialog.oncancel = e => { e.preventDefault(); cerrar(); };
   function iniciar(clave) {
+    if (clave === 'propuesta' && !guardados.propuesta && actual.nro_rq) {
+      formularios.propuesta.elements.referencia.value = 'REQ/PEDIDO/EXPED: ' + actual.nro_rq;
+    }
     edicion = clave; aviso.textContent = ''; controles(); formularios[clave].elements.oficio.focus();
   }
   $('ev-aux-volver').onclick = () => auxiliar.close();
@@ -168,7 +174,7 @@
       delete referencias[clave].nomenclatura;
       referencias[clave][clavesNomen[clave]] = form.elements.nomenclatura.value;
       ficha._catalogo = referencias[clave];
-      if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de oficio.'; form.elements.oficio.focus(); return; }
+      if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = clave === 'propuesta' ? 'Ingrese el número de documento.' : 'Ingrese el número de oficio.'; form.elements.oficio.focus(); return; }
       ocupado = true; controles();
       try {
         guardados = await consultar({bloque:clave,ficha,revision:guardados[clave]?.version ?? null});
@@ -291,6 +297,7 @@
     const propuesta = Object.fromEntries([...form.elements].filter(c => c.name).map(c => [c.name,
       c.tagName === 'SELECT' ? (c.selectedOptions[0]?.text ?? '') : c.value]));
     if (!form.elements.nomenclatura.value && !guardados[clave]?.ficha.nomenclatura) propuesta.nomenclatura = '';
+    if (clave === 'propuesta') propuesta.nomenclatura = nomenclaturaConAnio(propuesta.nomenclatura, clave);
     const cuantia = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
     vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, cuantia);
   }
@@ -332,7 +339,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
     paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha})];
   } else if (conformacion) {
     paginas=[encabezado+tabla(
-      banda(1,'DATOS DEL DOCUMENTO')+fila('','N°',oficio)+fila('','Fecha',fecha(propuesta.fecha))+
+      banda(1,'DATOS DEL DOCUMENTO')+fila('','Documento N°',oficio)+fila('','Fecha',fecha(propuesta.fecha))+
       banda(2,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN')+
       fila('2.1','TIPO DE PROCEDIMIENTO',tipo)+fila('2.2','OBJETO CONTRACTUAL',expediente.objeto_contractual)+
       fila('2.3','DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion)+fila('2.4','CUANTÍA DE LA CONTRATACIÓN',importe)+fila('2.5','NÚMERO DE REFERENCIA DEL PAC',expediente.nro_ref_pac)+
@@ -344,7 +351,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
       firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
   } else {
     paginas=[encabezado+'<h3>SOLICITUD DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</aside>'+tabla(
-      banda(1,'DATOS DEL DOCUMENTO')+fila('','OFICIO N°',oficio)+fila('','REFERENCIA',propuesta.referencia)+fila('','Fecha',fecha(propuesta.fecha))+
+      banda(1,'DATOS DEL DOCUMENTO')+fila('','Documento N°',oficio)+fila('','REFERENCIA',propuesta.referencia)+fila('','Fecha',fecha(propuesta.fecha))+
       fila(2,'DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA',propuesta.destino)+fila(3,'DEPENDENCIA QUE SOLICITA LA PROPUESTA',propuesta.solicitante)+
       banda(4,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN')+fila('4.1','DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion)+fila('4.2','TIPO DE PROCEDIMIENTO DE SELECCIÓN',tipo)+fila('4.3','NOMENCLATURA DEL PROCEDIMIENTO',tramite)+fila('4.4','CUANTÍA DE LA CONTRATACIÓN',importe)+
       banda(6,'PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD')+miembros([0,1],['Presidente público titular','Comprador público suplente'])+
