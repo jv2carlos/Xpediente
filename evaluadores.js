@@ -333,7 +333,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const firma = (n, cargo) => `<tr><th class="num">${n}</th><td colspan="3" class="firma"></td></tr><tr><th></th><th colspan="3" class="centro">${cargo}</th></tr>`;
   const legal = 'Artículo 56. Evaluadores 56.1. Los procedimientos de selección competitivos se encuentran a cargo de evaluadores, conforme a los siguientes tipos: a) Oficial de compra: comprador público de la DEC. b) Comité: conformado por tres integrantes de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación. c) Jurado: conformado por tres o cinco expertos en el objeto de contratación.';
   const legal59 = 'Artículo 59. Comité 59.1. La autoridad de la gestión administrativa designa a los integrantes titulares y suplentes de los comités. Los suplentes solo actúan en ausencia de los titulares, tomando su lugar en adelante. En dicho caso, la autoridad de la gestión administrativa evalúa el motivo de la ausencia del titular a efectos de determinar su responsabilidad, si la hubiere.';
-  const encabezado = `<header>${titulo}${a4?'':`<small>${esc(iniciales)}</small>`}</header><h2>${esc(tramite)}</h2>`;
+  const encabezado = `<header${a4 ? '' : ' class="titulo-dec"'}>${titulo}${a4?'':`<small>${esc(iniciales)}</small>`}</header><h2>${esc(tramite)}</h2>`;
   const tabla = cuerpo => `<table><colgroup><col style="width:6%"><col style="width:${conformacion ? 32 : 31}%"><col style="width:${conformacion ? 36 : 34}%"><col style="width:${conformacion ? 26 : 29}%"></colgroup>${cuerpo}</table>`;
   let paginas;
   if (au) {
@@ -364,6 +364,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const doc=ventana.document;
   doc.open();
   doc.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${titulo} · ${esc(codigo)}</title><style>${css}
+    .titulo-dec {min-height:calc(2lh + 20px);display:grid;place-items:center;text-align:center;padding-inline:2em}
     .miembro-dec {height:calc(2 * 1.2em + 6px);line-height:1.2}
     .au {font: bold 8pt Arial,sans-serif;border:1px solid black}
     .au header {background:#00afe3;font-size:11pt;padding:2mm 12mm}
