@@ -27,3 +27,9 @@
 #form-selector-evaluador button {background:#429b25;color:white;border:1px solid #38861f;border-radius:6px;padding:9px;font-weight:600;}
 #aviso-selector-evaluador {margin:0;padding:0 7px 6px;}
 #aviso-selector-evaluador:empty {display:none;}
+
+.ev-nomen-conformacion { margin:4px 0; padding:5px; background:#eadbf6; border:1px solid #a986bc; border-radius:5px; text-align:left; }
+.ev-nomen-conformacion label { display:block; margin-bottom:3px; font-weight:bold; }
+.ev-nomen-conformacion div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px; }
+.ev-nomen-conformacion select { width:100%; min-width:0; }
+.ev-nomen-conformacion button { background:#008c48; color:white; font-weight:bold; }

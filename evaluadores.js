@@ -7,10 +7,11 @@
   const anioActual = () => new Intl.DateTimeFormat('es-PE',{year:'numeric',timeZone:'America/Lima'}).format(new Date());
   const combos = [formularios.propuesta.elements.destino, formularios.propuesta.elements.solicitante];
   let dependencias = [];
-  const nomenclaturas = {propuesta:[], comite:[]};
-  function opcionesNomen(clave, valor, historico) {
-    const combo = formularios[clave].elements.nomenclatura;
-    combo.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturas[clave].map(item =>
+  const nomenclaturas = {propuesta:[], comite:[], conformacion:[]};
+  function opcionesNomen(clave, valor, historico, campo = 'nomenclatura') {
+    const combo = formularios[clave].elements[campo];
+    const catalogo = campo === 'conformacion' ? 'conformacion' : clave;
+    combo.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturas[catalogo].map(item =>
       new Option(nomenclaturaFormulario(item.nombre),String(item.id))));
     combo.value = String(valor ?? '');
     if (!combo.value && historico) {
@@ -61,6 +62,7 @@
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
     opcionesNomen(clave,referencias[clave][clavesNomen[clave]],guardados[clave]?.ficha.nomenclatura);
     if (clave === 'propuesta') {
+      opcionesNomen(clave,referencias.propuesta.nomenclatura_conformacion,guardados.propuesta?.ficha.conformacion,'conformacion');
       opcionesDependencias();
       for (const combo of combos) {
         const historico = guardados.propuesta?.ficha[combo.name];
@@ -127,9 +129,11 @@
     $('ev-den').value = actual.denominacion ?? '';
     aviso.textContent = ''; llenar('propuesta'); llenar('comite'); controles(); dialog.showModal();
     try {
-      const [fichas,catalogoDependencias,catalogoComite,catalogoDec] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('gestionar_nomenclatura_comite',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null}),db.rpc('gestionar_nomenclatura_dec',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
+      const [fichas,catalogoDependencias,catalogoComite,catalogoDec,catalogoConformacion] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('gestionar_nomenclatura_comite',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null}),db.rpc('gestionar_nomenclatura_dec',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null}),db.rpc('gestionar_nomenclatura_conformacion',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
       if (catalogoComite.error) throw catalogoComite.error;
       nomenclaturas.comite = catalogoComite.data.filas;
+      if (catalogoConformacion.error) throw catalogoConformacion.error;
+      nomenclaturas.conformacion = catalogoConformacion.data.filas;
       if (catalogoDec.error) throw catalogoDec.error;
       nomenclaturas.propuesta = catalogoDec.data.filas;
       if (catalogoDependencias.error) throw catalogoDependencias.error;
@@ -173,6 +177,10 @@
       }
       delete referencias[clave].nomenclatura;
       referencias[clave][clavesNomen[clave]] = form.elements.nomenclatura.value;
+      if (clave === 'propuesta') {
+        if (form.elements.conformacion.value) referencias.propuesta.nomenclatura_conformacion = form.elements.conformacion.value;
+        else delete referencias.propuesta.nomenclatura_conformacion;
+      }
       ficha._catalogo = referencias[clave];
       if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de documento.'; form.elements.oficio.focus(); return; }
       ocupado = true; controles();
@@ -217,6 +225,7 @@
   }
   function claveReferencia() {
     if (tipo !== 'nomenclatura') return campoCatalogo;
+    if (campoCatalogo === 'conformacion') return 'nomenclatura_conformacion';
     return esOficioDec() ? 'nomenclatura_dec' : 'nomenclatura_comite';
   }
   function botonesCatalogo() {
@@ -244,13 +253,13 @@
     try {
       const parametros = {token,entidad:panel.ruc,accion:operacion,registro:elegido?.id ?? null,anterior:elegido?.nombre ?? null,valor:nombre.value.trim().toLocaleUpperCase('es-PE')};
       let rpc = 'gestionar_catalogo_certificacion';
-      if (tipo === 'nomenclatura') rpc = esOficioDec() ? 'gestionar_nomenclatura_dec' : 'gestionar_nomenclatura_comite';
+      if (tipo === 'nomenclatura') rpc = 'gestionar_' + claveReferencia();
       else parametros.tipo = tipo;
       const {data,error} = await db.rpc(rpc,parametros);
       if (error) throw error;
       if (tipo === 'nomenclatura') {
-        nomenclaturas[claveCatalogo] = data.filas;
-        opcionesNomen(claveCatalogo,formularios[claveCatalogo].elements.nomenclatura.value);
+        nomenclaturas[campoCatalogo === 'conformacion' ? campoCatalogo : claveCatalogo] = data.filas;
+        opcionesNomen(claveCatalogo,formularios[claveCatalogo].elements[campoCatalogo].value,null,campoCatalogo);
       }
       if (tipo === 'dependencia') {
         dependencias = data.filas;
@@ -276,8 +285,8 @@
     } finally { trabajando = false; botonesCatalogo(); }
   }
   function abrirCatalogo(clave,campo) {
-    claveCatalogo = clave; campoCatalogo = campo; tipo = campo === 'nomenclatura' ? campo : 'dependencia';
-    $('ev-cat-titulo').textContent = esOficioDec() ? 'Nomenclatura solicitud evaluadores DEC' : tipo === 'nomenclatura' ? 'Nomenclaturas de la solicitud para designar miembros del comité' : 'Dependencias por entidad';
+    claveCatalogo = clave; campoCatalogo = campo; tipo = ['nomenclatura','conformacion'].includes(campo) ? 'nomenclatura' : 'dependencia';
+    $('ev-cat-titulo').textContent = campo === 'conformacion' ? 'Nomenclaturas de conformación del comité' : esOficioDec() ? 'Nomenclatura solicitud evaluadores DEC' : tipo === 'nomenclatura' ? 'Nomenclaturas de la solicitud para designar miembros del comité' : 'Dependencias por entidad';
     $('ev-cat-col').textContent = $('ev-cat-label').textContent = tipo === 'nomenclatura' ? 'Nomenclatura' : 'Dependencia';
     $('ev-cat-entidad').textContent = panel.entidad + ' · ' + panel.ruc;
     $('ev-cat-filas').replaceChildren(); seleccionar(null); catalogo.showModal(); gestionar('listar');
@@ -297,6 +306,7 @@
     const propuesta = Object.fromEntries([...form.elements].filter(c => c.name).map(c => [c.name,
       c.tagName === 'SELECT' ? (c.selectedOptions[0]?.text ?? '') : c.value]));
     if (!form.elements.nomenclatura.value && !guardados[clave]?.ficha.nomenclatura) propuesta.nomenclatura = '';
+    if (formato === 'conformacion' && form.elements.conformacion.value) propuesta.nomenclatura = propuesta.conformacion;
     propuesta.nomenclatura = nomenclaturaConAnio(propuesta.nomenclatura, clave);
     const cuantia = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
     vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, cuantia);
