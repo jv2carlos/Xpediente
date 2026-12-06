@@ -11,10 +11,10 @@
   function opcionesNomen(clave, valor, historico) {
     const combo = formularios[clave].elements.nomenclatura;
     combo.replaceChildren(new Option('Seleccione una nomenclatura…',''),...nomenclaturas[clave].map(item =>
-      new Option(nomenclaturaFormulario(item.nombre,clave),String(item.id))));
+      new Option(nomenclaturaFormulario(item.nombre),String(item.id))));
     combo.value = String(valor ?? '');
     if (!combo.value && historico) {
-      combo.add(new Option(nomenclaturaFormulario(historico,clave),''));
+      combo.add(new Option(nomenclaturaFormulario(historico),''));
       combo.selectedIndex = combo.options.length-1;
     }
   }
@@ -54,8 +54,8 @@
     const anio = guardados[clave]?.ficha.anio_nomenclatura || anioActual();
     return anio + '-' + nombre.replace(/^(?:[12]\d{3}\s*-\s*)+/,'');
   }
-  function nomenclaturaFormulario(nombre, clave) {
-    return clave === 'propuesta' ? nombre.replace(/^(?:[12]\d{3}\s*-\s*)+/, '') : nomenclaturaConAnio(nombre, clave);
+  function nomenclaturaFormulario(nombre) {
+    return nombre.replace(/^(?:[12]\d{3}\s*-\s*)+/, '');
   }
   function llenar(clave) {
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
@@ -73,7 +73,7 @@
     }
     for (const campo of formularios[clave].querySelectorAll('input')) {
       const valor = guardados[clave]?.ficha[campo.name] ?? (clave === 'propuesta' ? guardados.miembros?.[campo.name] : '') ?? '';
-      campo.value = campo.name === 'nomenclatura' ? nomenclaturaConAnio(valor, clave) : valor;
+      campo.value = campo.name === 'nomenclatura' ? nomenclaturaFormulario(valor) : valor;
     }
   }
   async function consultar(extra = {}) {
@@ -174,7 +174,7 @@
       delete referencias[clave].nomenclatura;
       referencias[clave][clavesNomen[clave]] = form.elements.nomenclatura.value;
       ficha._catalogo = referencias[clave];
-      if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = clave === 'propuesta' ? 'Ingrese el número de documento.' : 'Ingrese el número de oficio.'; form.elements.oficio.focus(); return; }
+      if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de documento.'; form.elements.oficio.focus(); return; }
       ocupado = true; controles();
       try {
         guardados = await consultar({bloque:clave,ficha,revision:guardados[clave]?.version ?? null});
@@ -234,7 +234,7 @@
   }
   function usar(item) {
     const campo = formularios[claveCatalogo].elements[campoCatalogo];
-    campo.value = campo.tagName === 'SELECT' ? String(item.id) : tipo === 'nomenclatura' ? nomenclaturaConAnio(item.nombre, claveCatalogo) : item.nombre;
+    campo.value = campo.tagName === 'SELECT' ? String(item.id) : tipo === 'nomenclatura' ? nomenclaturaFormulario(item.nombre) : item.nombre;
     if (tipo === 'nomenclatura') delete referencias[claveCatalogo].nomenclatura;
     referencias[claveCatalogo][claveReferencia()] = item.id;
   }
@@ -297,7 +297,7 @@
     const propuesta = Object.fromEntries([...form.elements].filter(c => c.name).map(c => [c.name,
       c.tagName === 'SELECT' ? (c.selectedOptions[0]?.text ?? '') : c.value]));
     if (!form.elements.nomenclatura.value && !guardados[clave]?.ficha.nomenclatura) propuesta.nomenclatura = '';
-    if (clave === 'propuesta') propuesta.nomenclatura = nomenclaturaConAnio(propuesta.nomenclatura, clave);
+    propuesta.nomenclatura = nomenclaturaConAnio(propuesta.nomenclatura, clave);
     const cuantia = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
     vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, cuantia);
   }
@@ -400,7 +400,7 @@ function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,e
   return `<div class="au">
     <header>${titulo}<small>${esc(iniciales)}</small></header><h2>${esc(tramite)}</h2>
     <table><colgroup><col style="width:4.5%"><col style="width:20.5%"><col style="width:14.5%"><col style="width:20.5%"><col style="width:12.5%"><col style="width:27.5%"></colgroup>
-    <tr>${numeral(1,2)}<th rowspan="2">DATOS DEL DOCUMENTO</th><th colspan="3" class="derecha">OFICIO N°</th><td>${esc(oficio)}</td></tr>
+    <tr>${numeral(1,2)}<th rowspan="2">DATOS DEL DOCUMENTO</th><th colspan="3" class="derecha">DOCUMENTO N°</th><td>${esc(oficio)}</td></tr>
     <tr><th colspan="3" class="derecha">Fecha</th><td class="centro">${esc(fecha(solicitud.fecha))}</td></tr>
     <tr><td colspan="6" class="destinatario">${esc(solicitud.area)}<p>Presente. -</p></td></tr>
     <tr><th colspan="2">REFERENCIA Nro Req, Exp</th><td colspan="4">${esc(solicitud.referencia)}</td></tr>
