@@ -17,6 +17,8 @@
     if (!combo.value && historico) {
       combo.add(new Option(nomenclaturaFormulario(historico),''));
       combo.selectedIndex = combo.options.length-1;
+    } else if (campo === 'conformacion' && !combo.value && combo.options.length > 1) {
+      combo.selectedIndex = 1;
     }
   }
   const clavesNomen = {propuesta:'nomenclatura_dec', comite:'nomenclatura_comite'};
@@ -375,6 +377,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fecha = valor => /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor.split('-').reverse().join('/') : valor;
   const nomenComite = propuesta.nomenclatura.replace(/^\d{4}-/, '').trim().replace(/[\s-]+/g, '-');
+  const fechaRecepcion = String(expediente.fecha_recepcion ?? '').replace(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/, '$3-$2-$1');
   const oficio = conformacion
     ? (nomenComite ? [String(expediente.nro_procedimiento).padStart(3,'0'), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
     : [propuesta.oficio, propuesta.nomenclatura].filter(Boolean).join('-');
@@ -396,14 +399,14 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
     const fechaLarga = new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'}).format(new Date());
     paginas = [0,2,4,1,3,5].map(i => hojaAnexo03(esc(propuesta['integrante_'+i]),esc(propuesta['dni_'+i]),fechaLarga));
   } else if (au) {
-    paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha})];
+    paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha,fechaRecepcion})];
   } else if (conformacion) {
     paginas=[encabezado+tabla(
       banda(1,'DATOS DEL DOCUMENTO',3)+fila(null,'Documento N°',oficio)+fila(null,'Fecha',fecha(propuesta.fecha))+
       banda(2,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',6)+
       fila(null,'TIPO DE PROCEDIMIENTO',tipo)+fila(null,'OBJETO CONTRACTUAL',expediente.objeto_contractual)+
       fila(null,'DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion)+fila(null,'CUANTÍA DE LA CONTRATACIÓN',importe)+fila(null,'NÚMERO DE REFERENCIA DEL PAC',expediente.nro_ref_pac)+
-      banda(3,'DATOS DEL REQUERIMIENTO',3)+fila(null,'Nro. requerimiento / expediente',expediente.nro_rq)+fila(null,'Fecha de recepción',fecha(expediente.fecha_recepcion))+
+      banda(3,'DATOS DEL REQUERIMIENTO',3)+fila(null,'Nro. requerimiento / expediente',expediente.nro_rq)+fila(null,'Fecha de recepción',fechaRecepcion)+
       banda(4,'DATOS DE LOS MIEMBROS TITULARES DEL COMITÉ DE SELECCIÓN',5)+miembros([0,2,4],['Presidente','Primer miembro','Segundo miembro'])+
       banda(5,'DATOS DE LOS MIEMBROS SUPLENTES DEL COMITÉ DE SELECCIÓN',5)+miembros([1,3,5],['Suplente del presidente','Suplente del primer miembro','Suplente del segundo miembro'])+
       bloque(6,'BASE LEGAL',`<div class="legal">${legal}<br>${legal59}</div>`)+bloque(7,'OBSERVACIONES','&nbsp;')+
@@ -470,7 +473,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   return true;
 }
 
-function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,esc,fecha}) {
+function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,esc,fecha,fechaRecepcion}) {
   const area = String(solicitud.area ?? '');
   const separador = /\s-\s*|-\s+/.test(area) ? /(\s-|-(?=\s))[ \t]*(?=\S)/ : /(-)(?=\S)/;
   const destinatario = area.replace(separador, '$1\n');
@@ -490,7 +493,7 @@ function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,e
     <tr>${numeral(2,4)}<th colspan="2">Denominación de la Convocatoria</th><td colspan="3" class="den">${esc(expediente.denominacion)}</td></tr>
     <tr><th colspan="2">Tipo de Procedimiento de Selección</th><td colspan="3">${esc(tramite)}</td></tr>
     <tr><th rowspan="2" class="centro">Requerimiento</th><th>Nro Req, Exp</th><td colspan="3">${esc(expediente.nro_rq)}</td></tr>
-    <tr><th>Fecha Recepción:</th><td colspan="3">${esc(fecha(expediente.fecha_recepcion))}</td></tr>
+    <tr><th>Fecha Recepción:</th><td colspan="3">${esc(fechaRecepcion)}</td></tr>
     <tr>${numeral(3,2)}<th colspan="5">BASE LEGAL</th></tr>
     <tr><td colspan="5" class="parrafo">El numeral 52.1 del artículo 52 de la Ley N° 32069 – Ley General de Contrataciones Públicas, establece que “Los procedimientos competitivos están a cargo de evaluadores, los cuales pueden ser compradores públicos de la dependencia encargada de las contrataciones, comités o jurados, conforme a los requisitos, condiciones y excepciones establecidas en el reglamento”.<br>De acuerdo al literal b) del numeral 56.1 del artículo 56 del Reglamento de la Ley General de Contrataciones Públicas, aprobado mediante Decreto Supremo N° 009-2025-EF, establece que “Comité: conformado por tres integrantes de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación”.</td></tr>
     <tr>${numeral(4,2)}<th colspan="5">SOLICITUD DE PROPUESTA</th></tr>
