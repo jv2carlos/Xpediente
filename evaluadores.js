@@ -107,28 +107,28 @@
     evento.preventDefault();
     if (guardandoTipo || !actual || modo !== 'consulta') return;
     const tipo = tiposEvaluador[selectorForm.elements.tipo.value];
-    guardandoTipo = true;
-    selectorForm.inert = true;
-    $('cerrar-selector-evaluador').disabled = true;
-    try {
-      const {error} = await db.rpc('evaluadores_expediente',{token,registro:actual.id,bloque:'tipo',ficha:{tipo}});
-      if (error) throw error;
-      actual.tipo_evaluadores = tipo;
-    } catch {
-      avisoSelector.textContent = 'No se pudo guardar el tipo de evaluador. Vuelva a intentarlo.';
-      return;
-    } finally {
-      guardandoTipo = false;
-      selectorForm.inert = false;
-      $('cerrar-selector-evaluador').disabled = false;
-    }
-    if (tipo === 'OFICIAL DE COMPRAS') {
-      selectorEvaluador.close();
-      $('cert').dispatchEvent(new Event('abrir-oficial'));
-      return;
-    }
-    if (selectorForm.elements.tipo.value !== 'comite') {
-      avisoSelector.textContent = 'Tipo guardado. El formulario de ' + (selectorForm.elements.tipo.value === 'jurado' ? 'Jurado' : 'Oficial de Compras') + ' aún no está disponible.';
+    if (tipo !== 'COMITÉ') {
+      guardandoTipo = true;
+      selectorForm.inert = true;
+      $('cerrar-selector-evaluador').disabled = true;
+      try {
+        const {error} = await db.rpc('evaluadores_expediente',{token,registro:actual.id,bloque:'tipo',ficha:{tipo}});
+        if (error) throw error;
+        actual.tipo_evaluadores = tipo;
+      } catch {
+        avisoSelector.textContent = 'No se pudo guardar el tipo de evaluador. Vuelva a intentarlo.';
+        return;
+      } finally {
+        guardandoTipo = false;
+        selectorForm.inert = false;
+        $('cerrar-selector-evaluador').disabled = false;
+      }
+      if (tipo === 'OFICIAL DE COMPRAS') {
+        selectorEvaluador.close();
+        $('cert').dispatchEvent(new Event('abrir-oficial'));
+        return;
+      }
+      avisoSelector.textContent = 'Tipo guardado. El formulario de Jurado aún no está disponible.';
       return;
     }
     selectorEvaluador.close();
@@ -212,7 +212,9 @@
       if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de documento.'; form.elements.oficio.focus(); return; }
       ocupado = true; controles();
       try {
-        guardados = await consultar({bloque:clave,ficha,revision:guardados[clave]?.version ?? null});
+        const revision = guardados[clave]?.version ?? null;
+        guardados = await consultar({bloque:clave,ficha,revision});
+        if (revision === null && actual?.id === id) actual.tipo_evaluadores = 'COMITÉ';
         if (guardados.expediente && actual?.id === id) {
           const cambio = guardados.expediente;
           actual.etapa_seleccion = cambio.etapa_seleccion;
