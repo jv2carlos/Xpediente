@@ -107,7 +107,12 @@
     evento.preventDefault();
     if (guardandoTipo || !actual || modo !== 'consulta') return;
     const tipo = tiposEvaluador[selectorForm.elements.tipo.value];
-    if (tipo !== 'COMITÉ') {
+    if (tipo === 'OFICIAL DE COMPRAS') {
+      selectorEvaluador.close();
+      $('cert').dispatchEvent(new Event('abrir-oficial'));
+      return;
+    }
+    if (tipo === 'JURADO') {
       guardandoTipo = true;
       selectorForm.inert = true;
       $('cerrar-selector-evaluador').disabled = true;
@@ -122,11 +127,6 @@
         guardandoTipo = false;
         selectorForm.inert = false;
         $('cerrar-selector-evaluador').disabled = false;
-      }
-      if (tipo === 'OFICIAL DE COMPRAS') {
-        selectorEvaluador.close();
-        $('cert').dispatchEvent(new Event('abrir-oficial'));
-        return;
       }
       avisoSelector.textContent = 'Tipo guardado. El formulario de Jurado aún no está disponible.';
       return;

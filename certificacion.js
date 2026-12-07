@@ -278,6 +278,7 @@
     try {
       datos = await consultar(ficha);
       if (actual?.id === registro) {
+        if (oficial) actual.tipo_evaluadores = datos.tipo_evaluadores;
         actual.etapa_seleccion = datos.etapa_seleccion;
         actual.fecha_estado = datos.fecha_estado;
         if (actual.version_ficha + 1 === datos.version_ficha) actual.version_ficha = datos.version_ficha;
