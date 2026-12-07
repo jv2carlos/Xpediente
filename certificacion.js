@@ -28,8 +28,8 @@
     $('cert-guardar').disabled = esperando || !editando;
     $('cert-imprimir').disabled = esperando || editando || !datos?.solicitud;
     $('oc-designacion').hidden = !oficial;
-    $('oficial-deshacer').hidden = !oficial;
-    $('oficial-deshacer').disabled = esperando || editando;
+    $('oc-anexo').hidden = !oficial;
+    $('oc-anexo').disabled = esperando || !datos;
     $('oc-designacion').disabled = !oficial || $('cert-imprimir').disabled;
     for (const boton of ventana.querySelectorAll('[data-cerrar]')) boton.disabled = esperando;
   }
@@ -154,6 +154,15 @@
   const hoja = $('previa-hoja');
   let urlFormato;
   $('cert-imprimir').onclick = () => mostrarImpresion(false);
+  $('oc-anexo').onclick = () => {
+    const oficial_nombre = campos.oficial_nombre.value.trim();
+    const oficial_dni = campos.oficial_dni.value.trim();
+    if (!oficial_nombre || !/^\d{8}$/.test(oficial_dni)) {
+      $('cert-aviso').textContent = 'Para ver el Anexo 3, completa los nombres y apellidos del oficial y su DNI de ocho dígitos.';
+      return;
+    }
+    vistaComite('anexo-oficial', actual, {oficial_nombre, oficial_dni}, codigoExpediente(actual), panel.iniciales);
+  };
   $('oc-designacion').onclick = () => mostrarImpresion(true);
   function mostrarImpresion(designacion) {
     if (!datos?.solicitud || editando || esperando || actual?.id !== registro) return;
@@ -295,6 +304,7 @@
         actual.fecha_estado = datos.fecha_estado;
         if (actual.version_ficha + 1 === datos.version_ficha) actual.version_ficha = datos.version_ficha;
         mostrar(actual);
+        $('cert-codigo').textContent = codigoExpediente(actual);
       }
       opcionesCert();
       llenar(datos.solicitud);

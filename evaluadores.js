@@ -103,9 +103,7 @@
     for (const radio of selectorForm.elements.tipo) radio.disabled = !!elegido && radio.value !== elegido;
     avisoSelector.textContent = '';
     $('selector-tipo-guardado').textContent = guardado || 'Sin asignar';
-    const nomen = actual.nomenclatura || '';
-    const agregarOC = elegido === 'oficial' && !/^OC(?:-|$)/i.test(nomen);
-    $('selector-codigo').textContent = codigoExpediente(agregarOC ? {...actual, nomenclatura: ['OC', nomen].filter(Boolean).join('-')} : actual);
+    $('selector-codigo').textContent = codigoExpediente(actual);
   }
   $('abrir-evaluadores').onclick = () => {
     if (!actual || modo !== 'consulta' || ocupado) return;
@@ -152,6 +150,7 @@
       const {data,error} = await db.rpc('deshacer_evaluador',{token,registro:expedienteBorrado,revision:revisionBorrado});
       if (error) throw error;
       actual.tipo_evaluadores = null;
+      $('codigo').textContent = codigoExpediente(actual);
       actual.version_ficha = data.version_ficha;
       deshacer.close();
       if (origenBorrado !== selectorEvaluador) origenBorrado.close();
@@ -286,6 +285,7 @@
           actual.fecha_estado = cambio.fecha_estado;
           if (actual.version_ficha + 1 === cambio.version_ficha) actual.version_ficha = cambio.version_ficha;
           mostrar(actual);
+          $('ev-codigo').textContent = codigoExpediente(actual);
         }
         edicion = null; llenar('propuesta'); llenar('comite'); aviso.textContent = 'Sección guardada.';
       } catch(error) {
@@ -433,7 +433,8 @@
 function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe) {
   const conformacion = formato === 'conformacion';
   const au = formato === 'comite';
-  const anexo = formato === 'anexo';
+  const anexoOficial = formato === 'anexo-oficial';
+  const anexo = formato === 'anexo' || anexoOficial;
   const a4 = au || conformacion || anexo;
   const previa = document.createElement('dialog');
   previa.setAttribute('aria-label', 'Vista previa · ' + codigo);
@@ -448,7 +449,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const ventana = marco.contentWindow;
   const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fecha = valor => /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor.split('-').reverse().join('/') : valor;
-  const nomenComite = propuesta.nomenclatura.replace(/^\d{4}-/, '').trim().replace(/[\s-]+/g, '-');
+  const nomenComite = (propuesta.nomenclatura ?? '').replace(/^\d{4}-/, '').trim().replace(/[\s-]+/g, '-');
   const fechaRecepcion = String(expediente.fecha_recepcion ?? '').replace(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/, '$3-$2-$1');
   const oficio = conformacion
     ? (nomenComite ? [String(expediente.nro_procedimiento).padStart(3,'0'), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
@@ -469,7 +470,9 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   let paginas;
   if (anexo) {
     const fechaLarga = new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'}).format(new Date());
-    paginas = [0,2,4,1,3,5].map(i => hojaAnexo03(esc(propuesta['integrante_'+i]),esc(propuesta['dni_'+i]),fechaLarga));
+    const personas = anexoOficial ? [[propuesta.oficial_nombre, propuesta.oficial_dni]]
+      : [0,2,4,1,3,5].map(i => [propuesta['integrante_'+i], propuesta['dni_'+i]]);
+    paginas = personas.map(([nombre,dni]) => hojaAnexo03(esc(nombre),esc(dni),fechaLarga));
   } else if (au) {
     paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha,fechaRecepcion})];
   } else if (conformacion) {

@@ -67,7 +67,10 @@ function codigoExpediente(r) {
   const orden = convocatorias.indexOf(nombre) + 1;
   const numero = r.nro_procedimiento == null ? '' : String(r.nro_procedimiento).padStart(3, '0');
   const anio = r.anio_expediente ?? String(r.fecha_recepcion || '').slice(0, 4);
-  return [r.tipo_procedimiento_abr, numero, anio, r.nomenclatura, orden || r.convocatoria]
+  const tipo = String(r.tipo_evaluadores ?? '').trim().toLocaleUpperCase('es-PE');
+  const sigla = tipo === 'OFICIAL DE COMPRAS' ? 'OC' : ['COMITÉ','COMITE'].includes(tipo) ? 'C' : '';
+  const prefijo = sigla && String(r.nomenclatura ?? '').split('-')[0] !== sigla ? sigla : '';
+  return [r.tipo_procedimiento_abr, numero, anio, prefijo, r.nomenclatura, orden || r.convocatoria]
     .filter(valor => valor != null && valor !== '').join('-') || 'Expediente ' + r.id;
 }
 function mostrar(r) {
