@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=79"></script>
   <script defer src="./certificacion.js?v=110"></script>
-<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=107"></script></head>
+<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=108"></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
 <div class="tabla"><table><thead><tr><th>Tipo</th><th>Nro. Proc.</th><th>Convocatoria</th><th>Denominación</th><th>Cuantía</th><th>Objeto</th><th>Nro. RQ</th><th>Meta</th></tr></thead><tbody id="filas"></tbody></table></div>
@@ -102,7 +102,7 @@
   <button type="button" id="aceptar-deshacer-evaluador" disabled>Sí, eliminar datos</button>
 </dialog>
 <dialog id="evaluadores" aria-label="Evaluadores del expediente">
-<div class="ev-top"><strong id="ev-codigo"></strong><small id="ev-modo"></small><button type="button" id="ev-deshacer" data-deshacer-evaluador>Deshacer</button><button type="button" id="ev-cerrar">Cerrar</button></div>
+<div class="ev-top"><strong id="ev-codigo"></strong><small id="ev-modo"></small><button type="button" id="ev-cerrar">Cerrar</button></div>
 <label class="ev-denominacion">Denominación<textarea id="ev-den" readonly></textarea></label>
 <form id="ev-propuesta"><section class="ev-box"><h3>SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ</h3><div class="ev-body"><div><div class="ev-field"><label>Documento N°<input name="oficio" inputmode="numeric" pattern="[0-9]+" maxlength="100" required readonly></label></div><div class="ev-field"><label>NOMENCLATURA<select name="nomenclatura" required disabled></select></label><button type="button" data-catalogo="nomenclatura" aria-label="Seleccionar nomenclatura del oficio">…</button></div>
 <div class="ev-field"><label>REFERENCIA:<input required name="referencia" placeholder="REQ/PEDIDO/EXPED: NÚMERO" maxlength="300"  readonly></label></div>

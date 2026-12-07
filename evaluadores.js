@@ -35,7 +35,6 @@
   function controles() {
     $('ev-modo').textContent = ocupado ? 'Procesando…' : edicion ? 'Edición' : 'Solo lectura';
     $('ev-cerrar').disabled = ocupado;
-    $('ev-deshacer').disabled = ocupado || !!edicion;
     for (const [clave,form] of Object.entries(formularios)) {
       const activo = edicion === clave, existe = !!guardados[clave];
       for (const campo of form.querySelectorAll('input')) campo.readOnly = campo.name === 'nomenclatura' || !activo || ocupado;
