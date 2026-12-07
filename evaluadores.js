@@ -104,7 +104,6 @@
     const agregarOC = elegido === 'oficial' && !/^OC(?:-|$)/i.test(nomen);
     $('selector-codigo').textContent = codigoExpediente(agregarOC ? {...actual, nomenclatura: ['OC', nomen].filter(Boolean).join('-')} : actual);
   }
-  $('selector-deshacer').onclick = restaurarSelector;
   $('abrir-evaluadores').onclick = () => {
     if (!actual || modo !== 'consulta' || ocupado) return;
     restaurarSelector();
