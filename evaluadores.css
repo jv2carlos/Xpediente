@@ -53,3 +53,9 @@
 #propuesta-oficial input,#propuesta-oficial select{min-width:0;width:100%;box-sizing:border-box;color:black;background:white}
 #propuesta-oficial input[name=oficial_nombre]{text-transform:uppercase;flex:1;text-align:left;font-size:7pt}
 #propuesta-oficial input[name=oficial_dni]{flex:0 0 min(174.453125px,32%);font-size:7pt;padding-inline:.5em;font-variant-numeric:tabular-nums}
+
+#titulo-selector-evaluador {font-size:10px;font-weight:700;}
+#form-selector-evaluador {column-gap:16px;row-gap:4px;}
+#selector-codigo {grid-column:1/-1;padding-left:5px;font-size:12px;overflow-wrap:anywhere;}
+#selector-guardado {font-size:10px;font-weight:bold;overflow-wrap:anywhere;}
+#form-selector-evaluador #selector-deshacer {justify-self:center;background:#a54391;color:#111;border:1px solid #89347b;border-radius:3px;padding:5px 12px;font-size:10px;}

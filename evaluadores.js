@@ -93,13 +93,25 @@
   const tiposEvaluador = {comite:'COMITÉ', oficial:'OFICIAL DE COMPRAS', jurado:'JURADO'};
   let guardandoTipo = false;
   selectorEvaluador.addEventListener('cancel', evento => { if (guardandoTipo) evento.preventDefault(); });
-  $('abrir-evaluadores').onclick = () => {
-    if (!actual || modo !== 'consulta' || ocupado) return;
+  function restaurarSelector() {
     selectorForm.reset();
-    const elegido = Object.keys(tiposEvaluador).find(k => tiposEvaluador[k] === actual.tipo_evaluadores);
+    const guardado = String(actual.tipo_evaluadores ?? '').trim();
+    const elegido = Object.keys(tiposEvaluador).find(k => tiposEvaluador[k].localeCompare(guardado, 'es', {sensitivity:'base'}) === 0);
     if (elegido) selectorForm.elements.tipo.value = elegido;
     avisoSelector.textContent = '';
+    $('selector-tipo-guardado').textContent = guardado || 'Sin asignar';
+    const nomen = actual.nomenclatura || '';
+    const agregarOC = elegido === 'oficial' && !/^OC(?:-|$)/i.test(nomen);
+    $('selector-codigo').textContent = codigoExpediente(agregarOC ? {...actual, nomenclatura: ['OC', nomen].filter(Boolean).join('-')} : actual);
+  }
+  $('selector-deshacer').onclick = restaurarSelector;
+  $('abrir-evaluadores').onclick = () => {
+    if (!actual || modo !== 'consulta' || ocupado) return;
+    restaurarSelector();
+    const tipo = tiposEvaluador[selectorForm.elements.tipo.value];
+    if (tipo === 'COMITÉ' || tipo === 'OFICIAL DE COMPRAS') return abrirFormularioEvaluador(tipo);
     selectorEvaluador.showModal();
+    if (tipo === 'JURADO') avisoSelector.textContent = 'El formulario de Jurado aún no está disponible.';
   };
   $('cerrar-selector-evaluador').onclick = () => selectorEvaluador.close();
   selectorForm.onchange = () => { avisoSelector.textContent = ''; };
@@ -107,6 +119,9 @@
     evento.preventDefault();
     if (guardandoTipo || !actual || modo !== 'consulta') return;
     const tipo = tiposEvaluador[selectorForm.elements.tipo.value];
+    if (tipo) await abrirFormularioEvaluador(tipo);
+  };
+  async function abrirFormularioEvaluador(tipo) {
     if (tipo === 'OFICIAL DE COMPRAS') {
       selectorEvaluador.close();
       $('cert').dispatchEvent(new Event('abrir-oficial'));
@@ -120,6 +135,7 @@
         const {error} = await db.rpc('evaluadores_expediente',{token,registro:actual.id,bloque:'tipo',ficha:{tipo}});
         if (error) throw error;
         actual.tipo_evaluadores = tipo;
+        restaurarSelector();
       } catch {
         avisoSelector.textContent = 'No se pudo guardar el tipo de evaluador. Vuelva a intentarlo.';
         return;
@@ -151,7 +167,7 @@
     }
     catch { aviso.textContent = 'No se pudo cargar Evaluadores. Cierre y vuelva a abrir el formulario.'; }
     finally { ocupado = false; controles(); }
-  };
+  }
   function cerrar() {
     if (!ocupado && (!edicion || confirm('¿Descartar los cambios de esta sección?'))) dialog.close();
   }
