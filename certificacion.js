@@ -34,6 +34,11 @@
   function llenar(solicitud) {
     for (const campo of formulario.querySelectorAll('input,textarea,select')) {
       const valor = solicitud?.[campo.name] ?? '';
+      if (oficial && campo.name === 'nomenclatura' && valor && !datos.nomenclaturas.includes(valor)) {
+        const historica = new Option(valor, valor);
+        historica.disabled = true;
+        campo.add(historica);
+      }
       campo.value = campo.tagName === 'SELECT' && valor ? [...campo.options].find(o => o.value.toUpperCase() === valor.toUpperCase())?.value ?? '' : valor;
     }
   }
@@ -94,6 +99,7 @@
       return;
     }
     editando = true;
+    if (oficial) opcionesCert();
     controlesCert();
     campos.informe.focus();
   };
@@ -216,7 +222,10 @@
     ocupadoAlta = true; controlesAlta();
     avisoAlta.textContent = '';
     try {
-      const {data,error} = await db.rpc('gestionar_catalogo_certificacion',{token,entidad,tipo:tipoAlta,accion,registro:previo?.id ?? null,anterior:previo?.nombre ?? null,valor});
+      const parametros = {token,entidad,accion,registro:previo?.id ?? null,anterior:previo?.nombre ?? null,valor};
+      const {data,error} = oficial && tipoAlta === 'nomenclatura'
+        ? await db.rpc('gestionar_nomenclatura_dec', parametros)
+        : await db.rpc('gestionar_catalogo_certificacion', {...parametros,tipo:tipoAlta});
       if (error) throw error;
       filasAlta = data.filas;
       if (entidad === datos.ruc) {
