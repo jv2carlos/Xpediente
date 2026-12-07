@@ -127,6 +127,23 @@ async function iniciar() {
   }
   usuarioEntrada.addEventListener('input', quitarSeleccion);
 
+  function moverSeleccion(evento) {
+    if (evento.key !== 'ArrowDown' && evento.key !== 'ArrowUp') return;
+    const desdeClave = evento.currentTarget === get('clave');
+    if (desdeClave && (!filaActiva || evento.currentTarget.value)) return;
+    const fila = desdeClave ? filaActiva : evento.target.closest('tr');
+    if (!fila) return;
+    evento.preventDefault();
+    const siguiente = evento.key === 'ArrowDown' ? fila.nextElementSibling : fila.previousElementSibling;
+    if (siguiente) {
+      siguiente.click();
+      siguiente.querySelector('button').focus({preventScroll:true});
+      siguiente.scrollIntoView({block:'nearest'});
+    }
+  }
+  filas.addEventListener('keydown', moverSeleccion);
+  get('clave').addEventListener('keydown', moverSeleccion);
+
   async function filtrarDirectorio(ruc) {
     if (filaActiva) {
       usuarioEntrada.value = '';
@@ -148,6 +165,7 @@ async function iniciar() {
         fila.dataset.perfil = String(usuario.id);
         boton.className = 'perfil-nombre';
         boton.textContent = usuario.nombre;
+        boton.title = usuario.nombre;
         fila.classList.add('perfil-acceso');
         fila.addEventListener('click', () => {
           if (filaActiva !== fila) get('clave').value = '';
@@ -156,7 +174,7 @@ async function iniciar() {
           fila.classList.add('perfil-elegido');
           usuarioEntrada.value = usuario.nombre;
           estado.textContent = '';
-          get('clave').focus();
+          get('clave').focus({preventScroll:true});
         });
         fila.insertCell().append(boton);
         fila.insertCell().textContent = usuario.iniciales ?? '';

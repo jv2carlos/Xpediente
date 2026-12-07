@@ -89,7 +89,21 @@ td { background: #fff; overflow-wrap: anywhere; }
 #acceso .entidad .campo-accion { align-items: stretch; }
 #acceso #ruc { min-height: 2.4rem; }
 #acceso #ruc, #acceso #ruc option { background-color: #fff9d6; }
-#ventana .directorio table { font-size: 12pt; }
+#ventana .directorio .grid-usuarios {
+  --fila: 28px;
+  height: calc(5 * var(--fila) + 2px);
+  overflow-y: auto;
+  scroll-padding-top: var(--fila);
+  background: repeating-linear-gradient(to bottom, white 0 var(--fila), #deebf7 var(--fila) calc(2 * var(--fila)));
+}
+#ventana .directorio table { font-size: 10pt; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+#ventana .directorio :is(th, td) { height: var(--fila); padding: 0 5px; border-bottom-color: #9bc2e6; }
+#ventana .directorio th { position: sticky; top: 0; z-index: 1; background: #4472c4; color: white; }
+#ventana .directorio th:nth-child(2) { width: 48%; }
+#ventana .directorio .perfil-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ventana .directorio tbody tr:nth-child(odd) td { background: #deebf7; }
+#ventana .directorio tbody tr:nth-child(even) td { background: white; }
+#ventana .directorio tbody tr.perfil-elegido td { background: #284f80; color: white; }
 .accesos-gestion { display: flex; align-items: stretch; gap: .4rem; }
 .accesos-gestion .buscar { justify-content: center; white-space: nowrap; }
 @media (max-width: 490px) {
