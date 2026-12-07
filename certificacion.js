@@ -119,7 +119,7 @@
     const seccion = (n,cuerpo) => '<section><aside>'+n+'</aside><div>'+cuerpo+'</div></section>';
     const banda = texto => '<h3>'+texto+'</h3>';
     const fila = (titulo,valor,clase='') => '<div class="fila '+clase+'"><b>'+titulo+'</b><span>'+valor+'</span></div>';
-    const persona = '<div class="persona"><b>OFICIAL DE '+(designacion?'COMPRAS':'COMPRA')+'</b><span>'+e([sol.oficial_nombre,sol.oficial_dni].filter(Boolean).join(' - '))+'</span><span>'+e(sol.oficial_dependencia)+'</span></div>';
+    const persona = '<div class="persona"><b>OFICIAL DE '+(designacion?'COMPRAS':'COMPRA')+'</b><span>'+e([sol.oficial_nombre,sol.oficial_dni].filter(Boolean).join(' - '))+'</span><span>DEC</span></div>';
     const legal = 'Artículo 56. Evaluadores 56.1. Los procedimientos de selección competitivos se encuentran a cargo de evaluadores, conforme a los siguientes tipos: a) Oficial de compra: comprador público de la DEC. b) Comité: conformado por tres integrantes de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación. c) Jurado: conformado por tres o cinco expertos en el objeto de contratación.';
     const ficha = (rotulo,filas) => '<div class="ficha"><b>'+rotulo+'</b><div>'+filas+'</div></div>';
     const firma = cargo => '<div class="firma"></div><h3 class="pie">'+cargo+'</h3>';
