@@ -28,6 +28,8 @@
     $('cert-guardar').disabled = esperando || !editando;
     $('cert-imprimir').disabled = esperando || editando || !datos?.solicitud;
     $('oc-designacion').hidden = !oficial;
+    $('oficial-deshacer').hidden = !oficial;
+    $('oficial-deshacer').disabled = esperando || editando;
     $('oc-designacion').disabled = !oficial || $('cert-imprimir').disabled;
     for (const boton of ventana.querySelectorAll('[data-cerrar]')) boton.disabled = esperando;
   }

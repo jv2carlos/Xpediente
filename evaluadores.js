@@ -35,6 +35,7 @@
   function controles() {
     $('ev-modo').textContent = ocupado ? 'Procesando…' : edicion ? 'Edición' : 'Solo lectura';
     $('ev-cerrar').disabled = ocupado;
+    $('ev-deshacer').disabled = ocupado || !!edicion;
     for (const [clave,form] of Object.entries(formularios)) {
       const activo = edicion === clave, existe = !!guardados[clave];
       for (const campo of form.querySelectorAll('input')) campo.readOnly = campo.name === 'nomenclatura' || !activo || ocupado;
@@ -98,6 +99,8 @@
     const guardado = String(actual.tipo_evaluadores ?? '').trim();
     const elegido = Object.keys(tiposEvaluador).find(k => tiposEvaluador[k].localeCompare(guardado, 'es', {sensitivity:'base'}) === 0);
     if (elegido) selectorForm.elements.tipo.value = elegido;
+    $('selector-continuar').textContent = guardado ? 'Continuar' : 'Seleccionar';
+    for (const radio of selectorForm.elements.tipo) radio.disabled = !!elegido && radio.value !== elegido;
     avisoSelector.textContent = '';
     $('selector-tipo-guardado').textContent = guardado || 'Sin asignar';
     const nomen = actual.nomenclatura || '';
@@ -108,9 +111,56 @@
     if (!actual || modo !== 'consulta' || ocupado) return;
     restaurarSelector();
     const tipo = tiposEvaluador[selectorForm.elements.tipo.value];
-    if (tipo === 'COMITÉ' || tipo === 'OFICIAL DE COMPRAS') return abrirFormularioEvaluador(tipo);
     selectorEvaluador.showModal();
     if (tipo === 'JURADO') avisoSelector.textContent = 'El formulario de Jurado aún no está disponible.';
+  };
+  const deshacer = $('confirmar-deshacer-evaluador');
+  const aceptarBorrado = $('aceptar-deshacer-evaluador');
+  const cancelarBorrado = $('cancelar-deshacer-evaluador');
+  const mensajeBorrado = $('aviso-deshacer-evaluador');
+  let origenBorrado, expedienteBorrado, revisionBorrado, consultaBorrado = 0;
+  async function prepararBorrado(evento) {
+    if (!actual || deshacer.open) return;
+    origenBorrado = evento.currentTarget.closest('dialog');
+    expedienteBorrado = actual.id;
+    const consulta = ++consultaBorrado;
+    revisionBorrado = null;
+    aceptarBorrado.disabled = true;
+    cancelarBorrado.disabled = false;
+    $('codigo-deshacer-evaluador').textContent = codigoExpediente(actual);
+    mensajeBorrado.textContent = 'Comprobando el expediente…';
+    deshacer.showModal();
+    try {
+      const {data,error} = await db.rpc('deshacer_evaluador',{token,registro:expedienteBorrado});
+      if (consulta !== consultaBorrado || !deshacer.open) return;
+      if (error) throw error;
+      revisionBorrado = data;
+      aceptarBorrado.disabled = false;
+      mensajeBorrado.textContent = '';
+    } catch {
+      if (consulta === consultaBorrado) mensajeBorrado.textContent = 'No se pudo comprobar el expediente. Cancela y vuelve a intentarlo.';
+    }
+  }
+  for (const boton of document.querySelectorAll('[data-deshacer-evaluador]')) boton.onclick = prepararBorrado;
+  cancelarBorrado.onclick = () => deshacer.close();
+  deshacer.oncancel = evento => { if (cancelarBorrado.disabled) evento.preventDefault(); };
+  aceptarBorrado.onclick = async () => {
+    if (aceptarBorrado.disabled || !revisionBorrado || actual?.id !== expedienteBorrado) return;
+    aceptarBorrado.disabled = cancelarBorrado.disabled = true;
+    mensajeBorrado.textContent = 'Eliminando datos del evaluador…';
+    try {
+      const {data,error} = await db.rpc('deshacer_evaluador',{token,registro:expedienteBorrado,revision:revisionBorrado});
+      if (error) throw error;
+      actual.tipo_evaluadores = null;
+      actual.version_ficha = data.version_ficha;
+      deshacer.close();
+      if (origenBorrado !== selectorEvaluador) origenBorrado.close();
+      restaurarSelector();
+      if (!selectorEvaluador.open) selectorEvaluador.showModal();
+      avisoSelector.textContent = 'Datos eliminados. Elige el nuevo tipo de evaluador.';
+    } catch (error) {
+      mensajeBorrado.textContent = error.code === '40001' ? 'El expediente cambió. Cancela y revisa los datos antes de volver a intentarlo.' : 'No se pudo confirmar la eliminación. Cancela y vuelve a consultar el expediente.';
+    } finally { cancelarBorrado.disabled = false; }
   };
   $('cerrar-selector-evaluador').onclick = () => selectorEvaluador.close();
   selectorForm.onchange = () => { avisoSelector.textContent = ''; };

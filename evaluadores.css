@@ -59,3 +59,10 @@
 #selector-codigo {grid-column:1/-1;padding-left:5px;font-size:12px;overflow-wrap:anywhere;}
 #selector-guardado {font-size:10px;font-weight:bold;overflow-wrap:anywhere;}
 #form-selector-evaluador #selector-deshacer {justify-self:center;background:#a54391;color:#111;border:1px solid #89347b;border-radius:3px;padding:5px 12px;font-size:10px;}
+
+#confirmar-deshacer-evaluador {box-sizing:border-box;width:min(425px,94vw);padding:16px;border:2px solid #193f60;background:#fff;color:#162b38;}
+#confirmar-deshacer-evaluador h3 {margin:0 0 8px;}
+#confirmar-deshacer-evaluador button {padding:6px 10px;}
+#aceptar-deshacer-evaluador {background:#a12730;color:white;}
+#confirmar-deshacer-evaluador::backdrop {background:#10263880;}
+#confirmar-deshacer-evaluador button:disabled {opacity:.5;}

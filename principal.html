@@ -10,8 +10,8 @@
   <script defer src="./principal.js?v=77"></script>
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=79"></script>
-  <script defer src="./certificacion.js?v=108"></script>
-<link rel="stylesheet" href="./evaluadores.css?v=108"><script defer src="./evaluadores.js?v=105"></script></head>
+  <script defer src="./certificacion.js?v=109"></script>
+<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=106"></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
 <div class="tabla"><table><thead><tr><th>Tipo</th><th>Nro. Proc.</th><th>Convocatoria</th><th>Denominación</th><th>Cuantía</th><th>Objeto</th><th>Nro. RQ</th><th>Meta</th></tr></thead><tbody id="filas"></tbody></table></div>
@@ -38,7 +38,7 @@
 <dialog id="cert" aria-labelledby="cert-titulo">
   <div class="cert-titulo"><h2 id="cert-titulo">Solicitud de Certificación</h2><button type="button" data-cerrar aria-label="Cerrar solicitud">×</button></div>
   <div class="cert-interior">
-    <div class="cert-barra"><strong id="cert-codigo"></strong><small id="cert-modo"></small><button type="button" data-cerrar>Cerrar</button></div>
+    <div class="cert-barra"><strong id="cert-codigo"></strong><small id="cert-modo"></small><button type="button" id="oficial-deshacer" data-deshacer-evaluador hidden>Deshacer</button><button type="button" data-cerrar>Cerrar</button></div>
     <section class="cert-exp"><h3>DATOS DEL EXPEDIENTE</h3>
       <label>Denominación<textarea id="cert-den" readonly></textarea></label>
       <div class="cert-resumen"><label>Cuantía<input id="cert-cuantia" readonly></label><label>Plazo de entrega<input id="cert-plazo" readonly></label><label>Objeto<input id="cert-objeto" readonly></label></div>
@@ -87,14 +87,22 @@
       <label><input type="radio" name="tipo" value="oficial">Oficial de Compras</label>
       <label><input type="radio" name="tipo" value="jurado">Jurado</label>
     </div>
-    <button type="submit">Seleccionar</button>
+    <button type="submit" id="selector-continuar">Seleccionar</button>
     <small id="selector-guardado">Evaluador seleccionado: <b id="selector-tipo-guardado"></b></small>
-    <button type="button" id="selector-deshacer" disabled title="En construcción">Deshacer</button>
+    <button type="button" id="selector-deshacer" data-deshacer-evaluador>Deshacer</button>
   </form>
   <p id="aviso-selector-evaluador" role="status"></p>
 </dialog>
+<dialog id="confirmar-deshacer-evaluador" aria-labelledby="titulo-deshacer-evaluador" aria-describedby="advertencia-deshacer-evaluador">
+  <h3 id="titulo-deshacer-evaluador">¿Eliminar los datos del evaluador?</h3>
+  <strong id="codigo-deshacer-evaluador"></strong>
+  <p id="advertencia-deshacer-evaluador">Se eliminarán las solicitudes de Oficial de Compras y Comité (DEC y AU), la designación, los integrantes y el tipo de evaluador de este expediente. Esta acción es permanente.</p>
+  <p id="aviso-deshacer-evaluador" role="status"></p>
+  <button type="button" id="cancelar-deshacer-evaluador" autofocus>Cancelar</button>
+  <button type="button" id="aceptar-deshacer-evaluador" disabled>Sí, eliminar datos</button>
+</dialog>
 <dialog id="evaluadores" aria-label="Evaluadores del expediente">
-<div class="ev-top"><strong id="ev-codigo"></strong><small id="ev-modo"></small><button type="button" id="ev-cerrar">Cerrar</button></div>
+<div class="ev-top"><strong id="ev-codigo"></strong><small id="ev-modo"></small><button type="button" id="ev-deshacer" data-deshacer-evaluador>Deshacer</button><button type="button" id="ev-cerrar">Cerrar</button></div>
 <label class="ev-denominacion">Denominación<textarea id="ev-den" readonly></textarea></label>
 <form id="ev-propuesta"><section class="ev-box"><h3>SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ</h3><div class="ev-body"><div><div class="ev-field"><label>Documento N°<input name="oficio" inputmode="numeric" pattern="[0-9]+" maxlength="100" required readonly></label></div><div class="ev-field"><label>NOMENCLATURA<select name="nomenclatura" required disabled></select></label><button type="button" data-catalogo="nomenclatura" aria-label="Seleccionar nomenclatura del oficio">…</button></div>
 <div class="ev-field"><label>REFERENCIA:<input required name="referencia" placeholder="REQ/PEDIDO/EXPED: NÚMERO" maxlength="300"  readonly></label></div>
