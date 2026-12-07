@@ -281,6 +281,7 @@
   formulario.onsubmit = async evento => {
     evento.preventDefault();
     if (!editando || esperando || !formulario.reportValidity()) return;
+    if (oficial && !datos.solicitud && !confirm('¿Deseas guardar la solicitud de designación de Oficial de Compras?')) return;
     const ficha = Object.fromEntries(new FormData(formulario));
     if (oficial) ficha.oficial_dependencia = datos.solicitud?.oficial_dependencia || ficha.solicitante;
     esperando = true; controlesCert();
