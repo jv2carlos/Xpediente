@@ -6,7 +6,7 @@
   let apertura = 0;
   async function cargarCatalogos() {
     const consulta = ++apertura;
-    const listas = [campos.segmentacion, campos.pagos];
+    const listas = [campos.segmentacion, campos.pagos, campos.dependencia, campos.nomenclatura];
     for (const lista of listas) {
       lista.disabled = true;
       lista.replaceChildren(new Option('Cargando…', ''));
