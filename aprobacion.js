@@ -3,6 +3,27 @@
   const form = $('ap-form');
   const campos = form.elements;
   const editables = $('ap-campos');
+  let apertura = 0;
+  async function cargarCatalogos() {
+    const consulta = ++apertura;
+    const listas = [campos.segmentacion, campos.pagos];
+    for (const lista of listas) {
+      lista.disabled = true;
+      lista.replaceChildren(new Option('Cargando…', ''));
+    }
+    try {
+      const {data,error} = await db.rpc('catalogos_aprobacion', {token});
+      if (consulta !== apertura) return;
+      if (error) throw error;
+      for (const lista of listas) {
+        lista.replaceChildren(new Option('Seleccione…', ''), ...data[lista.name].map(item => new Option(item.nombre, item.id)));
+        lista.disabled = false;
+      }
+    } catch {
+      if (consulta !== apertura) return;
+      for (const lista of listas) lista.replaceChildren(new Option('No se pudo cargar. Vuelva a abrir el formulario.', ''));
+    }
+  }
   $('abrir-aprobacion').onclick = () => {
     if (!actual || modo !== 'consulta' || ocupado) return;
     form.reset();
@@ -15,6 +36,7 @@
     }
     campos.cuantia.value = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
     dialogo.showModal();
+    cargarCatalogos();
   };
   $('ap-nuevo').onclick = () => {
     editables.disabled = false;
