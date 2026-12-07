@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=79"></script>
   <script defer src="./certificacion.js?v=110"></script>
-<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=108"></script><link rel='stylesheet' href='./aprobacion.css?v=2'><script defer src='./aprobacion.js?v=3'></script></head>
+<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=108"></script><link rel='stylesheet' href='./aprobacion.css?v=3'><script defer src='./aprobacion.js?v=4'></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
 <div class="tabla"><table><thead><tr><th>Tipo</th><th>Nro. Proc.</th><th>Convocatoria</th><th>Denominación</th><th>Cuantía</th><th>Objeto</th><th>Nro. RQ</th><th>Meta</th></tr></thead><tbody id="filas"></tbody></table></div>
@@ -21,6 +21,15 @@
 <div class="campos"><label>Nro. Req/Pedido/Exped.<input name="nro_rq" required></label><label>Plazo de entrega<input name="plazo_entrega" type="number" required></label><label>Fecha recepción<input name="fecha_recepcion" type="date" required></label><label>Meta<input name="meta" required></label><label>Nro. Ref. PAC<input name="nro_ref_pac" required></label><label>Programado PAC<select name="req_prog_pac" id="pac" required></select></label></div></div><div class="pie"><div class="estado-seleccion" role="group" aria-label="Estado del procedimiento de selección"><label>Estado del procedimiento de selección<input name="etapa_seleccion" readonly placeholder="REGISTRADO al guardar"></label><label>Fecha de estado<input name="fecha_estado" type="date" readonly></label></div><label class="id-registro">Id<output id="registro"></output></label></div></form>
 <p id="estado" role="status"></p></section><aside aria-label="Documentos del procedimiento"><button id="abrir-cert" disabled>Certificación</button><button id="abrir-evaluadores" disabled>Evaluadores</button><button type="button" id="abrir-aprobacion" disabled>Solicitud aprobación expediente</button><button disabled title="Pendiente de implementar">Conformidad bases</button><button disabled title="Pendiente de implementar">Pliego absolutorio</button><button disabled title="Pendiente de implementar">No objeción</button><button disabled title="Pendiente de implementar">Informe desierto</button><button disabled title="Pendiente de implementar">Consentir</button></aside></div>
 </main>
+<dialog id="ap-alta" aria-labelledby="ap-alta-titulo">
+  <form id="ap-alta-form">
+    <h3 id="ap-alta-titulo"></h3>
+    <label for="ap-alta-nombre">Nombre</label>
+    <input id="ap-alta-nombre" required autocomplete="off">
+    <p id="ap-alta-aviso" role="status"></p>
+    <div><button type="button" id="ap-alta-cancelar">Cancelar</button><button type="submit" id="ap-alta-guardar">Agregar</button></div>
+  </form>
+</dialog>
 <dialog id="aprobacion" aria-labelledby="ap-titulo">
   <h2 id="ap-titulo">SOLICITUD Y APROBACIÓN DE EXPEDIENTE DE CONTRATACIÓN</h2>
   <div class="ap-barra"><strong id="ap-codigo"></strong><small id="ap-modo">Solo lectura</small><button type="button" id="ap-cerrar">Cerrar</button></div>
@@ -35,8 +44,8 @@
         <section><h4>DESIGNACIÓN DE EVALUADORES</h4><label>Documento de designación<input name="designacion"></label><label>Fecha de designación<input type="date" name="fecha_designacion"></label></section>
       </div>
       <section class="ap-solicitud"><h3>DATOS DE LA SOLICITUD</h3>
-        <div class="ap-documento"><label>Número de documento<input name="numero"></label><label>Nomenclatura<span class="ap-combo"><select name="nomenclatura"><option value="">Seleccione…</option></select><button type="button" disabled aria-label="Catálogo de nomenclaturas">…</button></span></label><label>Fecha<input name="fecha" type="date"></label></div>
-        <label>Dependencia a la que se dirige la solicitud<span class="ap-combo"><select name="dependencia"><option value="">Seleccione…</option></select><button type="button" disabled aria-label="Catálogo de dependencias">…</button></span></label>
+        <div class="ap-documento"><label>Número de documento<input name="numero"></label><label>Nomenclatura<span class="ap-combo"><select name="nomenclatura"><option value="">Seleccione…</option></select><button type="button" data-ap-alta="nomenclatura" aria-label="Agregar nomenclatura de comité">…</button></span></label><label>Fecha<input name="fecha" type="date"></label></div>
+        <label>Dependencia a la que se dirige la solicitud<span class="ap-combo"><select name="dependencia"><option value="">Seleccione…</option></select><button type="button" data-ap-alta="dependencia" aria-label="Agregar dependencia">…</button></span></label>
         <div class="ap-criterios">
           <div><label>Clasificación de la segmentación<select name="segmentacion"><option value=""></option></select></label><label>Modalidad de pagos<select name="pagos"><option value=""></option></select></label></div>
           <div><label>Procedimiento de selección competitivo<select name="competitivo"><option>Sí</option><option>No</option></select></label><label>Objetivo/Meta POI vinculado<select name="poi"><option>No</option><option>Sí</option></select></label></div>
