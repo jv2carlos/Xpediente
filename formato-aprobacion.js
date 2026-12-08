@@ -39,6 +39,7 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
 
 function habilitarCeldaAnexo(celda, etiqueta) {
   celda.contentEditable = 'plaintext-only';
+  celda.title = 'Puedes Editar los campos de color celeste';
   celda.setAttribute('aria-label', etiqueta);
   celda.addEventListener('keydown', evento => {
     if (evento.key === 'Enter') {
