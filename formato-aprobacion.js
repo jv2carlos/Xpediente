@@ -103,7 +103,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   aviso.textContent = 'Cargando formato…';
   fondo.onload = () => {
     if (!fondo.isConnected || !vista.open) return;
-    for (const celda of hoja.querySelectorAll('.ap-dato')) {
+    for (const celda of hoja.querySelectorAll('[data-modelo=sol] > .ap-dato')) {
       const texto = celda.firstChild;
       let tam = parseFloat(getComputedStyle(celda).fontSize);
       while (tam > 5 && (texto.offsetHeight > celda.clientHeight || texto.scrollWidth > celda.clientWidth)) {
