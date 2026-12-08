@@ -32,7 +32,7 @@
     $('ap-nuevo').disabled = esperando || !datos || (!editando && datos.existe);
     $('ap-editar').disabled = esperando || editando || !datos?.existe;
     $('ap-guardar').disabled = esperando || !editando;
-    $('ap-imprimir').disabled = esperando || editando || !datos?.existe;
+    $('ap-anexo').disabled = $('ap-imprimir').disabled = esperando || editando || !datos?.existe;
     $('ap-cerrar').disabled = esperando;
     $('ap-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
   }
@@ -99,5 +99,11 @@
       aviso.textContent = error.code === '40001' ? 'El expediente cambió. Cierre y vuelva a abrir la solicitud.' : 'No se pudo guardar la solicitud. Revise los campos.';
     } finally { esperando = false; controles(); }
   };
-  $('ap-imprimir').onclick = () => window.print();
+  function abrirImpresion(modelo) {
+    if (datos?.existe && !esperando && !editando) mostrarFormatoAprobacion(modelo, actual, datos.valores, datos.catalogos, panel.iniciales);
+  }
+  $('ap-imprimir').onclick = () => abrirImpresion('sol');
+  $('ap-anexo').onclick = () => abrirImpresion('anx');
+  $('ap-imprimir-pdf').onclick = () => window.print();
+  $('ap-previa-cerrar').onclick = () => $('ap-previa').close();
 })();

@@ -1,0 +1,117 @@
+// Las coordenadas de las casillas se expresan sobre una hoja de referencia de 580 × 820.
+const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
+    ["procedimiento",36,41,552,70],
+    ["documento",327,101,552,117],
+    ["ref",327,118,552,139],
+    ["fecha",327,140,552,161],
+    ["dependencia",59,177,552,196],
+    ["den",223,259,552,319],
+    ["rq",366,321,552,338],
+    ["recepcion",366,341,552,356],
+    ["poiMeta",145,377,220,386],
+    ["poi",366,377,552,386],
+    ["pac",366,388,552,397],
+    ["cuantia",413,400,552,414],
+    ["fechaCcp",366,418,552,428],
+    ["ccp",366,430,552,439],
+    ["pagos",84,457,552,469]],"anx":[["inicial",526,20,545,39],
+    ["procedimiento",50,41,546,65],
+    ["den",159,83,545,108],
+    ["area",159,110,545,132],
+    ["prog",159,134,219,153],
+    ["pac",309,134,337,153],
+    ["objeto",460,134,545,153],
+    ["poi",159,155,219,181],
+    ["recepcion",437,155,545,167],
+    ["fecha",437,169,545,181],
+    ["competitivo",309,183,545,203],
+    ["procedimiento2",159,206,545,226],
+    ["segmentacion",159,237,545,263],
+    ["alcance",159,287,545,312],
+    ["rq",220,313,337,346],
+    ["recepcion2",460,313,545,346],
+    ["noObj",338,357,545,376],
+    ["version",220,378,337,408],
+    ["marcaSi",437,388,459,407],
+    ["marcaNo",521,388,545,407],
+    ["refCuantia",245,429,545,445],
+    ["cuantia",245,456,436,468],
+    ["total",245,478,436,485],
+    ["evaluador",245,509,337,535],
+    ["designacion",338,518,545,535],
+    ["ccp",159,557,219,588],
+    ["meta",245,557,308,588],
+    ["clasificador",437,557,545,588],
+    ["montoCcp",159,590,219,597],
+    ["fechaCcp",245,590,308,597],
+    ["fechaApr",159,680,308,696]]};
+
+function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales) {
+  const vista = $('ap-previa');
+  const hoja = $('ap-papel');
+  const boton = $('ap-imprimir-pdf');
+  const aviso = $('ap-previa-aviso');
+  const fecha = valor => {
+    const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor ?? '');
+    return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : valor ?? '';
+  };
+  const nombre = campo => catalogos[campo]?.find(item => String(item.id) === String(solicitud[campo]))?.nombre ?? '';
+  const codigo = codigoExpediente(expediente);
+  const prefijo = expediente.tipo_procedimiento_abr + '-';
+  const procedimiento = (expediente.tipo_procedimiento || '') + ' N° ' + (codigo.startsWith(prefijo) ? codigo.slice(prefijo.length) : codigo);
+  const cuantia = expediente.cuantia == null ? '' : moneda.format(expediente.cuantia);
+  const anio = String(solicitud.fecha ?? '').slice(0,4);
+  const documento = [solicitud.numero, nomenclaturaCertificacion(nombre('nomenclatura'), anio)].filter(Boolean).join('-');
+  const valores = {
+    inicial:iniciales, procedimiento, procedimiento2:procedimiento, documento,
+    ref:expediente.nro_rq && 'EXPEDIENTE N° ' + expediente.nro_rq, fecha:fecha(solicitud.fecha),
+    dependencia:nombre('dependencia'), den:expediente.denominacion, alcance:expediente.denominacion,
+    rq:expediente.nro_rq, recepcion:fecha(expediente.fecha_recepcion), recepcion2:fecha(expediente.fecha_recepcion),
+    meta:expediente.meta, poiMeta:expediente.meta, poi:solicitud.poi, pac:expediente.nro_ref_pac,
+    cuantia, total:cuantia, ccp:solicitud.ccp, fechaCcp:fecha(solicitud.fecha_ccp), pagos:nombre('pagos'),
+    prog:expediente.req_prog_pac, objeto:expediente.objeto_contractual, competitivo:solicitud.competitivo,
+    segmentacion:nombre('segmentacion'), noObj:solicitud.no_objecion, refCuantia:solicitud.referencia,
+    marcaSi:solicitud.no_objecion === 'Sí' ? 'X' : '', marcaNo:solicitud.no_objecion === 'No' ? 'X' : '',
+    designacion:solicitud.designacion, evaluador:expediente.tipo_evaluadores,
+    fechaApr:fecha(expediente.aprobacion_expediente_fecha), area:expediente.area_usuaria,
+    clasificador:expediente.clasificador_gasto, montoCcp:expediente.monto_ccp == null ? '' : moneda.format(expediente.monto_ccp)
+  };
+  const titulo = modelo === 'sol' ? 'Solicitud de aprobación de expediente de contratación' : 'Anexo 02 · Aprobación del expediente de contratación';
+  $('ap-previa-titulo').textContent = titulo + ' · ' + codigo;
+  hoja.replaceChildren();
+  const fondo = new Image();
+  fondo.alt = titulo;
+  hoja.append(fondo);
+  for (const [clave,x,y,derecha,abajo] of casillasAprobacion[modelo]) {
+    if (valores[clave] == null || valores[clave] === '') continue;
+    const celda = document.createElement('div');
+    celda.className = 'ap-dato';
+    const texto = document.createElement('span');
+    texto.textContent = String(valores[clave]);
+    celda.append(texto);
+    Object.assign(celda.style,{left:x/580*100+'%',top:y/820*100+'%',width:(derecha-x)/580*100+'%',height:(abajo-y)/820*100+'%'});
+    if (['den','ref','documento','alcance','area'].includes(clave)) celda.classList.add('izquierda');
+    if (clave === 'procedimiento') celda.classList.add('principal');
+    if (clave === 'inicial') celda.classList.add('inicial');
+    hoja.append(celda);
+  }
+  hoja.dataset.modelo = modelo;
+  boton.disabled = true;
+  aviso.textContent = 'Cargando formato…';
+  fondo.onload = () => {
+    if (!fondo.isConnected || !vista.open) return;
+    for (const celda of hoja.querySelectorAll('.ap-dato')) {
+      const texto = celda.firstChild;
+      let tam = parseFloat(getComputedStyle(celda).fontSize);
+      while (tam > 5 && (texto.offsetHeight > celda.clientHeight || texto.scrollWidth > celda.clientWidth)) {
+        tam -= 0.5;
+        texto.style.fontSize = tam+'px';
+      }
+    }
+    aviso.textContent = '';
+    boton.disabled = false;
+  };
+  fondo.onerror = () => { aviso.textContent = 'No se pudo cargar el formato. Vuelva a abrir la vista previa.'; };
+  vista.showModal();
+  fondo.src = './formatos/ap-' + modelo + '.png';
+}

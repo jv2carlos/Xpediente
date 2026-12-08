@@ -1,0 +1,15 @@
+#ap-previa{padding:0;width:min(98vw,240mm);max-width:98vw;max-height:96vh;overflow:auto;background:#dbe4ec;border:1px solid #193e5e}
+#ap-previa header{position:sticky;top:0;left:0;z-index:1;background:#193e5e;color:white;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px}
+#ap-previa header strong{flex:1}#ap-previa button{padding:6px 10px}#ap-previa-cerrar{background:#922538;color:white}
+#ap-papel{position:relative;margin:12px auto;width:210mm;height:297mm;background:white;font-family:Arial,sans-serif;box-sizing:border-box}
+#ap-papel img{width:100%;height:100%;display:block}
+.ap-dato{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;color:#080808;font-size:8pt;font-weight:bold;line-height:1.06;overflow-wrap:anywhere}
+.ap-dato span{max-width:100%}.ap-dato.izquierda{justify-content:flex-start;text-align:left;padding-inline:2px;box-sizing:border-box}
+#ap-papel[data-modelo=anx] .ap-dato{font-size:6pt}#ap-papel .principal{font-size:12pt}#ap-papel[data-modelo=anx] .principal{color:white;font-size:9pt}#ap-papel .inicial{font-size:5pt}
+@media print{
+ @page hojaAprobacion{size:A4 portrait;margin:0}
+ html:has(#ap-previa[open]),body:has(#ap-previa[open]){margin:0!important;padding:0!important;height:auto!important}
+ body:has(#ap-previa[open]) > :not(#ap-previa){display:none!important}
+ body:has(#ap-previa[open]) > #ap-previa[open]{display:block!important;position:static!important;inset:auto!important;margin:0!important;padding:0!important;border:0!important;width:210mm;max-width:none;height:297mm;max-height:none;overflow:visible}
+ #ap-previa::backdrop,#ap-previa header{display:none!important}#ap-papel{page:hojaAprobacion;margin:0;print-color-adjust:exact}
+}
