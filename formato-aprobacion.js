@@ -37,12 +37,38 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["marcaNo",521,388,545,407],
     ["refCuantia",245,429,545,445],
     ["evaluador",245,551,337,577],
-    ["designacion",338,560,545,577],
-    ["ccp",159,599,219,630],
-    ["meta",245,599,308,630],
-    ["clasificador",437,599,545,630],
-    ["montoCcp",159,632,219,639],
-    ["fechaCcp",245,632,308,639]]};
+    ["designacion",338,560,545,577]]};
+
+function tablaCertificacionAnexo(valores) {
+  const tabla = document.createElement('table');
+  tabla.className = 'ap-certificacion-anexo';
+  const grupo = document.createElement('colgroup');
+  for (const ancho of [25, 19.5, 16, 13, 26.5]) {
+    const columna = document.createElement('col');
+    columna.style.width = ancho + '%';
+    grupo.append(columna);
+  }
+  tabla.append(grupo);
+  const cabecera = tabla.createTHead();
+  const titulo = document.createElement('th');
+  titulo.colSpan = 5;
+  titulo.textContent = 'V. CERTIFICACIÓN DE CRÉDITO PRESUPUESTARIO Y/O PREVISIÓN PRESUPUESTAL';
+  cabecera.insertRow().append(titulo);
+  const columnas = cabecera.insertRow();
+  for (const rotulo of ['N° de Certificación SIAF/Previsión', 'Monto de Certificación', 'Fecha', 'Meta', 'Clasificador de gasto']) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = rotulo;
+    columnas.append(th);
+  }
+  const cuerpo = tabla.createTBody();
+  const datos = [valores.ccp, valores.montoCcp, valores.fechaCcp, valores.meta, valores.clasificador];
+  for (let i = 0; i < 5; i++) {
+    const fila = cuerpo.insertRow();
+    for (const dato of datos) fila.insertCell().textContent = i === 0 ? (dato ?? '') : '';
+  }
+  return tabla;
+}
 
 function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto) {
   const vista = $('ap-previa');
@@ -95,7 +121,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     total.insertCell().textContent = 'Total cuantía:';
     total.insertCell().textContent = cuantia;
     total.insertCell();
-    hoja.append(tabla);
+    hoja.append(tabla, tablaCertificacionAnexo(valores));
   }
   for (const [clave,x,y,derecha,abajo] of casillasAprobacion[modelo]) {
     if (valores[clave] == null || valores[clave] === '') continue;
