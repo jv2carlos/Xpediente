@@ -70,3 +70,9 @@
 .catalogo-acciones {display:flex;gap:5px;flex-wrap:wrap;}
 #catalogo-eliminar {background:#eda7ac;}
 #cert-alta button:disabled {opacity:.55;}
+
+#cert-opciones.cuatro-filas .catalogo-grid {box-sizing:content-box;height:128px;}
+.cuatro-filas .catalogo-grid table {border-collapse:separate;border-spacing:0;}
+.cuatro-filas .catalogo-grid th {box-sizing:border-box;height:24px;position:sticky;top:0;}
+.cuatro-filas .catalogo-grid td {box-sizing:border-box;height:26px;}
+#cert-opciones.cuatro-filas .catalogo-grid button {height:25px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

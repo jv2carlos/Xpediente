@@ -194,6 +194,7 @@
   const nombreAlta = $('cert-alta-nombre');
   const avisoAlta = $('cert-alta-aviso');
   let campoAlta, tipoAlta, elegido, filasAlta = [], modoAlta = 'consulta', ocupadoAlta = false;
+  let aprobacion = null;
   function controlesAlta() {
     const lectura = modoAlta === 'consulta';
     entidadAlta.disabled = ocupadoAlta;
@@ -222,6 +223,13 @@
       boton.onclick = () => { if (!ocupadoAlta) { avisoAlta.textContent = ''; seleccionarAlta(item); } };
       fila.insertCell().append(boton);
     }
+    if (aprobacion) {
+      for (let i = filasAlta.length; i < 4; i++) {
+        const fila = cuerpo.insertRow();
+        fila.setAttribute('aria-hidden', 'true');
+        fila.insertCell();
+      }
+    }
     seleccionarAlta(filasAlta.find(item=>item.id === id) ?? null);
   }
   async function gestionarAlta(accion) {
@@ -234,12 +242,20 @@
     avisoAlta.textContent = '';
     try {
       const parametros = {token,entidad,accion,registro:previo?.id ?? null,anterior:previo?.nombre ?? null,valor};
-      const {data,error} = oficial && tipoAlta === 'nomenclatura'
+      const {data,error} = aprobacion && tipoAlta === 'nomenclatura'
+        ? await db.rpc('gestionar_nomenclatura_conformacion', parametros)
+        : !aprobacion && oficial && tipoAlta === 'nomenclatura'
         ? await db.rpc('gestionar_nomenclatura_dec', parametros)
         : await db.rpc('gestionar_catalogo_certificacion', {...parametros,tipo:tipoAlta});
       if (error) throw error;
       filasAlta = data.filas;
-      if (entidad === datos.ruc) {
+      if (aprobacion) {
+        if (data.entidades?.length) {
+          entidadAlta.replaceChildren(...data.entidades.map(e => new Option(e.nombre + ' · ' + e.ruc, e.ruc)));
+          entidadAlta.value = entidad;
+        }
+        if (entidad === panel.ruc) aprobacion.actualizar(filasAlta, accion === 'crear' ? data.id : null);
+      } else if (entidad === datos.ruc) {
         const nombres = filasAlta.map(i=>i.nombre);
         const clave = tipoAlta === 'nomenclatura' ? 'nomenclaturas' : 'dependencias';
         const camposTipo = tipoAlta === 'nomenclatura' ? ['nomenclatura'] : ['destino','solicitante'];
@@ -270,17 +286,25 @@
     filasAlta = []; mostrarGridAlta(null);
     await gestionarAlta('listar');
   }
+  function abrirCatalogo(campo, entidades, ruc, origen = null) {
+    aprobacion = origen;
+    selector.classList.toggle('cuatro-filas', !!origen);
+    campoAlta = campo;
+    tipoAlta = campo === 'nomenclatura' ? 'nomenclatura' : 'dependencia';
+    const nomen = tipoAlta === 'nomenclatura';
+    $('cert-lista-titulo').textContent = nomen ? 'Nomenclaturas por entidad' : 'Dependencias por entidad';
+    $('catalogo-columna').textContent = $('cert-alta-etiqueta').textContent = nomen ? 'Nomenclatura' : 'Nombre de la dependencia';
+    nombreAlta.maxLength = origen && nomen ? 150 : 500;
+    entidadAlta.replaceChildren(...entidades.map(e => new Option(e.nombre + ' · ' + e.ruc, e.ruc)));
+    entidadAlta.value = ruc;
+    selector.showModal();
+    cargarAlta();
+  }
+  selector.addEventListener('catalogo-aprobacion', ({detail}) => {
+    abrirCatalogo(detail.campo, [{nombre:panel.entidad, ruc:panel.ruc}], panel.ruc, detail);
+  });
   for (const boton of formulario.querySelectorAll('[data-lista]')) {
-    boton.onclick = () => {
-      campoAlta = boton.dataset.lista;
-      tipoAlta = campoAlta === 'nomenclatura' ? 'nomenclatura' : 'dependencia';
-      const nomen = tipoAlta === 'nomenclatura';
-      $('cert-lista-titulo').textContent = nomen ? 'Nomenclaturas por entidad' : 'Dependencias por entidad';
-      $('catalogo-columna').textContent = $('cert-alta-etiqueta').textContent = nomen ? 'Nomenclatura' : 'Nombre de la dependencia';
-      entidadAlta.replaceChildren(...datos.entidades_catalogo.map(e=>new Option(e.nombre + ' · ' + e.ruc,e.ruc)));
-      entidadAlta.value = datos.ruc;
-      selector.showModal(); cargarAlta();
-    };
+    boton.onclick = () => abrirCatalogo(boton.dataset.lista, datos.entidades_catalogo, datos.ruc);
   }
   entidadAlta.onchange = cargarAlta;
   $('catalogo-nuevo').onclick = () => { seleccionarAlta(null); modoAlta = 'crear'; avisoAlta.textContent = ''; controlesAlta(); nombreAlta.focus(); };
