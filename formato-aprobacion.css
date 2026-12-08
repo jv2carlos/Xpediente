@@ -31,7 +31,7 @@
 #ap-papel .ap-certificacion-anexo tbody td{background:#daf2fb;text-align:right}
 #ap-papel .ap-certificacion-anexo tbody tr:first-child td{background:white}
 #ap-papel .ap-certificacion-anexo tbody td:first-child{text-align:left}
-#ap-papel .ap-certificacion-anexo thead tr:first-child{height:13%}
+#ap-papel .ap-certificacion-anexo thead tr:first-child{height:15.5pt}
 #ap-papel .ap-certificacion-anexo thead tr:nth-child(2){height:22%}
 #ap-papel .ap-certificacion-anexo tbody tr{height:13%}
 
@@ -40,3 +40,14 @@
   display:grid;place-items:center;background:black;color:white;font:bold 5.5pt/1 Arial,sans-serif;
   print-color-adjust:exact;
 }
+
+#ap-papel .ap-items-anexo tfoot td:nth-child(2){background:#daf2fb}
+#ap-papel [contenteditable]{cursor:text;overflow-wrap:anywhere}
+@media screen{#ap-papel [contenteditable]:focus{outline:1px solid #156486;outline-offset:-1px}}
+#ap-papel .ap-firma-anexo{
+ position:absolute;left:10%;right:6.1%;top:90.5%;bottom:3.85%;background:white;
+ display:flex;align-items:flex-end;justify-content:flex-end;padding-right:2mm;box-sizing:border-box
+}
+.ap-firma-anexo span{width:72mm;text-align:center;border-top:1px solid black;padding:2px 3mm 0;font:bold 6pt/1.1 Arial,sans-serif}
+
+@media print{#ap-papel [contenteditable]:focus{outline:none;box-shadow:none}}

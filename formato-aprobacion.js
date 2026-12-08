@@ -39,6 +39,17 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["evaluador",245,551,337,577],
     ["designacion",338,560,545,577]]};
 
+function habilitarCeldaAnexo(celda, etiqueta) {
+  celda.contentEditable = 'plaintext-only';
+  celda.setAttribute('aria-label', etiqueta);
+  celda.addEventListener('keydown', evento => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      celda.blur();
+    }
+  });
+}
+
 function tablaCertificacionAnexo(valores) {
   const tabla = document.createElement('table');
   tabla.className = 'ap-certificacion-anexo';
@@ -65,7 +76,11 @@ function tablaCertificacionAnexo(valores) {
   const datos = [valores.ccp, valores.montoCcp, valores.fechaCcp, valores.meta, valores.clasificador];
   for (let i = 0; i < 5; i++) {
     const fila = cuerpo.insertRow();
-    for (const dato of datos) fila.insertCell().textContent = i === 0 ? (dato ?? '') : '';
+    datos.forEach((dato, indice) => {
+      const celda = fila.insertCell();
+      if (i === 0) celda.textContent = dato ?? '';
+      else habilitarCeldaAnexo(celda, columnas.cells[indice].textContent + ', fila ' + (i + 1));
+    });
   }
   return tabla;
 }
@@ -116,15 +131,25 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
       fila.insertCell().textContent = 'ÍTEM ' + String(numero).padStart(2, '0');
       fila.insertCell().textContent = numero === 1 ? cuantia : '';
       fila.insertCell();
+      if (numero > 1) {
+        habilitarCeldaAnexo(fila.cells[0], 'Descripción del ítem ' + numero);
+        habilitarCeldaAnexo(fila.cells[1], 'Soles del ítem ' + numero);
+      }
     }
     const total = tabla.createTFoot().insertRow();
     total.insertCell().textContent = 'Total cuantía:';
     total.insertCell().textContent = cuantia;
     total.insertCell();
+    habilitarCeldaAnexo(total.cells[1], 'Total de la cuantía en soles');
+    const firma = document.createElement('div');
+    firma.className = 'ap-firma-anexo';
+    const leyenda = document.createElement('span');
+    leyenda.textContent = 'Firma de la autoridad de la gestión administrativa o de a quien se hubiera delegado';
+    firma.append(leyenda);
     const rotuloFecha = document.createElement('div');
     rotuloFecha.className = 'ap-aprobacion-rotulo';
     rotuloFecha.textContent = 'FECHA DE LA APROBACIÓN:';
-    hoja.append(tabla, tablaCertificacionAnexo(valores), rotuloFecha);
+    hoja.append(tabla, tablaCertificacionAnexo(valores), rotuloFecha, firma);
   }
   for (const [clave,x,y,derecha,abajo] of casillasAprobacion[modelo]) {
     if (valores[clave] == null || valores[clave] === '') continue;
