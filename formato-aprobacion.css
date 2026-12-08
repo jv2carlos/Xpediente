@@ -13,5 +13,12 @@
  body:has(#ap-previa[open]) > #ap-previa[open]{display:block!important;position:static!important;inset:auto!important;margin:0!important;padding:0!important;border:0!important;width:210mm;max-width:none;height:297mm;max-height:none;overflow:visible}
  #ap-previa::backdrop,#ap-previa header{display:none!important}#ap-papel{page:hojaAprobacion;margin:0;print-color-adjust:exact}
 }
-#ap-papel[data-modelo=anx] .titulo-anexo{font-size:11pt;line-height:1;background:white}
-#ap-papel[data-modelo=anx] .inicial{justify-content:flex-end}
+#ap-papel[data-modelo=anx] .titulo-anexo{font-size:10pt;line-height:1;background:white}
+#ap-papel[data-modelo=anx] .inicial{justify-content:flex-end;font-weight:normal}
+
+#ap-papel .ap-items-anexo{position:absolute;left:8.4483%;top:55.36585%;width:85.6897%;height:9.14634%;margin:0;border-collapse:collapse;table-layout:fixed;background:white;color:black;font:7pt/1 Arial,sans-serif;text-align:center;print-color-adjust:exact}
+#ap-papel .ap-items-anexo td{box-sizing:border-box;border:0.5pt solid black;padding:0;text-align:center}
+#ap-papel .ap-items-anexo td:first-child{width:39.2%}
+#ap-papel .ap-items-anexo td:nth-child(2){width:38.6%;font-weight:bold}
+#ap-papel .ap-items-anexo tbody td{background:#fff6bd}
+#ap-papel .ap-items-anexo tfoot td{background:white;font-weight:bold}

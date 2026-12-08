@@ -36,15 +36,13 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["marcaSi",437,388,459,407],
     ["marcaNo",521,388,545,407],
     ["refCuantia",245,429,545,445],
-    ["cuantia",245,456,436,468],
-    ["total",245,478,436,485],
-    ["evaluador",245,509,337,535],
-    ["designacion",338,518,545,535],
-    ["ccp",159,557,219,588],
-    ["meta",245,557,308,588],
-    ["clasificador",437,557,545,588],
-    ["montoCcp",159,590,219,597],
-    ["fechaCcp",245,590,308,597]]};
+    ["evaluador",245,551,337,577],
+    ["designacion",338,560,545,577],
+    ["ccp",159,599,219,630],
+    ["meta",245,599,308,630],
+    ["clasificador",437,599,545,630],
+    ["montoCcp",159,632,219,639],
+    ["fechaCcp",245,632,308,639]]};
 
 function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto) {
   const vista = $('ap-previa');
@@ -82,6 +80,23 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   const fondo = new Image();
   fondo.alt = titulo;
   hoja.append(fondo);
+  if (modelo === 'anx') {
+    const tabla = document.createElement('table');
+    tabla.className = 'ap-items-anexo';
+    tabla.setAttribute('aria-label', 'Detalle de la cuantía por ítem');
+    const cuerpo = tabla.createTBody();
+    for (let numero = 1; numero <= 5; numero++) {
+      const fila = cuerpo.insertRow();
+      fila.insertCell().textContent = 'ÍTEM ' + String(numero).padStart(2, '0');
+      fila.insertCell().textContent = numero === 1 ? cuantia : '';
+      fila.insertCell();
+    }
+    const total = tabla.createTFoot().insertRow();
+    total.insertCell().textContent = 'Total cuantía:';
+    total.insertCell().textContent = cuantia;
+    total.insertCell();
+    hoja.append(tabla);
+  }
   for (const [clave,x,y,derecha,abajo] of casillasAprobacion[modelo]) {
     if (valores[clave] == null || valores[clave] === '') continue;
     const celda = document.createElement('div');
@@ -115,5 +130,5 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   };
   fondo.onerror = () => { aviso.textContent = 'No se pudo cargar el formato. Vuelva a abrir la vista previa.'; };
   vista.showModal();
-  fondo.src = './formatos/ap-' + modelo + '.png';
+  fondo.src = modelo === 'anx' ? './formatos/ap-anx-items.png' : './formatos/ap-sol.png';
 }
