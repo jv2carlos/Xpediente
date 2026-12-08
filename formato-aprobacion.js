@@ -44,8 +44,7 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["meta",245,557,308,588],
     ["clasificador",437,557,545,588],
     ["montoCcp",159,590,219,597],
-    ["fechaCcp",245,590,308,597],
-    ["fechaApr",159,680,308,696]]};
+    ["fechaCcp",245,590,308,597]]};
 
 function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto) {
   const vista = $('ap-previa');
@@ -74,7 +73,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     segmentacion:nombre('segmentacion'), noObj:solicitud.no_objecion, refCuantia:solicitud.referencia,
     marcaSi:solicitud.no_objecion === 'Sí' ? 'X' : '', marcaNo:solicitud.no_objecion === 'No' ? 'X' : '',
     designacion:solicitud.designacion, evaluador:expediente.tipo_evaluadores,
-    fechaApr:new Intl.DateTimeFormat('es-PE', {timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date()), area:expediente.area_usuaria,
+    area:expediente.area_usuaria,
     clasificador:clasificadorGasto, montoCcp:cuantia
   };
   const titulo = modelo === 'sol' ? 'Solicitud de aprobación de expediente de contratación' : 'Anexo 02 · Aprobación del expediente de contratación';
