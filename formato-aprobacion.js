@@ -197,5 +197,5 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   };
   fondo.onerror = () => { aviso.textContent = 'No se pudo cargar el formato. Vuelva a abrir la vista previa.'; };
   vista.showModal();
-  fondo.src = modelo === 'anx' ? './formatos/ap-anx-requerimiento.png' : './formatos/ap-sol-pie.png';
+  fondo.src = modelo === 'anx' ? './formatos/ap-anx-requerimiento.png' : './formatos/ap-sol-pie.png?v=2';
 }
