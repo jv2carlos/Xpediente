@@ -17,18 +17,17 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["pagos",84,457,552,469]],"anx":[["tituloAnexo",160,20,436,32.5],
     ["inicial",493,20,545,39],
     ["procedimiento",50,41,546,65],
-    ["den",159,83,545,108],
-    ["area",159,110,545,132],
-    ["prog",159,134,219,153],
-    ["pac",309,134,337,153],
-    ["objeto",460,134,545,153],
-    ["poi",159,155,219,181],
-    ["recepcion",437,155,545,167],
-    ["fecha",437,169,545,181],
-    ["competitivo",309,183,545,203],
-    ["procedimiento2",159,206,545,226],
-    ["segmentacion",159,237,545,263],
-    ["alcance",159,287,545,312],
+    ["den",159,83,545,118],
+    ["prog",159,119,219,138],
+    ["pac",309,119,337,138],
+    ["objeto",460,119,545,138],
+    ["poi",159,140,219,166],
+    ["recepcion",437,140,545,152],
+    ["fecha",437,154,545,166],
+    ["competitivo",309,168,545,188],
+    ["procedimiento2",159,191,545,211],
+    ["segmentacion",159,222,545,248],
+    ["alcance",136,271,545,312],
     ["rq",220,313,337,346],
     ["recepcion2",460,313,545,346],
     ["noObj",338,357,545,376],
@@ -161,6 +160,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     celda.append(texto);
     Object.assign(celda.style,{left:x/580*100+'%',top:y/820*100+'%',width:(derecha-x)/580*100+'%',height:(abajo-y)/820*100+'%'});
     if (['den','ref','documento','alcance','area'].includes(clave)) celda.classList.add('izquierda');
+    if (modelo === 'anx' && ['den','alcance'].includes(clave)) celda.classList.add('ap-' + clave);
     if (clave === 'procedimiento') celda.classList.add('principal');
     if (clave === 'tituloAnexo') celda.classList.add('titulo-anexo');
     if (clave === 'inicial') celda.classList.add('inicial');
@@ -179,10 +179,18 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
         texto.style.fontSize = tam+'px';
       }
     }
+    for (const celda of hoja.querySelectorAll('.ap-den, .ap-alcance')) {
+      const texto = celda.firstElementChild;
+      const disponible = celda.clientHeight - parseFloat(getComputedStyle(celda).paddingTop);
+      if (texto.offsetHeight > disponible) {
+        texto.style.transformOrigin = 'top left';
+        texto.style.transform = 'scaleY(' + disponible / texto.offsetHeight + ')';
+      }
+    }
     aviso.textContent = '';
     boton.disabled = false;
   };
   fondo.onerror = () => { aviso.textContent = 'No se pudo cargar el formato. Vuelva a abrir la vista previa.'; };
   vista.showModal();
-  fondo.src = modelo === 'anx' ? './formatos/ap-anx-items.png' : './formatos/ap-sol.png';
+  fondo.src = modelo === 'anx' ? './formatos/ap-anx-requerimiento.png' : './formatos/ap-sol.png';
 }

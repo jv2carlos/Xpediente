@@ -50,4 +50,8 @@
 }
 .ap-firma-anexo span{width:72mm;text-align:center;border-top:1px solid black;padding:2px 3mm 0;font:bold 6pt/1.1 Arial,sans-serif}
 
+#ap-papel .ap-den,#ap-papel .ap-alcance{align-items:flex-start}
+#ap-papel .ap-den,#ap-papel .ap-alcance{padding-top:2pt}
+#ap-papel .ap-items-anexo tfoot td{font-size:9pt}
+#ap-papel .ap-certificacion-anexo,#ap-papel .ap-certificacion-anexo :is(td,th){font-family:Arial,sans-serif;font-weight:bold;font-size:7pt}
 @media print{#ap-papel [contenteditable]:focus{outline:none;box-shadow:none}}
