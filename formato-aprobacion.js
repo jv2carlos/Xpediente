@@ -121,7 +121,10 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     total.insertCell().textContent = 'Total cuantía:';
     total.insertCell().textContent = cuantia;
     total.insertCell();
-    hoja.append(tabla, tablaCertificacionAnexo(valores));
+    const rotuloFecha = document.createElement('div');
+    rotuloFecha.className = 'ap-aprobacion-rotulo';
+    rotuloFecha.textContent = 'FECHA DE LA APROBACIÓN:';
+    hoja.append(tabla, tablaCertificacionAnexo(valores), rotuloFecha);
   }
   for (const [clave,x,y,derecha,abajo] of casillasAprobacion[modelo]) {
     if (valores[clave] == null || valores[clave] === '') continue;
