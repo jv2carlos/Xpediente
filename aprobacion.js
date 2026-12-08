@@ -100,7 +100,7 @@
     } finally { esperando = false; controles(); }
   };
   function abrirImpresion(modelo) {
-    if (datos?.existe && !esperando && !editando) mostrarFormatoAprobacion(modelo, actual, datos.valores, datos.catalogos, panel.iniciales);
+    if (datos?.existe && !esperando && !editando) mostrarFormatoAprobacion(modelo, actual, datos.valores, datos.catalogos, panel.iniciales, datos.clasificador_gasto);
   }
   $('ap-imprimir').onclick = () => abrirImpresion('sol');
   $('ap-anexo').onclick = () => abrirImpresion('anx');

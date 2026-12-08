@@ -14,7 +14,8 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["cuantia",413,400,552,414],
     ["fechaCcp",366,418,552,428],
     ["ccp",366,430,552,439],
-    ["pagos",84,457,552,469]],"anx":[["inicial",526,20,545,39],
+    ["pagos",84,457,552,469]],"anx":[["tituloAnexo",160,20,436,32.5],
+    ["inicial",493,20,545,39],
     ["procedimiento",50,41,546,65],
     ["den",159,83,545,108],
     ["area",159,110,545,132],
@@ -46,7 +47,7 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["fechaCcp",245,590,308,597],
     ["fechaApr",159,680,308,696]]};
 
-function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales) {
+function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto) {
   const vista = $('ap-previa');
   const hoja = $('ap-papel');
   const boton = $('ap-imprimir-pdf');
@@ -63,7 +64,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   const anio = String(solicitud.fecha ?? '').slice(0,4);
   const documento = [solicitud.numero, nomenclaturaCertificacion(nombre('nomenclatura'), anio)].filter(Boolean).join('-');
   const valores = {
-    inicial:iniciales, procedimiento, procedimiento2:procedimiento, documento,
+    tituloAnexo:'ANEXO 02', inicial:iniciales, procedimiento, procedimiento2:procedimiento, documento,
     ref:expediente.nro_rq && 'EXPEDIENTE N° ' + expediente.nro_rq, fecha:fecha(solicitud.fecha),
     dependencia:nombre('dependencia'), den:expediente.denominacion, alcance:expediente.denominacion,
     rq:expediente.nro_rq, recepcion:fecha(expediente.fecha_recepcion), recepcion2:fecha(expediente.fecha_recepcion),
@@ -73,8 +74,8 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     segmentacion:nombre('segmentacion'), noObj:solicitud.no_objecion, refCuantia:solicitud.referencia,
     marcaSi:solicitud.no_objecion === 'Sí' ? 'X' : '', marcaNo:solicitud.no_objecion === 'No' ? 'X' : '',
     designacion:solicitud.designacion, evaluador:expediente.tipo_evaluadores,
-    fechaApr:fecha(expediente.aprobacion_expediente_fecha), area:expediente.area_usuaria,
-    clasificador:expediente.clasificador_gasto, montoCcp:expediente.monto_ccp == null ? '' : moneda.format(expediente.monto_ccp)
+    fechaApr:new Intl.DateTimeFormat('es-PE', {timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date()), area:expediente.area_usuaria,
+    clasificador:clasificadorGasto, montoCcp:cuantia
   };
   const titulo = modelo === 'sol' ? 'Solicitud de aprobación de expediente de contratación' : 'Anexo 02 · Aprobación del expediente de contratación';
   $('ap-previa-titulo').textContent = titulo + ' · ' + codigo;
@@ -87,11 +88,13 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     const celda = document.createElement('div');
     celda.className = 'ap-dato';
     const texto = document.createElement('span');
-    texto.textContent = String(valores[clave]);
+    const valor = String(valores[clave]);
+    texto.textContent = modelo === 'anx' && /^(sí|si|no)$/i.test(valor.trim()) ? (valor.trim().toUpperCase() === 'NO' ? 'NO' : 'SÍ') : valor;
     celda.append(texto);
     Object.assign(celda.style,{left:x/580*100+'%',top:y/820*100+'%',width:(derecha-x)/580*100+'%',height:(abajo-y)/820*100+'%'});
     if (['den','ref','documento','alcance','area'].includes(clave)) celda.classList.add('izquierda');
     if (clave === 'procedimiento') celda.classList.add('principal');
+    if (clave === 'tituloAnexo') celda.classList.add('titulo-anexo');
     if (clave === 'inicial') celda.classList.add('inicial');
     hoja.append(celda);
   }

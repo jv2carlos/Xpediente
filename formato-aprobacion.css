@@ -13,3 +13,5 @@
  body:has(#ap-previa[open]) > #ap-previa[open]{display:block!important;position:static!important;inset:auto!important;margin:0!important;padding:0!important;border:0!important;width:210mm;max-width:none;height:297mm;max-height:none;overflow:visible}
  #ap-previa::backdrop,#ap-previa header{display:none!important}#ap-papel{page:hojaAprobacion;margin:0;print-color-adjust:exact}
 }
+#ap-papel[data-modelo=anx] .titulo-anexo{font-size:12pt;line-height:1;background:white}
+#ap-papel[data-modelo=anx] .inicial{font-size:8pt;justify-content:flex-end}
