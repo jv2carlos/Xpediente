@@ -37,6 +37,7 @@
     $('ap-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
   }
   function restaurar() {
+    campos.clasificador_gasto.value = datos.clasificador_gasto ?? '';
     for (const [nombre,valor] of Object.entries(datos.valores)) {
       const campo = campos[nombre];
       if (nombre === 'clase') {
@@ -79,7 +80,7 @@
   form.onsubmit = evento => {
     evento.preventDefault();
     if (!editando || esperando) return;
-    for (const campo of [campos.numero,campos.designacion]) campo.value = campo.value.trim();
+    for (const campo of [campos.numero,campos.designacion,campos.clasificador_gasto]) campo.value = campo.value.trim();
     if (!form.reportValidity()) return;
     confirmar.returnValue = ''; confirmar.showModal();
   };

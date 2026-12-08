@@ -11,7 +11,7 @@
 #ap-form label {display:grid;align-content:end;gap:2px;min-width:0;}
 #ap-form :is(input:not([type=radio]),textarea,select) {width:100%;min-width:0;font:inherit;padding:4px;border:1px solid #a8bcc8;background:#fffade;color:#142f44;opacity:1;}
 #ap-form textarea {height:44px;min-height:44px;}
-#ap-form .ap-exp {grid-column:1/-1;padding:8px;background:#f5dce9;border:1px solid #dcb9d0;}
+#ap-form .ap-exp {grid-column:1/-1;padding:8px;background:#ffafce;border:1px solid #151515;border-radius:18px;}
 #ap-form .ap-exp :is(input,textarea) {background:#f2f4f5;}
 .ap-resumen,.ap-documento {display:grid;gap:10px;margin:5px 0 0;grid-template-columns:2fr 1fr 1fr;}
 #ap-campos {display:contents;}
@@ -28,14 +28,14 @@
 .ap-criterios {display:grid;grid-template-columns:2fr 1fr 1fr 1.35fr;align-items:stretch;gap:12px;margin-top:10px;font-size:11px;font-weight:bold;}
 .ap-criterios>div {display:grid;grid-template-rows:1fr 1fr;gap:5px;}
 .ap-clase {min-width:0;margin:0;padding:4px;border:1px solid #000;}
-.ap-clase div {display:flex;justify-content:space-around;align-items:center;min-height:50px;background:#fffade;}
+.ap-clase div {display:flex;justify-content:space-around;align-items:center;min-height:50px;background:#b2ffb4;border:1px solid black;}
 #ap-form .ap-clase label {display:flex;align-items:center;}
-.ap-acciones {grid-column:2;grid-row:3;display:grid;align-content:start;gap:6px;padding:8px;background:#760325;}
+.ap-acciones {grid-column:2;grid-row:3;display:grid;align-content:start;gap:6px;padding:8px;border:1px solid #161616;background:#4344ae;}
 .ap-acciones button {background:#198c48;min-height:32px;}
-.ap-acciones button:nth-child(2) {background:#c17d2d;}
-.ap-acciones button:nth-child(3) {background:#9e4386;}
+.ap-acciones button:nth-child(2) {background:#ef822e;}
+.ap-acciones button:nth-child(3) {background:#ef80bb;}
 .ap-acciones #ap-imprimir {background:#87ceeb;color:#12304a;}
-.ap-acciones .ap-anexo:disabled {background:#8cddf5;color:#133b50;opacity:1;}
+.ap-acciones #ap-anexo {background:#964aad;color:white;}
 .ap-acciones button:disabled {opacity:.68;}
 @media(max-width:640px){#ap-form {display:block;}.ap-antecedentes,.ap-documento,.ap-criterios {grid-template-columns:repeat(2,minmax(0,1fr));}.ap-antecedentes {margin:5px 0;}.ap-acciones {display:flex;flex-wrap:wrap;margin-top:6px;}.ap-documento label:nth-child(2){grid-column:span 2;grid-row:2;}}
 
@@ -48,3 +48,17 @@
  #aprobacion button,#ap-aviso,.ap-acciones{display:none!important}
  #ap-form{grid-template-columns:1fr}
 }
+#ap-form .ap-resumen [name=cuantia]{text-align:right}
+.ap-antecedentes{grid-template-columns:1.05fr 1fr;gap:0;padding:0}
+.ap-antecedentes section{box-sizing:border-box;max-width:none;padding:9px}
+.ap-antecedentes .ap-presupuesto{display:grid;grid-template-columns:.9fr 1.05fr 1.05fr;gap:3px;align-items:center;border-right:1px solid #bd5969}
+.ap-presupuesto h4{grid-area:1/2;padding:0;margin:0}
+#ap-form .ap-presupuesto label{display:block;margin:0;text-align:right}
+.ap-presupuesto label[for=ap-ccp]{grid-area:2/1}.ap-presupuesto #ap-ccp{grid-area:2/2}
+.ap-presupuesto label[for=ap-fecha-ccp]{grid-area:3/1}.ap-presupuesto #ap-fecha-ccp{grid-area:3/2}
+#ap-form .ap-presupuesto label[for=ap-clasificador]{grid-area:1/3;align-self:end;text-align:left;font-weight:bold}
+.ap-presupuesto #ap-clasificador{grid-area:2/3}
+#ap-form .ap-antecedentes section+section label{grid-template-columns:36% minmax(0,1fr);max-width:95%}
+.ap-antecedentes section+section h4{padding-left:calc(34.2% + 5px);max-width:72%}
+#ap-form [name=fecha_designacion]{max-width:15ch}
+@media(max-width:640px){.ap-antecedentes{grid-template-columns:1fr}.ap-antecedentes .ap-presupuesto{border-right:0;border-bottom:1px solid #bd5969}}
