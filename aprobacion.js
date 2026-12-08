@@ -119,6 +119,7 @@
   confirmar.onclose = async () => {
     if (confirmar.returnValue !== 'si' || esperando || !editando) return;
     const ficha = Object.fromEntries(new FormData(form));
+    ficha.designacion = ficha.designacion.toUpperCase();
     esperando = true; controles();
     try {
       datos = await consultar(ficha); editando = false; restaurar();
