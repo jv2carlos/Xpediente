@@ -55,3 +55,6 @@
 #ap-papel .ap-items-anexo tfoot td{font-size:9pt}
 #ap-papel .ap-certificacion-anexo,#ap-papel .ap-certificacion-anexo :is(td,th){font-family:Arial,sans-serif;font-weight:bold;font-size:7pt}
 @media print{#ap-papel [contenteditable]:focus{outline:none;box-shadow:none}}
+
+#ap-papel[data-modelo=sol] .inicial{font-size:7pt}
+#ap-papel .ap-pie-solicitud{position:absolute;top:98.1%;left:0;width:100%;margin:0;padding:0;background:white;color:black;text-align:center;font:7pt/1 Arial,sans-serif}

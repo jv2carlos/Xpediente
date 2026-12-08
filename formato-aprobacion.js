@@ -102,7 +102,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   const documento = [solicitud.numero, nomenclaturaCertificacion(nombre('nomenclatura'), anio)].filter(Boolean).join('-');
   const valores = {
     tituloAnexo:'ANEXO 02', inicial:iniciales, procedimiento, procedimiento2:procedimiento, documento,
-    ref:expediente.nro_rq && 'EXPEDIENTE N° ' + expediente.nro_rq, fecha:fecha(solicitud.fecha),
+    ref:expediente.nro_rq, fecha:fecha(solicitud.fecha),
     dependencia:nombre('dependencia'), den:expediente.denominacion, alcance:expediente.denominacion,
     rq:expediente.nro_rq, recepcion:fecha(expediente.fecha_recepcion), recepcion2:fecha(expediente.fecha_recepcion),
     meta:expediente.meta, poiMeta:expediente.meta, poi:solicitud.poi, pac:expediente.nro_ref_pac,
@@ -120,6 +120,12 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   const fondo = new Image();
   fondo.alt = titulo;
   hoja.append(fondo);
+  if (modelo === 'sol') {
+    const pie = document.createElement('footer');
+    pie.className = 'ap-pie-solicitud';
+    pie.textContent = '1 de 1';
+    hoja.append(pie);
+  }
   if (modelo === 'anx') {
     const tabla = document.createElement('table');
     tabla.className = 'ap-items-anexo';
@@ -192,5 +198,5 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   };
   fondo.onerror = () => { aviso.textContent = 'No se pudo cargar el formato. Vuelva a abrir la vista previa.'; };
   vista.showModal();
-  fondo.src = modelo === 'anx' ? './formatos/ap-anx-requerimiento.png' : './formatos/ap-sol.png';
+  fondo.src = modelo === 'anx' ? './formatos/ap-anx-requerimiento.png' : './formatos/ap-sol-pie.png';
 }
