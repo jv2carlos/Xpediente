@@ -56,53 +56,80 @@
     }
   };
 
-  let apertura = 0;
-  async function cargarCatalogos() {
-    const consulta = ++apertura;
-    for (const boton of botonesAlta) boton.disabled = true;
-    const listas = [campos.segmentacion, campos.pagos, campos.dependencia, campos.nomenclatura];
-    for (const lista of listas) {
-      lista.disabled = true;
-      lista.replaceChildren(new Option('Cargando…', ''));
-    }
-    try {
-      const {data,error} = await db.rpc('catalogos_aprobacion', {token});
-      if (consulta !== apertura) return;
-      if (error) throw error;
-      for (const lista of listas) {
-        llenarLista(lista, data[lista.name]);
-        lista.disabled = false;
-      }
-      for (const boton of botonesAlta) boton.disabled = false;
-    } catch {
-      if (consulta !== apertura) return;
-      for (const lista of listas) lista.replaceChildren(new Option('No se pudo cargar. Vuelva a abrir el formulario.', ''));
+  let datos, registro, editando = false, esperando = false;
+  const aviso = $('ap-aviso'), confirmar = $('ap-confirmar');
+  const listas = ['segmentacion','pagos','dependencia','nomenclatura'];
+  function controles() {
+    editables.disabled = !editando || esperando;
+    $('ap-nuevo').textContent = editando ? 'Cancelar' : 'Nuevo';
+    $('ap-nuevo').disabled = esperando || !datos || (!editando && datos.existe);
+    $('ap-editar').disabled = esperando || editando || !datos?.existe;
+    $('ap-guardar').disabled = esperando || !editando;
+    $('ap-imprimir').disabled = esperando || editando || !datos?.existe;
+    $('ap-cerrar').disabled = esperando;
+    $('ap-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
+  }
+  function restaurar() {
+    for (const [nombre,valor] of Object.entries(datos.valores)) {
+      const campo = campos[nombre];
+      if (nombre === 'clase') {
+        for (const radio of campo) radio.checked = radio.value === valor;
+      } else if (valor != null) campo.value = String(valor);
+      else if (['poi','referencia','no_objecion','competitivo'].includes(nombre)) campo.selectedIndex = datos.existe ? -1 : 0;
+      else campo.value = '';
     }
   }
-  $('abrir-aprobacion').onclick = () => {
-    if (!actual || modo !== 'consulta' || ocupado) return;
-    form.reset();
-    editables.disabled = true;
-    $('ap-nuevo').disabled = false;
-    $('ap-modo').textContent = 'Solo lectura';
+  async function consultar(ficha = null) {
+    const {data,error} = await db.rpc('solicitud_aprobacion_expediente',{token,registro,ficha,revision:datos?.version ?? null});
+    if (error) throw error;
+    return data;
+  }
+  $('abrir-aprobacion').onclick = async () => {
+    if (!actual || modo !== 'consulta' || ocupado || esperando) return;
+    registro = actual.id; datos = null; editando = false; esperando = true;
+    form.reset(); aviso.textContent = ''; controles();
     $('ap-codigo').textContent = codigoExpediente(actual);
-    for (const nombre of ['denominacion','plazo_entrega','objeto_contractual']) {
-      campos[nombre].value = actual[nombre] ?? '';
-    }
+    for (const nombre of ['denominacion','plazo_entrega','objeto_contractual']) campos[nombre].value = actual[nombre] ?? '';
     campos.cuantia.value = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
     dialogo.showModal();
-    cargarCatalogos();
+    try {
+      datos = await consultar();
+      for (const nombre of listas) llenarLista(campos[nombre],datos.catalogos[nombre] || []);
+      restaurar();
+    } catch { aviso.textContent = 'No se pudo cargar la solicitud. Cierre y vuelva a abrir.'; }
+    finally { esperando = false; controles(); }
   };
   $('ap-nuevo').onclick = () => {
-    editables.disabled = false;
-    $('ap-nuevo').disabled = true;
-    $('ap-modo').textContent = 'Borrador';
-    campos.numero.focus();
+    restaurar(); editando = !editando; aviso.textContent = ''; controles();
+    if (editando) campos.ccp.focus();
   };
+  $('ap-editar').onclick = () => { editando = true; controles(); campos.numero.focus(); };
   function cerrar() {
-    if (editables.disabled || confirm('¿Cerrar y descartar este borrador?')) dialogo.close();
+    if (!esperando && (!editando || confirm('¿Cerrar y descartar los cambios?'))) dialogo.close();
   }
   $('ap-cerrar').onclick = cerrar;
   dialogo.oncancel = evento => { evento.preventDefault(); cerrar(); };
-  form.onsubmit = evento => evento.preventDefault();
+  form.onsubmit = evento => {
+    evento.preventDefault();
+    if (!editando || esperando) return;
+    for (const campo of [campos.numero,campos.designacion]) campo.value = campo.value.trim();
+    if (!form.reportValidity()) return;
+    confirmar.returnValue = ''; confirmar.showModal();
+  };
+  confirmar.onclose = async () => {
+    if (confirmar.returnValue !== 'si' || esperando || !editando) return;
+    const ficha = Object.fromEntries(new FormData(form));
+    esperando = true; controles();
+    try {
+      datos = await consultar(ficha); editando = false; restaurar();
+      if (actual?.id === registro) {
+        actual.etapa_seleccion = datos.estado; actual.fecha_estado = datos.fecha_estado;
+        actual.version_ficha = datos.version; mostrar(actual);
+      }
+      aviso.textContent = 'Solicitud guardada.';
+    } catch (error) {
+      aviso.textContent = error.code === '40001' ? 'El expediente cambió. Cierre y vuelva a abrir la solicitud.' : 'No se pudo guardar la solicitud. Revise los campos.';
+    } finally { esperando = false; controles(); }
+  };
+  $('ap-imprimir').onclick = () => window.print();
 })();

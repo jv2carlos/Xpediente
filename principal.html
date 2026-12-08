@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./certificacion.css?v=35">
   <script defer src="./formato-certificacion.js?v=79"></script>
   <script defer src="./certificacion.js?v=110"></script>
-<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=108"></script><link rel='stylesheet' href='./aprobacion.css?v=3'><script defer src='./aprobacion.js?v=4'></script></head>
+<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=108"></script><link rel='stylesheet' href='./aprobacion.css?v=5'><script defer src='./aprobacion.js?v=5'></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
 <div class="tabla"><table><thead><tr><th>Tipo</th><th>Nro. Proc.</th><th>Convocatoria</th><th>Denominación</th><th>Cuantía</th><th>Objeto</th><th>Nro. RQ</th><th>Meta</th></tr></thead><tbody id="filas"></tbody></table></div>
@@ -40,23 +40,23 @@
     </section>
     <fieldset id="ap-campos" disabled>
       <div class="ap-antecedentes">
-        <section><h4>CUANTÍA DE LA CONTRATACIÓN</h4><label>N.º CCP aprobado<input name="ccp"></label><label>Fecha de emisión del CCP<input type="date" name="fecha_ccp"></label></section>
-        <section><h4>DESIGNACIÓN DE EVALUADORES</h4><label>Documento de designación<input name="designacion"></label><label>Fecha de designación<input type="date" name="fecha_designacion"></label></section>
+        <section><h4>CUANTÍA DE LA CONTRATACIÓN</h4><label>N.º CCP aprobado<input name="ccp" type="number" min="0" max="32767" step="1" required></label><label>Fecha de emisión del CCP<input type="date" name="fecha_ccp" required></label></section>
+        <section><h4>DESIGNACIÓN DE EVALUADORES</h4><label>Documento de designación<input name="designacion" maxlength="255" required></label><label>Fecha de designación<input type="date" name="fecha_designacion" required></label></section>
       </div>
       <section class="ap-solicitud"><h3>DATOS DE LA SOLICITUD</h3>
-        <div class="ap-documento"><label>Número de documento<input name="numero"></label><label>Nomenclatura<span class="ap-combo"><select name="nomenclatura"><option value="">Seleccione…</option></select><button type="button" data-ap-alta="nomenclatura" aria-label="Agregar nomenclatura de comité">…</button></span></label><label>Fecha<input name="fecha" type="date"></label></div>
-        <label>Dependencia a la que se dirige la solicitud<span class="ap-combo"><select name="dependencia"><option value="">Seleccione…</option></select><button type="button" data-ap-alta="dependencia" aria-label="Agregar dependencia">…</button></span></label>
+        <div class="ap-documento"><label>Número de documento<input name="numero" maxlength="255" required></label><label>Nomenclatura<span class="ap-combo"><select name="nomenclatura" required><option value="">Seleccione…</option></select><button type="button" data-ap-alta="nomenclatura" aria-label="Agregar nomenclatura de comité">…</button></span></label><label>Fecha<input name="fecha" type="date" required></label></div>
+        <label>Dependencia a la que se dirige la solicitud<span class="ap-combo"><select name="dependencia" required><option value="">Seleccione…</option></select><button type="button" data-ap-alta="dependencia" aria-label="Agregar dependencia">…</button></span></label>
         <div class="ap-criterios">
-          <div><label>Clasificación de la segmentación<select name="segmentacion"><option value=""></option></select></label><label>Modalidad de pagos<select name="pagos"><option value=""></option></select></label></div>
-          <div><label>Procedimiento de selección competitivo<select name="competitivo"><option>Sí</option><option>No</option></select></label><label>Objetivo/Meta POI vinculado<select name="poi"><option>No</option><option>Sí</option></select></label></div>
-          <div><label>Área usuaria emite la NO OBJECIÓN<select name="no_objecion"><option>No</option><option>Sí</option></select></label><label>La cuantía es punto de referencia<select name="referencia"><option>No</option><option>Sí</option></select></label></div>
-          <fieldset class="ap-clase"><legend>Contratación es básica o avanzada</legend><div><label>Sí <input type="radio" name="clase" value="si"></label><label>No <input type="radio" name="clase" value="no"></label></div></fieldset>
+          <div><label>Clasificación de la segmentación<select name="segmentacion" required><option value=""></option></select></label><label>Modalidad de pagos<select name="pagos" required><option value=""></option></select></label></div>
+          <div><label>Procedimiento de selección competitivo<select name="competitivo" required><option>Sí</option><option>No</option></select></label><label>Objetivo/Meta POI vinculado<select name="poi" required><option>No</option><option>Sí</option></select></label></div>
+          <div><label>Área usuaria emite la NO OBJECIÓN<select name="no_objecion" required><option>No</option><option>Sí</option></select></label><label>La cuantía es punto de referencia<select name="referencia" required><option>No</option><option>Sí</option></select></label></div>
+          <fieldset class="ap-clase"><legend>Contratación es básica o avanzada</legend><div><label>Sí <input type="radio" name="clase" value="si" required></label><label>No <input type="radio" name="clase" value="no" required></label></div></fieldset>
         </div>
       </section>
     </fieldset>
-    <div class="ap-acciones"><button type="button" id="ap-nuevo">Nuevo</button><button type="button" disabled>Guardar</button><button type="button" disabled>Editar</button><button type="button" disabled>Imprimir</button><button type="button" class="ap-anexo" disabled>Anexo 02</button></div>
-  </form>
-</dialog>
+    <div class="ap-acciones"><button type="button" id="ap-nuevo">Nuevo</button><button type="submit" id="ap-guardar" disabled>Guardar</button><button type="button" id="ap-editar" disabled>Editar</button><button type="button" id="ap-imprimir" disabled>Imprimir</button><button type="button" class="ap-anexo" disabled>Anexo 02</button></div>
+  </form><p id="ap-aviso" role="status"></p>
+</dialog><dialog id="ap-confirmar" aria-labelledby="ap-pregunta"><form method="dialog"><h3 id="ap-pregunta">¿Desea guardar la solicitud del expediente?</h3><button value="no" autofocus>Volver</button> <button value="si">Sí, guardar</button></form></dialog>
 <dialog id="alta-nomen" aria-labelledby="titulo-nomen">
   <div class="nomen-barra">Nomenclaturas</div>
   <div class="nomen-cabecera"><h2 id="titulo-nomen">Relación de nomenclaturas</h2><button type="button" id="volver-nomen">Cerrar</button></div>

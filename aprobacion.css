@@ -32,7 +32,7 @@
 .ap-acciones button {background:#198c48;min-height:32px;}
 .ap-acciones button:nth-child(2) {background:#c17d2d;}
 .ap-acciones button:nth-child(3) {background:#9e4386;}
-.ap-acciones button:nth-child(4) {background:#593e54;}
+.ap-acciones #ap-imprimir {background:#87ceeb;color:#12304a;}
 .ap-acciones .ap-anexo:disabled {background:#8cddf5;color:#133b50;opacity:1;}
 .ap-acciones button:disabled {opacity:.68;}
 @media(max-width:640px){#ap-form {display:block;}.ap-antecedentes,.ap-documento,.ap-criterios {grid-template-columns:repeat(2,minmax(0,1fr));}.ap-antecedentes {margin:5px 0;}.ap-acciones {display:flex;flex-wrap:wrap;margin-top:6px;}.ap-documento label:nth-child(2){grid-column:span 2;grid-row:2;}}
@@ -43,3 +43,12 @@
 #ap-alta input {display:block;width:100%;margin:4px 0;background:#fffade;}
 #ap-alta-form>div {display:flex;justify-content:flex-end;gap:6px;}
 #ap-alta-guardar {background:#198c48;color:white;}
+#ap-aviso:empty{display:none}
+#ap-confirmar{border:2px solid #31596b;background:#e6f3f8;color:#12304a}
+#ap-confirmar::backdrop{background:#10263870}
+@media print{
+ body:has(#aprobacion[open]) > :not(#aprobacion){display:none!important}
+ #aprobacion[open]{display:block;position:static;width:100%;max-height:none;overflow:visible}
+ #aprobacion button,#ap-aviso,.ap-acciones{display:none!important}
+ #ap-form{grid-template-columns:1fr}
+}
