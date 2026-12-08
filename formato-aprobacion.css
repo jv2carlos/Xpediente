@@ -8,7 +8,7 @@
 #ap-papel[data-modelo=anx] .ap-dato{font-size:6pt}#ap-papel .principal{font-size:12pt}#ap-papel[data-modelo=anx] .principal{color:white;font-size:9pt}#ap-papel .inicial{font-size:5pt}
 @media print{
  @page hojaAprobacion{size:A4 portrait;margin:0}
- html:has(#ap-previa[open]),body:has(#ap-previa[open]){margin:0!important;padding:0!important;height:auto!important}
+ html:has(#ap-previa[open]),body:has(#ap-previa[open]){page:hojaAprobacion;margin:0!important;padding:0!important;height:auto!important}
  body:has(#ap-previa[open]) > :not(#ap-previa){display:none!important}
  body:has(#ap-previa[open]) > #ap-previa[open]{display:block!important;position:static!important;inset:auto!important;margin:0!important;padding:0!important;border:0!important;width:210mm;max-width:none;height:297mm;max-height:none;overflow:visible}
  #ap-previa::backdrop,#ap-previa header{display:none!important}#ap-papel{page:hojaAprobacion;margin:0;print-color-adjust:exact}
