@@ -78,7 +78,7 @@ function tablaCertificacionAnexo(valores) {
     datos.forEach((dato, indice) => {
       const celda = fila.insertCell();
       if (i === 0) celda.textContent = dato ?? '';
-      else habilitarCeldaAnexo(celda, columnas.cells[indice].textContent + ', fila ' + (i + 1));
+      habilitarCeldaAnexo(celda, columnas.cells[indice].textContent + ', fila ' + (i + 1));
     });
   }
   return tabla;
@@ -136,10 +136,8 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
       fila.insertCell().textContent = 'ÍTEM ' + String(numero).padStart(2, '0');
       fila.insertCell().textContent = numero === 1 ? cuantia : '';
       fila.insertCell();
-      if (numero > 1) {
-        habilitarCeldaAnexo(fila.cells[0], 'Descripción del ítem ' + numero);
-        habilitarCeldaAnexo(fila.cells[1], 'Soles del ítem ' + numero);
-      }
+      habilitarCeldaAnexo(fila.cells[0], 'Descripción del ítem ' + numero);
+      habilitarCeldaAnexo(fila.cells[1], 'Soles del ítem ' + numero);
     }
     const total = tabla.createTFoot().insertRow();
     total.insertCell().textContent = 'Total cuantía:';

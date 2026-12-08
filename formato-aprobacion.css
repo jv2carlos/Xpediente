@@ -21,7 +21,7 @@
 #ap-papel .ap-items-anexo td:first-child{width:39.2%}
 #ap-papel .ap-items-anexo td:nth-child(2){width:38.6%;font-weight:bold}
 #ap-papel .ap-items-anexo tbody td{background:white}
-#ap-papel .ap-items-anexo tbody tr:not(:first-child) td:not(:last-child){background:#daf2fb}
+#ap-papel .ap-items-anexo tbody td:not(:last-child){background:#daf2fb}
 #ap-papel .ap-items-anexo tfoot td{background:white;font-weight:bold}
 
 #ap-papel .ap-certificacion-anexo{position:absolute;left:8.4483%;width:85.6897%;top:70.68%;height:10.7%;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;background:white;color:black;font:7pt/1 Arial,sans-serif;print-color-adjust:exact}
@@ -29,7 +29,6 @@
 #ap-papel .ap-certificacion-anexo thead tr:first-child th{text-align:left;background:black;color:white}
 #ap-papel .ap-certificacion-anexo thead tr:nth-child(2) th{background:#d9d9d9;color:black;text-align:center}
 #ap-papel .ap-certificacion-anexo tbody td{background:#daf2fb;text-align:right}
-#ap-papel .ap-certificacion-anexo tbody tr:first-child td{background:white}
 #ap-papel .ap-certificacion-anexo tbody td:first-child{text-align:left}
 #ap-papel .ap-certificacion-anexo thead tr:first-child{height:15.5pt}
 #ap-papel .ap-certificacion-anexo thead tr:nth-child(2){height:22%}
