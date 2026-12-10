@@ -1,0 +1,23 @@
+#bases{width:min(98vw,700px);max-height:96vh;overflow:auto;padding:2px;border:1px solid #173c5d;border-radius:13px;background:white;color:#102739;font:14px Arial,sans-serif}
+#bases::backdrop{background:#132a3e66}
+#bases h2,.bases-barra{margin:0;background:#193e5e;color:white;padding:7px}
+#bases h2{text-align:center;font-size:20px}
+.bases-barra,.bases-fila,.bases-acciones{display:flex;gap:7px}
+.bases-barra{border-top:2px solid white;align-items:center;justify-content:space-between}
+#bases-cerrar{background:#b82030;color:white;padding:4px 10px}
+.bases-resumen{background:#ffb4cf;border:1px solid;border-radius:12px;margin:4px 0;padding:7px;font-size:11px}
+.bases-resumen strong{display:block;margin-bottom:5px}.bases-resumen p{margin:2px 0 4px;padding:4px;background:#f1f3f3;border:1px solid #aaa;min-height:20px;overflow-wrap:anywhere}
+.bases-fila>div{flex:1;min-width:0}.bases-fila>div:first-child{flex:2}#bases-cuantia{text-align:right}
+#bases-form{display:grid;grid-template-columns:1fr 105px;gap:4px}
+.bases-fechas,.bases-acciones{border:1px solid #203743;border-radius:14px}
+.bases-fechas{background:#94def2;display:grid;grid-template-columns:1fr 1fr;min-height:170px}
+.bases-fechas label{display:grid;align-content:center;justify-items:center;gap:16px;text-align:center;padding:10px}
+.bases-fechas label+label{border-left:1px solid #667883}
+.bases-fechas input{background:#fff9d8;font:inherit;max-width:100%}
+.bases-acciones{background:#eba9cb;flex-direction:column;padding:6px;gap:4px}
+.bases-acciones button{flex:1;padding:7px 3px;color:white;font-weight:bold}
+#bases-nuevo{background:#44892e}#bases-guardar{background:#982981}#bases-editar{background:#ffbf00;color:#342400}#bases-imprimir{background:#0071b7}
+.bases-acciones button:disabled{opacity:.5}
+#bases-aviso{margin:4px}#bases-aviso:empty{display:none}
+@media(max-width:540px){.bases-fechas{grid-template-columns:1fr}.bases-fechas label+label{border:0;border-top:1px solid #667883}.bases-fechas label{gap:4px}}
+@media print{body:has(#bases[open])>*:not(#bases){display:none!important}#bases[open]{position:static;margin:0;width:100%;max-width:none;max-height:none;overflow:visible;print-color-adjust:exact}#bases button,#bases .bases-acciones,#bases-aviso{display:none}#bases-form{display:block}.bases-fechas{grid-template-columns:1fr 1fr}}
