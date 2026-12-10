@@ -13,7 +13,8 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["pac",366,388,552,397],
     ["fechaCcp",366,418,552,428],
     ["ccp",366,430,552,439],
-    ["pagos",84,457,552,469]],"anx":[["tituloAnexo",160,20,436,32.5],
+    ["pagos",84,457,552,469]],"anx":[["tituloAnexo",160,20,436,30.5],
+    ["subtituloAnexo",100,30.5,496,40.5],
     ["inicial",493,20,545,39],
     ["procedimiento",50,41,546,65],
     ["den",159,83,545,118],
@@ -101,7 +102,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   const anio = String(solicitud.fecha ?? '').slice(0,4);
   const documento = [solicitud.numero, nomenclaturaCertificacion(nombre('nomenclatura'), anio)].filter(Boolean).join('-');
   const valores = {
-    tituloAnexo:'ANEXO 02', inicial:iniciales, procedimiento, procedimiento2:procedimiento, documento,
+    tituloAnexo:'ANEXO 02', subtituloAnexo:'FORMATO DE APROBACIÓN DE EXPEDIENTE DE CONTRATACIÓN', inicial:iniciales, procedimiento, procedimiento2:procedimiento, documento,
     ref:expediente.nro_rq, fecha:fecha(solicitud.fecha),
     dependencia:nombre('dependencia'), den:expediente.denominacion, alcance:expediente.denominacion,
     rq:expediente.nro_rq, recepcion:fecha(expediente.fecha_recepcion), recepcion2:fecha(expediente.fecha_recepcion),
@@ -166,6 +167,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     if (['den','ref','documento','alcance','area'].includes(clave)) celda.classList.add('izquierda');
     if (modelo === 'anx' && ['den','alcance'].includes(clave)) celda.classList.add('ap-' + clave);
     if (clave === 'procedimiento') celda.classList.add('principal');
+    if (clave === 'subtituloAnexo') celda.classList.add('subtitulo-anexo');
     if (clave === 'tituloAnexo') celda.classList.add('titulo-anexo');
     if (clave === 'inicial') celda.classList.add('inicial');
     hoja.append(celda);
