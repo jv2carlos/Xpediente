@@ -86,7 +86,6 @@ async function iniciar() {
     control.showModal();
     get('control-clave').focus();
   }
-  get('consultar-claves').onclick = () => pedirClave('claves-asignadas');
   get('buscar-entidad').addEventListener('click', () => pedirClave('entidades'));
   get('buscar-usuario').addEventListener('click', () => pedirClave('usuarios'));
   get('cancelar-control').onclick = () => control.close();
@@ -103,7 +102,7 @@ async function iniciar() {
         await cliente.auth.signOut({scope:'local'});
         throw new Error();
       }
-      location.assign('./'+destino+'.html?v=68');
+      location.assign('./'+destino+'.html?v=111');
     } catch {
       get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
     } finally {
