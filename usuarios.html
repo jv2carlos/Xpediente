@@ -26,7 +26,10 @@
               <tbody id="usuarios-filas"></tbody>
             </table>
           </div>
-          <div class="pie-usuarios"><span id="total-usuarios"></span><button id="nuevo-usuario" type="button">+ Nuevo usuario</button></div>
+          <div class="pie-usuarios">
+            <span id="total-usuarios"></span>
+            <a id="consultar-claves" class="boton" href="./claves-asignadas.html">Consultar claves asignadas</a>
+          </div>
         </section>
         <form id="usuario-form">
           <div class="campos">
@@ -37,10 +40,10 @@
             <div><label for="usuario-entidad">Entidad</label><select id="usuario-entidad" required></select></div>
           </div>
           <div class="acciones acciones-usuarios">
+            <button id="nuevo-usuario" type="button">Nuevo</button>
             <button id="guardar-usuario" type="submit">Guardar</button>
             <button id="actualizar-usuario" type="button" disabled>Editar</button>
             <button id="eliminar-usuario" class="secundario" type="button" disabled>Eliminar</button>
-            <a id="consultar-claves" class="boton" href="./claves-asignadas.html">Consultar claves asignadas</a>
           </div>
         </form>
       </div>
