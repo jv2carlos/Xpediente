@@ -1,4 +1,5 @@
 body.inicio {padding:0;}
+#bienvenida {transform:scale(.6);}
 #bienvenida {width:min(100%,177.58vh);aspect-ratio:1671/941;position:relative;background:white url('./bienvenida.jpg') center/100% 100% no-repeat;}
 #bienvenida :is(h1,label,.contacto-portada,button span) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
 #bienvenida button {position:absolute;background:transparent;border:0;padding:0;}
