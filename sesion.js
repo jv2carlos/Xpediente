@@ -31,7 +31,7 @@ async function iniciar() {
   const recuperando = retorno.get('type') === 'recovery' || new URLSearchParams(location.search).has('recuperacion');
   const cliente = conectarSupabase();
   if (!cliente) {
-    estado.textContent = 'No se pudo cargar Supabase. Recargue la página.';
+    get('estado-bienvenida').textContent = 'No se pudo cargar Supabase. Recargue la página.';
     return;
   }
   cliente.auth.onAuthStateChange((evento) => {
@@ -43,7 +43,7 @@ async function iniciar() {
   if (recuperando) {
     const {data,error} = await cliente.auth.getUser();
     if (error || !data.user || retorno.get('type') !== 'recovery' || data.user.email?.toLowerCase() !== 'jv2carlos@gmail.com') {
-      estado.textContent = 'El enlace de recuperación venció o es inválido. Solicite uno nuevo desde Gestionar entidades.';
+      get('estado-bienvenida').textContent = 'El enlace de recuperación venció o es inválido. Solicite uno nuevo desde Gestionar entidades.';
       return;
     }
     get('control-titulo').textContent = 'Crear nueva contraseña de Xped-X';
@@ -111,14 +111,48 @@ async function iniciar() {
       boton.disabled = false;
     }
   });
+  const bienvenida = get('bienvenida');
+  const ventana = get('ventana');
+  const filtro = get('filtro-entidad');
+  const opciones = get('lista-entidades');
+  const aviso = get('estado-bienvenida');
+  const rotulo = item => item.nombre_entidad + ' · ' + item.ruc;
+  let catalogo = [];
   cliente.rpc('catalogo_entidades_acceso').then(({data,error}) => {
-    const selector = get('ruc');
-    if (error) {
-      selector.options[0].textContent = 'No se pudo cargar el catálogo. Recargue la página';
+    if (error) throw error;
+    catalogo = data || [];
+    opciones.replaceChildren(...catalogo.map(item => new Option(rotulo(item))));
+    filtro.disabled = get('aceptar-entidad').disabled = !catalogo.length;
+    aviso.textContent = catalogo.length ? '' : 'Aún no hay entidades registradas.';
+  }).catch(() => { aviso.textContent = 'No se pudo cargar el catálogo. Recargue la página.'; });
+  filtro.oninput = () => filtro.setCustomValidity('');
+  get('elegir-entidad').onsubmit = evento => {
+    evento.preventDefault();
+    const texto = filtro.value.trim().toLocaleLowerCase('es');
+    const exacta = catalogo.find(item => rotulo(item).toLocaleLowerCase('es') === texto || item.ruc === texto);
+    const coincidencias = texto ? catalogo.filter(item => rotulo(item).toLocaleLowerCase('es').includes(texto)) : [];
+    const elegida = exacta || (coincidencias.length === 1 ? coincidencias[0] : null);
+    if (!elegida) {
+      filtro.setCustomValidity('Seleccione una entidad de la lista.');
+      filtro.reportValidity();
       return;
     }
-    for (const item of data) selector.add(new Option(item.nombre_entidad + ' · ' + item.ruc, item.ruc));
-  });
+    filtro.value = rotulo(elegida);
+    get('ruc').value = elegida.ruc;
+    get('entidad-elegida').textContent = rotulo(elegida);
+    bienvenida.hidden = true;
+    ventana.hidden = false;
+    get('cambiar-entidad').focus();
+    filtrarDirectorio(elegida.ruc);
+  };
+  get('cambiar-entidad').onclick = () => {
+    filtrarDirectorio('');
+    ventana.hidden = true;
+    bienvenida.hidden = false;
+    get('ruc').value = '';
+    filtro.focus();
+    filtro.select();
+  };
   const usuarioEntrada = get('correo');
   let filaActiva = null;
   function quitarSeleccion() {
@@ -145,11 +179,10 @@ async function iniciar() {
   get('clave').addEventListener('keydown', moverSeleccion);
 
   async function filtrarDirectorio(ruc) {
-    if (filaActiva) {
-      usuarioEntrada.value = '';
-      get('clave').value = '';
-      quitarSeleccion();
-    }
+    usuarioEntrada.value = '';
+    get('clave').value = '';
+    estado.textContent = '';
+    quitarSeleccion();
     const solicitud = ++revision;
     filas.replaceChildren();
     estadoUsuarios.textContent = ruc ? 'Consultando usuarios…' : 'Seleccione una entidad para ver sus usuarios.';
@@ -185,10 +218,10 @@ async function iniciar() {
       if (solicitud === revision) estadoUsuarios.textContent = 'No se pudo cargar el directorio.';
     }
   }
-  get('ruc').addEventListener('change', () => filtrarDirectorio(get('ruc').value));
-  acceso.addEventListener('reset', () => {
-    estado.textContent = '';
-    void filtrarDirectorio('');
+
+  acceso.addEventListener('reset', evento => {
+    evento.preventDefault();
+    filtrarDirectorio(get('ruc').value);
   });
 
   const cambio = get('cambio-inicial');
@@ -273,15 +306,13 @@ async function iniciar() {
       const {error} = await cliente.auth.signOut({scope:'local'});
       if (error) throw error;
     }
-    const token = sessionStorage.getItem('xped-perfil');
     if (['entidades','usuarios','claves-asignadas'].includes(destino)) {
       pedirClave(destino);
     }
-    else if (token) location.replace(paginaPrincipal());
     else estado.textContent = '';
     ingresar.disabled = false;
   } catch {
-    estado.textContent = 'No se pudo iniciar el formulario. Recargue la página.';
+    get('estado-bienvenida').textContent = 'No se pudo iniciar el formulario. Recargue la página.';
   }
 }
 iniciar();

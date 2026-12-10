@@ -1,0 +1,28 @@
+body.inicio {padding:0;}
+#bienvenida {width:min(100%,177.58vh);aspect-ratio:1671/941;position:relative;background:white url('./bienvenida.jpg') center/100% 100% no-repeat;}
+#bienvenida :is(h1,label,.contacto-portada,button span) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+#bienvenida button {position:absolute;background:transparent;border:0;padding:0;}
+#bienvenida button:focus-visible {outline:3px solid #236dc2;outline-offset:2px;}
+.portada-icono {left:94.25%;width:5.5%;height:10%;border-radius:50%;}
+#buscar-entidad {top:2.7%;} #buscar-usuario {top:14.7%;}
+#filtro-entidad {position:absolute;left:18.8%;top:67.4%;width:62%;height:6.35%;min-height:0;background:#fff;border:0;font-size:clamp(13px,1.25vw,22px);padding-inline:1%;}
+#aceptar-entidad {top:77%;left:32.4%;width:35.2%;height:11%;border-radius:100px;}
+#estado-bienvenida {position:absolute;top:88%;left:25%;width:50%;text-align:center;background:white;color:#752022;margin:0;}
+#estado-bienvenida:empty {display:none;}
+#ventana .entidad-elegida {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+@media(max-width:640px) and (orientation:portrait) {
+  #bienvenida {width:100%;aspect-ratio:auto;background-size:100% auto;background-position:center top;padding:32vw 6% 22px;}
+  #bienvenida :is(h1,label,.contacto-portada,button span) {position:static;clip-path:none;width:auto;height:auto;overflow:visible;}
+  #bienvenida h1,#elegir-entidad,#bienvenida .contacto-portada {display:block;background:white;text-align:center;}
+  #bienvenida h1 {position:relative;margin:0;padding:10px;font-size:30px;color:#151515;}
+  #elegir-entidad {position:relative;padding:10px;border:1px solid #db2329;border-radius:12px;}
+  #elegir-entidad label {display:block;font-weight:700;margin-bottom:5px;}
+  #filtro-entidad,#bienvenida #aceptar-entidad {position:static;width:100%;height:42px;font-size:16px;}
+  #filtro-entidad {border:1px solid #7b8395;}
+  #bienvenida #aceptar-entidad {background:#c51419;color:white;margin-top:9px;}
+  #bienvenida .portada-icono {left:auto;right:0;width:12%;height:10vw;min-height:0;}
+  #bienvenida .portada-icono span {position:absolute;clip-path:inset(50%);width:1px;height:1px;}
+  #buscar-entidad {top:0;} #buscar-usuario {top:10vw;}
+  #estado-bienvenida {position:relative;top:auto;left:auto;width:auto;}
+  #bienvenida .contacto-portada {position:relative;margin-top:8px;}
+}

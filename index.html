@@ -3,33 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Inicio de sesión · Xped-X</title>
+  <title>Bienvenido · Xpediente</title>
+  <link rel="stylesheet" href="./bienvenida.css">
   <link rel="stylesheet" href="./estilos.css?v=17">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./sesion.js?v=109"></script>
+  <script defer src="./sesion.js?v=110"></script>
 </head>
-<body>
-  <main class="ventana" id="ventana">
+<body class="inicio">
+  <section id="bienvenida" aria-labelledby="titulo-bienvenida">
+    <h1 id="titulo-bienvenida">¡Bienvenido!</h1>
+    <button id="buscar-entidad" class="portada-icono" type="button" aria-label="Gestionar entidades" title="Gestionar entidades"><span>Entidades</span></button>
+    <button id="buscar-usuario" class="portada-icono" type="button" aria-label="Gestionar usuarios" title="Gestionar usuarios"><span>Usuarios</span></button>
+    <form id="elegir-entidad">
+      <label for="filtro-entidad">Ingrese su entidad</label>
+      <input id="filtro-entidad" list="lista-entidades" placeholder="Busque por nombre o RUC" autocomplete="off" required disabled>
+      <datalist id="lista-entidades"></datalist>
+      <button id="aceptar-entidad" type="submit" disabled aria-label="Aceptar"><span>Aceptar</span></button>
+    </form>
+    <p id="estado-bienvenida" role="status">Cargando entidades…</p>
+    <small class="contacto-portada">Consultas: 986550779 - Carlos Vargas</small>
+  </section>
+  <main class="ventana" id="ventana" hidden>
     <div class="barra">♙ Usuarios</div>
-    <header><h1>Bienvenido</h1><span>Xped-X</span></header>
+    <header><h1>Usuarios</h1><span>Xped-X</span></header>
     <div class="contenido">
       <form id="acceso">
-        <section class="entidad" aria-labelledby="titulo-entidad">
-          <h2 id="titulo-entidad"><label for="ruc">Seleccione su entidad</label></h2>
-          <div class="campo-accion">
-            <select id="ruc" name="ruc"><option value="">Seleccione una entidad</option></select>
-            <div class="accesos-gestion">
-              <button id="buscar-entidad" class="buscar" type="button" aria-label="Abrir gestión de entidades">Entidades …</button>
-              <button id="buscar-usuario" class="buscar" type="button" aria-label="Abrir gestión de usuarios">Usuarios …</button>
-            </div>
-          </div>
-        </section>
+        <div class="entidad-elegida"><strong id="entidad-elegida"></strong><button type="button" id="cambiar-entidad">Cambiar entidad</button></div><input type="hidden" id="ruc">
         <section class="credenciales" aria-label="Credenciales">
           <label for="correo">Usuario</label>
           <div class="campo-accion">
             <input id="correo" type="text" name="username" autocomplete="off" readonly>
-            
+
           </div>
           <label for="clave">Ingrese clave</label>
           <input id="clave" type="password" name="password" autocomplete="current-password" required>
@@ -74,10 +79,11 @@
         <p id="aviso-cambio" role="status"></p><button type="submit" id="guardar-cambio">Guardar e ingresar</button>
         <button type="button" id="cancelar-cambio">Cancelar</button>
       </form></dialog>
-      <dialog id="control-gestion"><form id="control-form"><h2 id="control-titulo">Administración</h2><label id="control-etiqueta" for="control-clave">Contraseña de tu cuenta de Xped-X en Supabase Auth</label><input id="control-clave" type="password" autocomplete="current-password" required><p id="control-estado" role="status"></p><button type="submit">Continuar</button> <button type="button" id="recuperar-control">Recuperar contraseña por correo</button> <button type="button" id="cancelar-control">Cancelar</button></form></dialog>
+
       <p id="estado" role="status" aria-live="polite">Conectando con Supabase…</p>
     </div>
   </main>
+<dialog id="control-gestion"><form id="control-form"><h2 id="control-titulo">Administración</h2><label id="control-etiqueta" for="control-clave">Contraseña de tu cuenta de Xped-X en Supabase Auth</label><input id="control-clave" type="password" autocomplete="current-password" required><p id="control-estado" role="status"></p><button type="submit">Continuar</button> <button type="button" id="recuperar-control">Recuperar contraseña por correo</button> <button type="button" id="cancelar-control">Cancelar</button></form></dialog>
 </body>
 </html>
 
