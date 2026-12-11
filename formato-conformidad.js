@@ -38,11 +38,11 @@ function formatoActaEvaluadores(expediente, datos, comite, modelo) {
   article{border:1px solid}header{background:#61c9ed;text-align:center;position:relative;padding:1mm 0;font-weight:bold}
   h1{font-size:13pt;margin:0 5%}header p{font-size:12pt;margin:3mm 4% 2mm}header small{position:absolute;top:2mm;right:1mm;font-size:6pt}
   section,.fila{display:grid}section{grid-template-columns:5.6% 1fr;border-top:1px solid}section>div,.fila>*{min-width:0}
-  aside,.azul,h2,.firma b,.asistencia label:first-child,.papel:not(.pliego) .fila:has(.asistencia label:first-child input:checked)>.celda-nombre{background:#cbecf9}aside{text-align:center;font-weight:bold;padding-top:1mm;border-right:1px solid}
+  aside,.azul,h2,.firma b,.asistencia label:first-child{background:#cbecf9}aside{text-align:center;font-weight:bold;padding-top:1mm;border-right:1px solid}
   .fila+.fila,h2+div,.texto+.fila,.firma+.fila{border-top:1px solid}.fila>*{padding:1mm .7mm;overflow-wrap:anywhere}.fila>*+*{border-left:1px solid}
   h2{margin:0;padding:.7mm;font-size:8pt}.valor,.oficial{text-align:center;align-content:center}.oficial{background:#fff0c0}
   .texto{padding:1mm;text-align:justify;min-height:8mm}.den{min-height:18mm}.datos{display:grid;grid-template-columns:42.5% 1fr}.datos>div{border-left:1px solid}.datos>b{padding:1mm}
-  .celda-nombre{display:grid;align-items:center;line-height:10pt;min-height:calc(20pt + 2mm)}
+  .celda-nombre{background:white;display:grid;align-items:center;line-height:10pt;min-height:calc(20pt + 2mm)}
   .celda-nombre>span{grid-area:1/1}.celda-nombre>[aria-hidden]{visibility:hidden}
   .asistencia{display:grid;grid-template-rows:1fr 1fr;align-items:stretch;padding:0}.asistencia label{align-content:center;text-align:right;padding-right:10%;font-size:7pt}.asistencia label+label{border-top:1px solid}
   input{margin:0;vertical-align:middle;width:10px;height:10px}.votos{align-items:stretch;text-align:center}
