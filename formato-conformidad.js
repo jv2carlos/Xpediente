@@ -29,7 +29,7 @@ function formatoConformidadBases(expediente, datos, comite) {
   article{border:1px solid}header{background:#61c9ed;text-align:center;position:relative;padding:1mm 0;font-weight:bold}
   h1{font-size:13pt;margin:0 5%}header p{font-size:12pt;margin:3mm 4% 2mm}header small{position:absolute;top:2mm;right:1mm;font-size:6pt}
   section,.fila{display:grid}section{grid-template-columns:5.6% 1fr;border-top:1px solid}section>div,.fila>*{min-width:0}
-  aside,.azul,h2,.firma b{background:#cbecf9}aside{text-align:center;font-weight:bold;padding-top:1mm;border-right:1px solid}
+  aside,.azul,h2,.firma b,.asistencia label:first-child,.fila:has(.asistencia label:first-child input:checked)>.celda-nombre{background:#cbecf9}aside{text-align:center;font-weight:bold;padding-top:1mm;border-right:1px solid}
   .fila+.fila,h2+div,.texto+.fila,.firma+.fila{border-top:1px solid}.fila>*{padding:1mm .7mm;overflow-wrap:anywhere}.fila>*+*{border-left:1px solid}
   h2{margin:0;padding:.7mm;font-size:8pt}.valor,.oficial{text-align:center;align-content:center}.oficial{background:#fff0c0}
   .texto{padding:1mm;text-align:justify;min-height:8mm}.den{min-height:18mm}.datos{display:grid;grid-template-columns:42.5% 1fr}.datos>div{border-left:1px solid}.datos>b{padding:1mm}
