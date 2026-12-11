@@ -2,7 +2,9 @@ function formatoConformidadBases(expediente, datos, comite) {
   return formatoActaEvaluadores(expediente, datos, comite, false);
 }
 
-function formatoActaEvaluadores(expediente, datos, comite, pliego) {
+function formatoActaEvaluadores(expediente, datos, comite, modelo) {
+  const pliego = modelo === 'pliego';
+  const noObjecion = modelo === 'no-objecion';
   const acta = datos.acta;
   const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const fecha = valor => valor ? esc(valor.slice(0,10).split('-').reverse().join('/')) : '';
@@ -10,10 +12,10 @@ function formatoActaEvaluadores(expediente, datos, comite, pliego) {
   const abreviatura = expediente.tipo_procedimiento_abr || '';
   const numero = String(expediente.nro_procedimiento ?? '').padStart(3,'0');
   const anio = expediente.anio_expediente || (datos.conformidad || expediente.fecha_recepcion || '').slice(0,4);
-  const informe = pliego ? [numero,anio,abreviatura,'APROB-PLIEGO',panel.entidad].filter(Boolean).join('-') : acta.numero || [numero,anio,abreviatura,'CONFORMIDAD-BASES',panel.entidad,codigo.split('-').pop()].filter(Boolean).join('-');
+  const informe = noObjecion ? [numero,anio,abreviatura,'SOLIC-NO OBJECION',panel.entidad,codigo.split('-').pop()].filter(Boolean).join('-') : pliego ? [numero,anio,abreviatura,'APROB-PLIEGO',panel.entidad].filter(Boolean).join('-') : acta.numero || [numero,anio,abreviatura,'CONFORMIDAD-BASES',panel.entidad,codigo.split('-').pop()].filter(Boolean).join('-');
   const cargos = ['Presidente','Primer miembro','Segundo miembro'];
   const rol = comite ? 'Comité' : 'Oficial de Compras';
-  const encabezado = pliego ? 'ACTA DE APROBACIÓN DEL PLIEGO DE ABSOLUCIÓN DE CONSULTAS Y OBSERVACIONES E INTEGRACIÓN DE BASES' : 'ACTA DE EVALUADORES DE CONFORMIDAD DE BASES';
+  const encabezado = noObjecion ? 'SOLICITUD AL ÁREA USUARIA DE NO OBJECIÓN' : pliego ? 'ACTA DE APROBACIÓN DEL PLIEGO DE ABSOLUCIÓN DE CONSULTAS Y OBSERVACIONES E INTEGRACIÓN DE BASES' : 'ACTA DE EVALUADORES DE CONFORMIDAD DE BASES';
   const seccion = (n,contenido) => `<section><aside>${n}</aside><div>${contenido}</div></section>`;
   const fila = (anchos,...celdas) => `<div class="fila" style="grid-template-columns:${anchos}">${celdas.join('')}</div>`;
   const etiqueta = t => '<b class="azul">'+t+'</b>';
@@ -28,6 +30,8 @@ function formatoActaEvaluadores(expediente, datos, comite, pliego) {
   const firma = (i,cargo) => `<div class="firma"><small id="firma-${i}">${esc(acta.titulares[i])}</small><b>NOMBRE Y FIRMA DEL ${cargo}</b></div>`;
   const firmas = comite ? firma(0,'PRESIDENTE')+fila('1fr 1fr',firma(1,'PRIMER MIEMBRO'),firma(2,'SEGUNDO MIEMBRO')) : firma(0,'OFICIAL DE COMPRAS');
   const votos = fila('1fr 1fr 1.5fr',...['Unanimidad','Mayoría','Fundamento del voto discrepante'].map(t=>'<label class="azul votos">'+t+' <input type="radio" name="voto"'+(t==='Unanimidad'?' checked':'')+'></label>'));
+  const cabecera = titulo => `<header><small>${esc(panel.iniciales)}</small><h1>${titulo}</h1><p>${esc(expediente.tipo_procedimiento)} N° ${esc(codigo.startsWith(abreviatura+'-')?codigo.slice(abreviatura.length+1):codigo)}</p></header>`;
+  const hojas = noObjecion && hojasNoObjecion({seccion,fila,etiqueta,valor,esc,fecha,expediente,acta,informe,rol,comite,miembros,firmas});
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${encabezado}</title><style>
   *{box-sizing:border-box}body{margin:0;background:#dae3eb;color:black;font:8pt Arial,sans-serif}
   .papel{width:210mm;min-height:297mm;margin:8px auto;background:white;padding:9mm 13mm 10mm 12mm;position:relative}
@@ -44,10 +48,11 @@ function formatoActaEvaluadores(expediente, datos, comite, pliego) {
   input{margin:0;vertical-align:middle;width:10px;height:10px}.votos{align-items:stretch;text-align:center}
   .firma{height:31mm;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:0}.firma small{font-size:6pt}.firma b{border-top:1px solid;font-size:8pt}
   .pliego .fila>.celda-nombre,.pliego .oficial,.pliego .firma{background:white}.pliego header{background:#93dbf3}.pliego header p{background:#cbecf9;margin:0;padding:2mm}.pliego h1{font-size:12pt}.pliego .den{min-height:14mm}.pliego .firma{height:23mm}.pliego .observacion{min-height:5mm;white-space:pre-wrap;padding:1mm}.pliego section{break-inside:avoid}.pliego [contenteditable]:focus{outline:1px solid #4780a3}
+  .no-objecion{font-size:9pt}.no-objecion h2{font-size:9pt}.no-objecion header p{margin-top:2mm}.no-objecion .datos{grid-template-columns:34% 1fr}.no-objecion .texto{padding:2mm;line-height:1.25}.no-objecion .den{min-height:19mm;align-content:center}.no-objecion .firma{height:22mm}.respuesta .firma{height:36mm}.respuesta .den{min-height:30mm}.respuesta .fila>*{padding:3mm 1mm}.no-objecion+.no-objecion{break-before:page}
   footer{position:absolute;bottom:3mm;left:0;width:100%;text-align:center}@page{size:A4 portrait;margin:0}
   @media print{*{print-color-adjust:exact}body{background:white}.papel{margin:0;min-height:296mm}.asistencia input:disabled{visibility:hidden}}
-  </style></head><body><main class="papel ${pliego?'pliego':''}"><article><header><small>${esc(panel.iniciales)}</small><h1>${encabezado}</h1><p>${esc(expediente.tipo_procedimiento)} N° ${esc(codigo.startsWith(abreviatura+'-')?codigo.slice(abreviatura.length+1):codigo)}</p></header>
-  ${pliego ? seccionesPliego({seccion,fila,etiqueta,valor,campo,esc,fecha,expediente,acta,informe,rol,miembros,votos,firmas}) : `
+  </style></head><body><main class="papel ${noObjecion?'pliego no-objecion':pliego?'pliego':''}"><article>${cabecera(encabezado)}
+  ${noObjecion ? hojas.primera : pliego ? seccionesPliego({seccion,fila,etiqueta,valor,campo,esc,fecha,expediente,acta,informe,rol,miembros,votos,firmas}) : `
   ${seccion(1,campo('NÚMERO DE ACTA',informe))}
   ${seccion(2,campo('FECHA',fecha(datos.conformidad)))}
   ${seccion(3,'<h2>SOBRE LA INFORMACIÓN GENERAL</h2><div class="texto">Se reunieron los evaluadores para dar la conformidad a las bases, encargado de la preparación, conducción y realización del procedimiento de selección:</div>'+fila('27.8% 1fr',etiqueta('DENOMINACIÓN DE LA CONVOCATORIA'),'<span class="den">'+esc(expediente.denominacion)+'</span>'))}
@@ -58,7 +63,8 @@ function formatoActaEvaluadores(expediente, datos, comite, pliego) {
   ${seccion(8,'<h2>SOBRE EL QUÓRUM Y LOS MIEMBROS PARTICIPANTES DE LA SESIÓN</h2><div class="texto">El quórum necesario que exige la normativa de contrataciones del Estado se logró con la presencia de los siguientes miembros:</div>'+miembros)}
   ${seccion(9,'<h2>SOBRE EL ACUERDO DE LOS EVALUADORES DE LAS BASES</h2><div class="texto">Los evaluadores o DEC según corresponda que después de haber elaborado las bases y que éste fue revisado por cada uno de los presentes, dan conformidad a las bases realizando la visación correspondiente, por lo que, en total libertad y conocimiento, se acuerda la elaboración de las bases y con ello, poder convocar el procedimiento de selección. El acuerdo adoptado fue por:</div>'+votos)}
   ${seccion(10,'<h2>BASE LEGAL</h2><div class="texto">Artículo 63. Requisitos para convocar un procedimiento de selección 63.1. Para convocar un procedimiento de selección se debe contar con el expediente de contratación aprobado y las bases del procedimiento de selección elaboradas por los evaluadores o la DEC, según corresponda.</div>')}
-  ${seccion(comite?11:12,firmas)}`}</article><footer>1 de 1</footer></main>
+  ${seccion(comite?11:12,firmas)}`}</article><footer>1 de ${noObjecion?2:1}</footer></main>
+  ${noObjecion ? `<main class="papel pliego no-objecion respuesta"><article>${cabecera("EMISIÓN DE LA NO OBJECIÓN A LAS MODIFICACIONES SEGÚN OBSERVACIONES")}${hojas.segunda}</article><footer>2 de 2</footer></main>` : ""}
   <script>document.addEventListener('change',event=>{const input=event.target;if(!input.hasAttribute('data-miembro'))return;input.closest('.fila').querySelector('.nombre').textContent=input.value;document.getElementById('firma-'+input.dataset.miembro).textContent=input.value;});</script></body></html>`;
-  return {titulo:(pliego?'Pliego absolutorio':'Conformidad de bases')+' · '+rol, html, informe};
+  return {titulo:(noObjecion?'No objeción':pliego?'Pliego absolutorio':'Conformidad de bases')+' · '+rol, html, informe};
 }

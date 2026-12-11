@@ -71,9 +71,15 @@
     $('pliego-aviso').showModal();
   }
   let cargandoPliego = false;
-  $('abrir-pliego').onclick = async () => {
+  $('abrir-pliego').onclick = () => abrirVista(false);
+  $('abrir-no-objecion').onclick = () => abrirVista(true);
+  async function abrirVista(noObjecion) {
     if (!actual || modo !== 'consulta' || ocupado || cargandoPliego) return;
     const expediente = actual;
+    const titulo = noObjecion ? 'No objeción' : 'Pliego absolutorio';
+    const actividad = noObjecion ? 'la solicitud de no objeción' : 'el pliego absolutorio';
+    const cargando = 'Cargando ' + actividad + '…';
+    $('pliego-aviso-titulo').textContent = titulo;
     const nombre = String(expediente.tipo_procedimiento || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
     const sigla = String(expediente.tipo_procedimiento_abr || '').trim().toUpperCase();
     if (['SIE','COMPRE'].includes(sigla) || /^(SUBASTA\b|COMPARACION\s+DE\s+PRECIOS\b)/.test(nombre)) {
@@ -81,25 +87,25 @@
       return;
     }
     cargandoPliego = true;
-    $('abrir-pliego').disabled = true;
-    $('estado').textContent = 'Cargando pliego absolutorio…';
+    $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = true;
+    $('estado').textContent = cargando;
     try {
       const {data,error} = await db.rpc('conformidad_bases',{token,registro:expediente.id});
       if (error) throw error;
       if (actual !== expediente || modo !== 'consulta') return;
       const tipo = String(data.acta.tipo || '').trim().toLocaleUpperCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
       if (!['COMITE','OFICIAL DE COMPRAS'].includes(tipo)) {
-        avisarPliego('Asigne un Comité u Oficial de Compras para abrir el pliego absolutorio.');
+        avisarPliego('Asigne un Comité u Oficial de Compras para abrir '+actividad+'.');
         return;
       }
-      const formato = formatoActaEvaluadores(expediente,data,tipo === 'COMITE',true);
+      const formato = formatoActaEvaluadores(expediente,data,tipo === 'COMITE',noObjecion ? 'no-objecion' : 'pliego');
       $('cert-previa').dispatchEvent(new CustomEvent('acta-bases',{detail:formato}));
       $('estado').textContent = '';
-    } catch { $('estado').textContent = 'No se pudo abrir el pliego absolutorio. Vuelva a intentarlo.'; }
+    } catch { $('estado').textContent = 'No se pudo abrir '+actividad+'. Vuelva a intentarlo.'; }
     finally {
       cargandoPliego = false;
-      $('abrir-pliego').disabled = !actual || modo !== 'consulta' || ocupado;
-      if ($('estado').textContent === 'Cargando pliego absolutorio…') $('estado').textContent = '';
+      $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = !actual || modo !== 'consulta' || ocupado;
+      if ($('estado').textContent === cargando) $('estado').textContent = '';
     }
   };
   $('bases-imprimir').onclick = () => {
