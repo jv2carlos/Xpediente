@@ -50,7 +50,7 @@ function controles() {
   const lectura=modo==='consulta';
   form.className=modo;
   $('abrir-tipos').disabled = $('abrir-nomen').disabled = modo !== 'nuevo' || ocupado;
-  $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = $('abrir-bases').disabled = $('abrir-aprobacion').disabled = $('abrir-evaluadores').disabled = $('abrir-cert').disabled = !lectura || !actual || ocupado;
+  $('abrir-derivacion').disabled = $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = $('abrir-bases').disabled = $('abrir-aprobacion').disabled = $('abrir-evaluadores').disabled = $('abrir-cert').disabled = !lectura || !actual || ocupado;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
     else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado'].includes(input.name);
@@ -61,16 +61,19 @@ function controles() {
   $('nuevo').disabled=!panel || !lectura || ocupado;
   $('guardar').textContent = modo === 'editar' ? 'Actualizar' : 'Guardar';
 }
-function codigoExpediente(r) {
+function numeroConvocatoria(r) {
   const convocatorias = ['PRIMERA', 'SEGUNDA', 'TERCERA', 'CUARTA', 'QUINTA', 'SEXTA', 'SETIMA', 'OCTAVA', 'NOVENA', 'DECIMA'];
   const nombre = String(r.convocatoria ?? '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('SEPTIMA', 'SETIMA');
   const orden = convocatorias.indexOf(nombre) + 1;
+  return orden || r.convocatoria;
+}
+function codigoExpediente(r) {
   const numero = r.nro_procedimiento == null ? '' : String(r.nro_procedimiento).padStart(3, '0');
   const anio = r.anio_expediente ?? String(r.fecha_recepcion || '').slice(0, 4);
   const tipo = String(r.tipo_evaluadores ?? '').trim().toLocaleUpperCase('es-PE');
   const sigla = tipo === 'OFICIAL DE COMPRAS' ? 'OC' : ['COMITÉ','COMITE'].includes(tipo) ? 'C' : '';
   const prefijo = sigla && String(r.nomenclatura ?? '').split('-')[0] !== sigla ? sigla : '';
-  return [r.tipo_procedimiento_abr, numero, anio, prefijo, r.nomenclatura, orden || r.convocatoria]
+  return [r.tipo_procedimiento_abr, numero, anio, prefijo, r.nomenclatura, numeroConvocatoria(r)]
     .filter(valor => valor != null && valor !== '').join('-') || 'Expediente ' + r.id;
 }
 function mostrar(r) {
