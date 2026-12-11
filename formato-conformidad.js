@@ -16,7 +16,7 @@ function formatoConformidadBases(expediente, datos, comite) {
   const valor = v => '<b class="valor">'+esc(v)+'</b>';
   const campo = (t,v) => fila('27.8% 1fr',etiqueta(t),valor(v));
   const miembros = comite ? cargos.map((cargo,i) => fila('17% 51% 32%',etiqueta(cargo),
-    '<span class="nombre">'+esc(acta.titulares[i])+'</span>',
+    `<div class="celda-nombre"><span class="nombre">${esc(acta.titulares[i])}</span><span aria-hidden="true">${esc(acta.titulares[i])}</span><span aria-hidden="true">${esc(acta.suplentes[i])}</span></div>`,
     '<div class="asistencia">'+['Titular','Suplente'].map((tipo,k)=>{
       const persona = (k ? acta.suplentes : acta.titulares)[i];
       return `<label>${tipo}: <input type="radio" name="asistencia-${i}" data-miembro="${i}" value="${esc(persona)}" ${!persona?'disabled':''} ${!k && persona?'checked':''}></label>`;
@@ -33,7 +33,9 @@ function formatoConformidadBases(expediente, datos, comite) {
   .fila+.fila,h2+div,.texto+.fila,.firma+.fila{border-top:1px solid}.fila>*{padding:1mm .7mm;overflow-wrap:anywhere}.fila>*+*{border-left:1px solid}
   h2{margin:0;padding:.7mm;font-size:8pt}.valor,.oficial{text-align:center;align-content:center}.oficial{background:#fff0c0}
   .texto{padding:1mm;text-align:justify;min-height:8mm}.den{min-height:18mm}.datos{display:grid;grid-template-columns:42.5% 1fr}.datos>div{border-left:1px solid}.datos>b{padding:1mm}
-  .asistencia{padding:0}.asistencia label{display:block;text-align:right;padding-right:10%;font-size:7pt}.asistencia label+label{border-top:1px solid}
+  .celda-nombre{display:grid;align-items:center;line-height:10pt;min-height:calc(20pt + 2mm)}
+  .celda-nombre>span{grid-area:1/1}.celda-nombre>[aria-hidden]{visibility:hidden}
+  .asistencia{display:grid;grid-template-rows:1fr 1fr;align-items:stretch;padding:0}.asistencia label{align-content:center;text-align:right;padding-right:10%;font-size:7pt}.asistencia label+label{border-top:1px solid}
   input{margin:0;vertical-align:middle;width:10px;height:10px}.votos{align-items:stretch;text-align:center}
   .firma{height:31mm;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:0}.firma small{font-size:6pt}.firma b{border-top:1px solid;font-size:8pt}
   footer{position:absolute;bottom:3mm;left:0;width:100%;text-align:center}@page{size:A4 portrait;margin:0}
