@@ -7,6 +7,9 @@
 .acciones-procedimiento button:nth-child(6){background:#c7edee}
 .acciones-procedimiento button:nth-child(7){background:#f8ebba}
 .acciones-procedimiento button:nth-child(8){background:#d9def9}
+.acciones-desierto{grid-column:1/-1;display:grid;grid-template-columns:subgrid;gap:inherit;margin-top:41px}
+.acciones-desierto button:first-child{background:#f6cbbf}
+.acciones-desierto button:last-child{background:#dfebbd}
 .acciones-procedimiento button:disabled{color:#485967;border-style:dashed}.pie{padding:8px 0}.pie output{display:block;min-height:27px}[hidden]{display:none!important}#estado{margin:4px 8px}@media(max-width:750px){main{margin:0}.layout{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,1fr)}header{gap:8px}.campos label,.pie label{min-width:110px}.botones{width:95px}}
 .campos select{font:inherit;color:#132538;background:white;border:1px solid #8298a1;padding:5px;min-width:0;width:100%}.campos select:disabled{opacity:1}form.nuevo .detalle{background:#ffca28}input[name="cuantia"],#cert-cuantia{text-align:center;font-variant-numeric:tabular-nums}.detalle>.campos:first-child label:first-child{flex:2.5;min-width:min(235px,100%)}
 
