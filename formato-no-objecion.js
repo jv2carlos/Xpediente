@@ -1,6 +1,6 @@
 function hojasNoObjecion({seccion, fila, etiqueta, valor, esc, fecha, expediente, fechaSolicitud, acta, informe, rol, comite, miembros, firmas}) {
   const hoy = new Intl.DateTimeFormat('es-PE', {timeZone:'America/Lima', day:'2-digit', month:'2-digit', year:'numeric'}).format(new Date());
-  const fechaEditable = (nombre, inicial = hoy) => '<b class="valor" contenteditable="plaintext-only" aria-label="'+nombre+'">'+inicial+'</b>';
+  const fechaEditable = (nombre, inicial = '') => '<b class="valor" contenteditable="plaintext-only" aria-label="'+nombre+'">'+inicial+'</b>';
   const documento = filas => '<div class="datos">'+etiqueta('DATOS DEL DOCUMENTO')+'<div>'+filas.map(([nombre,contenido]) => fila('32% 1fr',etiqueta(nombre),contenido)).join('')+'</div></div>';
   const denominacion = fila('34% 1fr',etiqueta('DENOMINACIÓN DE LA CONVOCATORIA'),'<div class="den">'+esc(expediente.denominacion)+'</div>');
   const texto = (titulo,contenido) => '<h2>'+titulo+'</h2><div class="texto">'+contenido+'</div>';
