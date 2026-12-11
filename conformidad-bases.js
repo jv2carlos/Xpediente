@@ -66,6 +66,32 @@
       aviso.textContent = error.code === '40001' ? 'El expediente cambió. Cierre y vuelva a abrir para editar la versión actual.' : 'No se pudieron guardar las fechas.';
     } finally { esperando = false; controles(); }
   };
+  let cargandoPliego = false;
+  $('abrir-pliego').onclick = async () => {
+    if (!actual || modo !== 'consulta' || ocupado || cargandoPliego) return;
+    const expediente = actual;
+    cargandoPliego = true;
+    $('abrir-pliego').disabled = true;
+    $('estado').textContent = 'Cargando pliego absolutorio…';
+    try {
+      const {data,error} = await db.rpc('conformidad_bases',{token,registro:expediente.id});
+      if (error) throw error;
+      if (actual !== expediente || modo !== 'consulta') return;
+      const tipo = String(data.acta.tipo || '').trim().toLocaleUpperCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      if (!['COMITE','OFICIAL DE COMPRAS'].includes(tipo)) {
+        $('estado').textContent = 'Asigne un Comité u Oficial de Compras para abrir el pliego absolutorio.';
+        return;
+      }
+      const formato = formatoActaEvaluadores(expediente,data,tipo === 'COMITE',true);
+      $('cert-previa').dispatchEvent(new CustomEvent('acta-bases',{detail:formato}));
+      $('estado').textContent = '';
+    } catch { $('estado').textContent = 'No se pudo abrir el pliego absolutorio. Vuelva a intentarlo.'; }
+    finally {
+      cargandoPliego = false;
+      $('abrir-pliego').disabled = !actual || modo !== 'consulta' || ocupado;
+      if ($('estado').textContent === 'Cargando pliego absolutorio…') $('estado').textContent = '';
+    }
+  };
   $('bases-imprimir').onclick = () => {
     if (!datos?.acta || editando || esperando || actual?.id !== registro) return;
     const tipo = String(datos.acta.tipo || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
