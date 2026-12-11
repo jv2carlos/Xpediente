@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./confirmar-guardado.css">
   <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./sesion.js?v=111"></script>
+  <script defer src="./sesion.js?v=112"></script>
 </head>
 <body class="inicio">
   <section id="bienvenida" aria-labelledby="titulo-bienvenida">
@@ -19,8 +19,7 @@
     <button id="buscar-usuario" class="portada-icono" type="button" aria-label="Gestionar usuarios" title="Gestionar usuarios"><span>Usuarios</span></button>
     <form id="elegir-entidad">
       <label for="filtro-entidad">Ingrese su entidad</label>
-      <input id="filtro-entidad" list="lista-entidades" placeholder="Busque por nombre o RUC" autocomplete="off" required disabled>
-      <datalist id="lista-entidades"></datalist>
+      <select id="filtro-entidad" autocomplete="off" required disabled><option value=""></option></select>
       <button id="aceptar-entidad" type="submit" disabled aria-label="Aceptar"><span>Aceptar</span></button>
     </form>
     <p id="estado-bienvenida" role="status">Cargando entidades…</p>

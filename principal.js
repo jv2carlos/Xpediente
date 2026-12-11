@@ -195,7 +195,9 @@ $('salir').onclick=async()=>{
   salir();
 };
 controles();
-cargar().catch(()=>{$('estado').textContent='No se pudo cargar el formulario. Recargue la página.';});
+cargar().then(() => {
+  $('filas').querySelector('.elegida')?.focus({preventScroll:true});
+}).catch(()=>{$('estado').textContent='No se pudo cargar el formulario. Recargue la página.';});
 const altaNomen = $('alta-nomen');
 const entidadNomen = $('entidad-nomen');
 const nombreNomen = $('nombre-nomen');

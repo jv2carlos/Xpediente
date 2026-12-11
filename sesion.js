@@ -113,30 +113,25 @@ async function iniciar() {
   const bienvenida = get('bienvenida');
   const ventana = get('ventana');
   const filtro = get('filtro-entidad');
-  const opciones = get('lista-entidades');
   const aviso = get('estado-bienvenida');
   const rotulo = item => item.nombre_entidad + ' · ' + item.ruc;
   let catalogo = [];
   cliente.rpc('catalogo_entidades_acceso').then(({data,error}) => {
     if (error) throw error;
     catalogo = data || [];
-    opciones.replaceChildren(...catalogo.map(item => new Option(rotulo(item))));
+    filtro.replaceChildren(new Option('', '', true, true), ...catalogo.map(item => new Option(rotulo(item), item.ruc)));
     filtro.disabled = get('aceptar-entidad').disabled = !catalogo.length;
     aviso.textContent = catalogo.length ? '' : 'Aún no hay entidades registradas.';
   }).catch(() => { aviso.textContent = 'No se pudo cargar el catálogo. Recargue la página.'; });
   filtro.oninput = () => filtro.setCustomValidity('');
   get('elegir-entidad').onsubmit = evento => {
     evento.preventDefault();
-    const texto = filtro.value.trim().toLocaleLowerCase('es');
-    const exacta = catalogo.find(item => rotulo(item).toLocaleLowerCase('es') === texto || item.ruc === texto);
-    const coincidencias = texto ? catalogo.filter(item => rotulo(item).toLocaleLowerCase('es').includes(texto)) : [];
-    const elegida = exacta || (coincidencias.length === 1 ? coincidencias[0] : null);
+    const elegida = catalogo.find(item => String(item.ruc) === filtro.value);
     if (!elegida) {
       filtro.setCustomValidity('Seleccione una entidad de la lista.');
       filtro.reportValidity();
       return;
     }
-    filtro.value = rotulo(elegida);
     get('ruc').value = elegida.ruc;
     get('entidad-elegida').textContent = rotulo(elegida);
     bienvenida.hidden = true;
@@ -144,14 +139,20 @@ async function iniciar() {
     get('cambiar-entidad').focus();
     filtrarDirectorio(elegida.ruc);
   };
-  get('cambiar-entidad').onclick = () => {
+  function volverABienvenida() {
     filtrarDirectorio('');
     ventana.hidden = true;
     bienvenida.hidden = false;
     get('ruc').value = '';
+    filtro.value = '';
+    filtro.setCustomValidity('');
+    get('entidad-elegida').textContent = '';
     filtro.focus();
-    filtro.select();
-  };
+  }
+  get('cambiar-entidad').onclick = volverABienvenida;
+  window.addEventListener('pageshow', evento => {
+    if (evento.persisted) volverABienvenida();
+  });
   const usuarioEntrada = get('correo');
   let filaActiva = null;
   function quitarSeleccion() {
@@ -228,6 +229,7 @@ async function iniciar() {
   let pendiente = null;
   const abrirPrincipal = token => {
     sessionStorage.setItem('xped-perfil', token);
+    volverABienvenida();
     location.assign(paginaPrincipal());
   };
   cambio.onclose = () => { pendiente = null; formCambio.reset(); };
