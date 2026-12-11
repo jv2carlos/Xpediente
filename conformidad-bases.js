@@ -66,10 +66,20 @@
       aviso.textContent = error.code === '40001' ? 'El expediente cambió. Cierre y vuelva a abrir para editar la versión actual.' : 'No se pudieron guardar las fechas.';
     } finally { esperando = false; controles(); }
   };
+  function avisarPliego(mensaje) {
+    $('pliego-mensaje').textContent = mensaje;
+    $('pliego-aviso').showModal();
+  }
   let cargandoPliego = false;
   $('abrir-pliego').onclick = async () => {
     if (!actual || modo !== 'consulta' || ocupado || cargandoPliego) return;
     const expediente = actual;
+    const nombre = String(expediente.tipo_procedimiento || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
+    const sigla = String(expediente.tipo_procedimiento_abr || '').trim().toUpperCase();
+    if (['SIE','COMPRE'].includes(sigla) || /^(SUBASTA\b|COMPARACION\s+DE\s+PRECIOS\b)/.test(nombre)) {
+      avisarPliego('Procedimiento de selección no contempla esta actividad');
+      return;
+    }
     cargandoPliego = true;
     $('abrir-pliego').disabled = true;
     $('estado').textContent = 'Cargando pliego absolutorio…';
@@ -79,7 +89,7 @@
       if (actual !== expediente || modo !== 'consulta') return;
       const tipo = String(data.acta.tipo || '').trim().toLocaleUpperCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
       if (!['COMITE','OFICIAL DE COMPRAS'].includes(tipo)) {
-        $('estado').textContent = 'Asigne un Comité u Oficial de Compras para abrir el pliego absolutorio.';
+        avisarPliego('Asigne un Comité u Oficial de Compras para abrir el pliego absolutorio.');
         return;
       }
       const formato = formatoActaEvaluadores(expediente,data,tipo === 'COMITE',true);
