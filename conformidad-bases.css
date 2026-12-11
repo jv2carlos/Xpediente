@@ -7,7 +7,7 @@
 #bases-cerrar{background:#b82030;color:white;padding:4px 10px}
 .bases-resumen{background:#ffb4cf;border:1px solid;border-radius:12px;margin:4px 0;padding:7px;font-size:11px}
 .bases-resumen strong{display:block;margin-bottom:5px}.bases-resumen p{margin:2px 0 4px;padding:4px;background:#f1f3f3;border:1px solid #aaa;min-height:20px;overflow-wrap:anywhere}
-.bases-fila>div{flex:1;min-width:0}.bases-fila>div:first-child{flex:2}#bases-cuantia{text-align:right}
+.bases-fila>div{flex:1;min-width:0}.bases-fila>div:first-child{flex:2}#bases-cuantia{text-align:center}
 #bases-form{display:grid;grid-template-columns:1fr 105px;gap:4px}
 .bases-fechas,.bases-acciones{border:1px solid #203743;border-radius:14px}
 .bases-fechas{background:#94def2;display:grid;grid-template-columns:1fr 1fr;min-height:170px}

@@ -24,7 +24,7 @@
   }
 
   let datos, registro, editando = false, esperando = false;
-  const aviso = $('ap-aviso'), confirmar = $('ap-confirmar');
+  const aviso = $('ap-aviso');
   const listas = ['segmentacion','pagos','dependencia','nomenclatura'];
   function controles() {
     editables.disabled = !editando || esperando;
@@ -77,15 +77,11 @@
   }
   $('ap-cerrar').onclick = cerrar;
   dialogo.oncancel = evento => { evento.preventDefault(); cerrar(); };
-  form.onsubmit = evento => {
+  form.onsubmit = async evento => {
     evento.preventDefault();
     if (!editando || esperando) return;
     for (const campo of [campos.numero,campos.designacion,campos.clasificador_gasto]) campo.value = campo.value.trim();
     if (!form.reportValidity()) return;
-    confirmar.returnValue = ''; confirmar.showModal();
-  };
-  confirmar.onclose = async () => {
-    if (confirmar.returnValue !== 'si' || esperando || !editando) return;
     const ficha = Object.fromEntries(new FormData(form));
     ficha.designacion = ficha.designacion.toUpperCase();
     esperando = true; controles();

@@ -44,7 +44,7 @@ ${fila('DEPENDENCIA QUE SOLICITA',escapar(solicitud.solicitante),'valor')}
 ${fila('DENOMINACIÓN DE LA CONVOCATORIA',den,'descripcion')}
 ${fila('OBJETO DE LA SOLICITUD','Emisión de la certificación del crédito presupuestario para: '+den,'objeto')}
 <tr class="grupo moneda"><th rowspan="2" class="num">${++numeral}</th><th rowspan="2" class="rotulo">CUANTÍA DE LA CONTRATACIÓN</th><td class="lila">MONEDA</td><td class="lila derecha">Soles</td><td class="centro">◉</td><td class="lila derecha">Dólares</td><td class="centro">○</td><td class="lila derecha">Otra:</td><td colspan="2" class="centro">○</td></tr>
-<tr><td class="lila">CUANTÍA</td><td colspan="7" class="importe">${cuantia}</td></tr>
+<tr><td class="lila">CUANTÍA</td><td colspan="7" class="importe centro">${cuantia}</td></tr>
 <tr class="grupo"><th rowspan="2" class="num">${++numeral}</th><th colspan="9" class="lila centro tipo">TIPO DE PROCEDIMIENTO DE SELECCIÓN</th></tr>
 <tr><th colspan="9" class="centro procedimiento">${tipo}</th></tr>
 ${fila('DENOMINACIÓN DEL ÁREA USUARIA',den,'descripcion')}

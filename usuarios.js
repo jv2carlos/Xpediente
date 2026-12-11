@@ -124,7 +124,7 @@ async function modificar(eliminar = false) {
       const chequeo=await cliente.rpc('usuario_con_datos',{token:tokenAlta,perfil:actual.id});
       if (chequeo.error) throw chequeo.error;
       if (chequeo.data) {mensaje.textContent='No se puede eliminar al usuario porque tiene registros en la tabla Datos.';return;}
-      if (!window.confirm('¿Eliminar el perfil de '+actual.nombre_usuario+'?')) return;
+      if (!await confirmarEliminacion(actual.nombre_usuario)) return;
     }
     if (altaLimitada && actual) {
       const {error}=await cliente.rpc('modificar_ficha_usuario',{
@@ -262,7 +262,7 @@ filtro.addEventListener('change', async () => {
 qs('nuevo-usuario').addEventListener('click', () => { seleccionar(null, 'nuevo'); dni.focus(); });
 qs('actualizar-usuario').addEventListener('click', () => {
   if (ocupado || !actual) return;
-  if (modo === 'editar') { void modificar(); return; }
+  if (modo === 'editar') { form.requestSubmit(); return; }
   modo = 'editar';
   controles();
   nombre.focus();

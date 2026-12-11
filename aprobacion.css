@@ -40,15 +40,13 @@
 @media(max-width:640px){#ap-form {display:block;}.ap-antecedentes,.ap-documento,.ap-criterios {grid-template-columns:repeat(2,minmax(0,1fr));}.ap-antecedentes {margin:5px 0;}.ap-acciones {display:flex;flex-wrap:wrap;margin-top:6px;}.ap-documento label:nth-child(2){grid-column:span 2;grid-row:2;}}
 
 #ap-aviso:empty{display:none}
-#ap-confirmar{border:2px solid #31596b;background:#e6f3f8;color:#12304a}
-#ap-confirmar::backdrop{background:#10263870}
 @media print{
  body:has(#aprobacion[open]) > :not(#aprobacion){display:none!important}
  #aprobacion[open]{display:block;position:static;width:100%;max-height:none;overflow:visible}
  #aprobacion button,#ap-aviso,.ap-acciones{display:none!important}
  #ap-form{grid-template-columns:1fr}
 }
-#ap-form .ap-resumen [name=cuantia]{text-align:right}
+#ap-form .ap-resumen [name=cuantia]{text-align:center}
 .ap-antecedentes{grid-template-columns:1.05fr 1fr;gap:0;padding:0}
 .ap-antecedentes section{box-sizing:border-box;max-width:none;padding:9px}
 .ap-antecedentes .ap-presupuesto{display:grid;grid-template-columns:.9fr 1.05fr 1.05fr;gap:3px;align-items:center;border-right:1px solid #bd5969}

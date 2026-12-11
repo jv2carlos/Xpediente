@@ -177,14 +177,6 @@ form.onsubmit=async event=>{
   ficha.cuantia=numeroCuantia(importe.value);
   if(ficha.cuantia===null){importe.setCustomValidity('Ingrese una cuantía con hasta dos decimales.');importe.reportValidity();return;}
   ficha.tipo_procedimiento_abr=panel.tipos?.[ficha.tipo_procedimiento] || (actual?.tipo_procedimiento===ficha.tipo_procedimiento?actual.tipo_procedimiento_abr:null);
-  if (modo === 'nuevo') {
-    const dialogo = $('confirmar-alta');
-    if (dialogo.open) return;
-    dialogo.returnValue = 'cancelar';
-    const respuesta = new Promise(resolve => dialogo.addEventListener('close', () => resolve(dialogo.returnValue), {once:true}));
-    dialogo.showModal();
-    if (await respuesta !== 'guardar') return;
-  }
   ocupado=true;controles();let guardado=false;
   try {
     const {data,error}=await db.rpc('guardar_procedimiento',{token,ficha,registro:modo==='editar'?actual.id:null,version_leida:modo==='editar'?actual.version_ficha:null,solicitud:modo==='nuevo'?solicitud:null});
@@ -345,6 +337,9 @@ $('nomen-editar').onclick = () => {
   accionNomen='editar'; controlesNomen(); nombreNomen.focus();
 };
 $('form-nomen').onsubmit = e => { e.preventDefault(); if (accionNomen !== 'consulta') gestionarNomen(accionNomen); };
-$('nomen-eliminar').onclick = () => { if (fichaNomen && confirm('¿Eliminar «'+fichaNomen.nombre+'» de esta entidad?')) gestionarNomen('eliminar'); };
+  $('nomen-eliminar').onclick = async () => {
+    const registro = fichaNomen;
+    if (registro && await confirmarEliminacion(registro.nombre) && fichaNomen === registro) gestionarNomen('eliminar');
+  };
 $('volver-nomen').onclick = () => altaNomen.close();
 altaNomen.oncancel = e => { if (cargandoNomen) e.preventDefault(); };

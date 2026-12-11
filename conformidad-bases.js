@@ -50,7 +50,7 @@
   };
   $('bases-form').onsubmit = async evento => {
     evento.preventDefault();
-    if (!editando || esperando || !confirm('¿Desea guardar las fechas de este expediente?')) return;
+    if (!editando || esperando) return;
     esperando = true;
     controles();
     try {

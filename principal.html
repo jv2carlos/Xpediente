@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Página principal · Xped-X</title>
-  <link rel="stylesheet" href="./principal.css?v=78">
+  <link rel="stylesheet" href="./principal.css?v=79">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./confirmar-guardado.css">
+  <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./principal.js?v=80"></script>
+  <script defer src="./principal.js?v=81"></script>
   <link rel="stylesheet" href="./certificacion.css?v=36">
-  <script defer src="./formato-certificacion.js?v=81"></script>
-  <script defer src="./certificacion.js?v=112"></script>
-<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=108"></script><link rel='stylesheet' href='./aprobacion.css?v=8'><link rel='stylesheet' href='./formato-aprobacion.css?v=14'><script defer src='./formato-aprobacion.js?v=17'></script><script defer src='./aprobacion.js?v=10'></script><link rel="stylesheet" href="./conformidad-bases.css"><script defer src="./formato-conformidad.js"></script><script defer src="./conformidad-bases.js?v=2"></script></head>
+  <script defer src="./formato-certificacion.js?v=82"></script>
+  <script defer src="./certificacion.js?v=113"></script>
+<link rel="stylesheet" href="./evaluadores.css?v=109"><script defer src="./evaluadores.js?v=109"></script><link rel='stylesheet' href='./aprobacion.css?v=9'><link rel='stylesheet' href='./formato-aprobacion.css?v=15'><script defer src='./formato-aprobacion.js?v=18'></script><script defer src='./aprobacion.js?v=11'></script><link rel="stylesheet" href="./conformidad-bases.css?v=2"><script defer src="./formato-conformidad.js"></script><script defer src="./conformidad-bases.js?v=3"></script></head>
 <body><main><header><h1>PROCEDIMIENTOS DE SELECCIÓN</h1><div id="identidad"></div><button id="salir">Salir</button></header>
 <div class="layout"><section><div class="busqueda"><b>Buscar por</b><label><input type="radio" name="buscar" value="nro_procedimiento" >Nro. Proc.</label><label><input type="radio" name="buscar" value="denominacion" checked>Denominación</label><label><input type="radio" name="buscar" value="meta" >Meta</label><label><input type="radio" name="buscar" value="nro_rq" >Nro. Req/Pedido/Exped.</label><input id="consulta" type="search" aria-label="Buscar procedimientos"><span class="cuenta-registros" role="status">Nro de Registros: <span id="total-registros">0</span></span></div>
 <div class="tabla"><table><thead><tr><th>Tipo</th><th>Nro. Proc.</th><th>Convocatoria</th><th>Denominación</th><th>Cuantía</th><th>Objeto</th><th>Nro. RQ</th><th>Meta</th></tr></thead><tbody id="filas"></tbody></table></div>
 <h2 id="codigo">Seleccione un procedimiento</h2>
-<form id="ficha"><div class="detalle"><div class="campos"><div class="campo-nomen campo-tipo"><label for="tipos">Tipo de procedimiento</label><div><select name="tipo_procedimiento" id="tipos" required></select><button id="abrir-tipos" type="button" aria-label="Gestionar tipos de procedimiento" disabled>…</button></div></div><label>Objeto<select name="objeto_contractual" id="objetos" required></select></label><label>Fuente financ.<select name="fuente_f" id="fuentes" required></select></label><div class="campo-nomen"><label for="nomenclaturas">Nomenclatura</label><div><select name="nomenclatura" id="nomenclaturas" required></select><button type="button" id="abrir-nomen" aria-label="Crear nomenclatura del procedimiento" disabled>…</button></div></div><label>Convocatoria<select name="convocatoria" id="convocatorias" required></select></label><label>Cuantía<input name="cuantia" type="text" inputmode="decimal" required></label></div>
+<form data-confirmar-guardado id="ficha"><div class="detalle"><div class="campos"><div class="campo-nomen campo-tipo"><label for="tipos">Tipo de procedimiento</label><div><select name="tipo_procedimiento" id="tipos" required></select><button id="abrir-tipos" type="button" aria-label="Gestionar tipos de procedimiento" disabled>…</button></div></div><label>Objeto<select name="objeto_contractual" id="objetos" required></select></label><label>Fuente financ.<select name="fuente_f" id="fuentes" required></select></label><div class="campo-nomen"><label for="nomenclaturas">Nomenclatura</label><div><select name="nomenclatura" id="nomenclaturas" required></select><button type="button" id="abrir-nomen" aria-label="Crear nomenclatura del procedimiento" disabled>…</button></div></div><label>Convocatoria<select name="convocatoria" id="convocatorias" required></select></label><label>Cuantía<input name="cuantia" type="text" inputmode="decimal" required></label></div>
 <div class="centro"><label class="denom">Denominación<textarea name="denominacion" required></textarea></label><div class="botones"><button type="button" id="nuevo">Nuevo</button><button id="guardar" disabled>Guardar</button><button type="button" id="editar" disabled>Editar</button></div></div>
 <div class="campos"><label>Nro. Req/Pedido/Exped.<input name="nro_rq" required></label><label>Plazo de entrega<input name="plazo_entrega" type="number" required></label><label>Fecha recepción<input name="fecha_recepcion" type="date" required></label><label>Meta<input name="meta" required></label><label>Nro. Ref. PAC<input name="nro_ref_pac" required></label><label>Programado PAC<select name="req_prog_pac" id="pac" required></select></label></div></div><div class="pie"><div class="estado-seleccion" role="group" aria-label="Estado del procedimiento de selección"><label>Estado del procedimiento de selección<input name="etapa_seleccion" readonly placeholder="REGISTRADO al guardar"></label><label>Fecha de estado<input name="fecha_estado" type="date" readonly></label></div><label class="id-registro">Id<output id="registro"></output></label></div></form>
 <p id="estado" role="status"></p></section><aside aria-label="Documentos del procedimiento"><button id="abrir-cert" disabled>Certificación</button><button id="abrir-evaluadores" disabled>Evaluadores</button><button type="button" id="abrir-aprobacion" disabled>Solicitud aprobación expediente</button><button type="button" id="abrir-bases" disabled>Conformidad de bases</button><button disabled title="Pendiente de implementar">Pliego absolutorio</button><button disabled title="Pendiente de implementar">No objeción</button><button disabled title="Pendiente de implementar">Informe desierto</button><button disabled title="Pendiente de implementar">Consentir</button></aside></div>
@@ -24,7 +26,7 @@
 <dialog id="aprobacion" aria-labelledby="ap-titulo">
   <h2 id="ap-titulo">SOLICITUD Y APROBACIÓN DE EXPEDIENTE DE CONTRATACIÓN</h2>
   <div class="ap-barra"><strong id="ap-codigo"></strong><small id="ap-modo">Solo lectura</small><button type="button" id="ap-cerrar">Cerrar</button></div>
-  <form id="ap-form">
+  <form data-confirmar-guardado id="ap-form">
     <section class="ap-exp"><h3>DATOS DEL EXPEDIENTE</h3>
       <label>Denominación<textarea name="denominacion" readonly></textarea></label>
       <div class="ap-resumen"><label>Cuantía<input name="cuantia" readonly></label><label>Plazo de entrega<input name="plazo_entrega" readonly></label><label>Objeto<input name="objeto_contractual" readonly></label></div>
@@ -52,7 +54,7 @@
     </fieldset>
     <div class="ap-acciones"><button type="button" id="ap-nuevo">Nuevo</button><button type="submit" id="ap-guardar" disabled>Guardar</button><button type="button" id="ap-editar" disabled>Editar</button><button type="button" id="ap-imprimir" disabled>Imprimir</button><button type="button" class="ap-anexo" id="ap-anexo" disabled>Anexo 02</button></div>
   </form><p id="ap-aviso" role="status"></p>
-</dialog><dialog id="ap-confirmar" aria-labelledby="ap-pregunta"><form method="dialog"><h3 id="ap-pregunta">¿Desea guardar la solicitud del expediente?</h3><button value="no" autofocus>Volver</button> <button value="si">Sí, guardar</button></form></dialog>
+</dialog>
 <dialog id="alta-nomen" aria-labelledby="titulo-nomen">
   <div class="nomen-barra">Nomenclaturas</div>
   <div class="nomen-cabecera"><h2 id="titulo-nomen">Relación de nomenclaturas</h2><button type="button" id="volver-nomen">Cerrar</button></div>
@@ -61,7 +63,7 @@
       <div class="nomen-grid"><table aria-label="Nomenclaturas de la entidad"><thead><tr><th scope="col">Nomenclatura</th></tr></thead><tbody id="nomen-filas"></tbody></table></div>
       <div class="nomen-pie"><span id="nomen-total"></span><button type="button" id="nomen-nuevo">+ Nuevo</button></div>
     </section>
-    <form id="form-nomen"><label for="nombre-nomen">Nomenclatura</label><input id="nombre-nomen" required maxlength="150" autocomplete="off" disabled>
+    <form data-confirmar-guardado id="form-nomen"><label for="nombre-nomen">Nomenclatura</label><input id="nombre-nomen" required maxlength="150" autocomplete="off" disabled>
       <div id="extras-tipo" hidden><label for="abr-tipo">Abreviatura</label><input id="abr-tipo" maxlength="255" required disabled><label for="contador-tipo">Correlativo actual</label><input id="contador-tipo" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="10" required disabled></div>
       <div class="nomen-acciones"><button type="submit" id="nomen-guardar" disabled>Guardar</button><button type="button" id="nomen-editar" disabled>Editar</button><button type="button" id="nomen-eliminar" disabled>Eliminar</button></div>
     </form>
@@ -75,7 +77,7 @@
       <label>Denominación<textarea id="cert-den" readonly></textarea></label>
       <div class="cert-resumen"><label>Cuantía<input id="cert-cuantia" readonly></label><label>Plazo de entrega<input id="cert-plazo" readonly></label><label>Objeto<input id="cert-objeto" readonly></label></div>
     </section>
-    <form id="cert-form"><div class="cert-datos"><h3>DATOS DE LA SOLICITUD</h3>
+    <form data-confirmar-guardado id="cert-form"><div class="cert-datos"><h3>DATOS DE LA SOLICITUD</h3>
       <div class="cert-fila"><label>Número de Documento<input name="informe" required></label>
       <label>Nomenclatura<span class="cert-combo"><select name="nomenclatura" aria-label="Nomenclatura" required></select><button type="button" data-lista="nomenclatura" aria-label="Crear nomenclatura">…</button></span></label>
       <label>Fecha<input type="date" name="fecha" required></label></div>
@@ -94,7 +96,7 @@
 </dialog>
 <dialog id="cert-opciones" aria-labelledby="cert-lista-titulo">
   <h3 id="cert-lista-titulo"></h3>
-  <form id="cert-alta"><label>Entidad<select id="cert-alta-entidad" required></select></label>
+  <form data-confirmar-guardado id="cert-alta"><label>Entidad<select id="cert-alta-entidad" required></select></label>
     <div class="catalogo-grid"><table aria-label="Registros de la entidad"><thead><tr><th id="catalogo-columna" scope="col">Nombre</th></tr></thead><tbody id="catalogo-filas"></tbody></table></div>
     <label><span id="cert-alta-etiqueta"></span><input id="cert-alta-nombre" required maxlength="500"></label>
     <p id="cert-alta-aviso" role="status"></p>
@@ -126,37 +128,30 @@
   <p id="aviso-selector-evaluador" role="status"></p>
 </dialog>
 <dialog id="confirmar-deshacer-evaluador" aria-labelledby="titulo-deshacer-evaluador" aria-describedby="advertencia-deshacer-evaluador">
-  <h3 id="titulo-deshacer-evaluador">¿Eliminar los datos del evaluador?</h3>
+  <h3 id="titulo-deshacer-evaluador">¿Está seguro de eliminar los datos del evaluador?</h3>
   <strong id="codigo-deshacer-evaluador"></strong>
   <p id="advertencia-deshacer-evaluador">Se eliminarán las solicitudes de Oficial de Compras y Comité (DEC y AU), la designación, los integrantes y el tipo de evaluador de este expediente. Esta acción es permanente.</p>
   <p id="aviso-deshacer-evaluador" role="status"></p>
-  <button type="button" id="cancelar-deshacer-evaluador" autofocus>Cancelar</button>
-  <button type="button" id="aceptar-deshacer-evaluador" disabled>Sí, eliminar datos</button>
+  <button type="button" id="cancelar-deshacer-evaluador" autofocus>No</button>
+  <button type="button" id="aceptar-deshacer-evaluador" disabled>Sí</button>
 </dialog>
 <dialog id="evaluadores" aria-label="Evaluadores del expediente">
 <div class="ev-top"><strong id="ev-codigo"></strong><small id="ev-modo"></small><button type="button" id="ev-cerrar">Cerrar</button></div>
 <label class="ev-denominacion">Denominación<textarea id="ev-den" readonly></textarea></label>
-<form id="ev-propuesta"><section class="ev-box"><h3>SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ</h3><div class="ev-body"><div><div class="ev-field"><label>Documento N°<input name="oficio" inputmode="numeric" pattern="[0-9]+" maxlength="100" required readonly></label></div><div class="ev-field"><label>NOMENCLATURA<select name="nomenclatura" required disabled></select></label><button type="button" data-catalogo="nomenclatura" aria-label="Seleccionar nomenclatura del oficio">…</button></div>
+<form data-confirmar-guardado id="ev-propuesta"><section class="ev-box"><h3>SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ</h3><div class="ev-body"><div><div class="ev-field"><label>Documento N°<input name="oficio" inputmode="numeric" pattern="[0-9]+" maxlength="100" required readonly></label></div><div class="ev-field"><label>NOMENCLATURA<select name="nomenclatura" required disabled></select></label><button type="button" data-catalogo="nomenclatura" aria-label="Seleccionar nomenclatura del oficio">…</button></div>
 <div class="ev-field"><label>REFERENCIA:<input required name="referencia" placeholder="REQ/PEDIDO/EXPED: NÚMERO" maxlength="300"  readonly></label></div>
 <div class="ev-field"><label>Fecha<input required name="fecha" type="date"  readonly></label></div>
 <div class="ev-field"><label>DEPENDENCIA DESTINO<select name="destino" required disabled></select></label><button type="button" data-catalogo="destino" aria-label="Seleccionar dependencia">…</button></div>
 <div class="ev-field"><label>DEPENDENCIA ORIGEN<select name="solicitante" required disabled></select></label><button type="button" data-catalogo="solicitante" aria-label="Seleccionar dependencia">…</button></div></div><div class="ev-side"><div class="ev-actions"><button type="button" data-new>Nuevo</button><button type="button" data-edit>Editar</button><button type="button" data-cancel>Cancelar</button><button type="button" data-print>Imprimir</button></div><div class="ev-nomen-conformacion"><div class="ev-comite-botones"><button type="button" data-team>Comité</button><button type="button" data-anexo>Anexo 03</button></div><div><select id="ev-nomen-conformacion" aria-label="Nomenclatura Comité" name="conformacion"></select><button type="button" data-catalogo="conformacion" aria-label="Gestionar nomenclaturas de conformación">…</button></div></div></div></div></section>
 <section class="ev-box"><h3>PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD - DEC</h3><table class="ev-grid"><colgroup><col style="width:33%"><col style="width:31%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th></th><th>INTEGRANTE</th><th>N° DNI</th><th>DEPENDENCIA</th></tr></thead><tbody><tr><th scope="row">Presidente titular:</th><td><input required name="integrante_0" aria-label="Presidente titular, integrante" maxlength="200" readonly></td><td><input required name="dni_0" aria-label="Presidente titular, dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" readonly></td><td><input required name="dependencia_0" aria-label="Presidente titular, dependencia" maxlength="200" readonly></td></tr><tr><th scope="row">Presidente suplente:</th><td><input required name="integrante_1" aria-label="Presidente suplente, integrante" maxlength="200" readonly></td><td><input required name="dni_1" aria-label="Presidente suplente, dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" readonly></td><td><input required name="dependencia_1" aria-label="Presidente suplente, dependencia" maxlength="200" readonly></td></tr></tbody></table><table class="ev-grid ev-peach"><colgroup><col style="width:33%"><col style="width:31%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th></th><th>INTEGRANTE</th><th>N° DNI</th><th>DEPENDENCIA</th></tr></thead><tbody><tr><th scope="row">Primer miembro:</th><td><input required name="integrante_2" aria-label="Primer miembro, integrante" maxlength="200" readonly></td><td><input required name="dni_2" aria-label="Primer miembro, dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" readonly></td><td><input required name="dependencia_2" aria-label="Primer miembro, dependencia" maxlength="200" readonly></td></tr><tr><th scope="row">Suplente 1:</th><td><input required name="integrante_3" aria-label="Suplente 1, integrante" maxlength="200" readonly></td><td><input required name="dni_3" aria-label="Suplente 1, dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" readonly></td><td><input required name="dependencia_3" aria-label="Suplente 1, dependencia" maxlength="200" readonly></td></tr><tr><th scope="row">Segundo miembro:</th><td><input required name="integrante_4" aria-label="Segundo miembro, integrante" maxlength="200" readonly></td><td><input required name="dni_4" aria-label="Segundo miembro, dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" readonly></td><td><input required name="dependencia_4" aria-label="Segundo miembro, dependencia" maxlength="200" readonly></td></tr><tr><th scope="row">Suplente 2:</th><td><input required name="integrante_5" aria-label="Suplente 2, integrante" maxlength="200" readonly></td><td><input required name="dni_5" aria-label="Suplente 2, dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" readonly></td><td><input required name="dependencia_5" aria-label="Suplente 2, dependencia" maxlength="200" readonly></td></tr></tbody></table></section></form>
-<form id="ev-comite" class="ev-box ev-peach"><h3>SOLICITUD PARA DESIGNAR MIEMBROS PARA INTEGRAR COMITÉ - AU</h3><div class="ev-body"><div><div class="ev-field"><label>DOCUMENTO N°<input name="oficio" inputmode="numeric" pattern="[0-9]+" maxlength="100" required readonly></label></div><div class="ev-field"><label>NOMENCLATURA<select name="nomenclatura" required disabled></select></label><button type="button" data-catalogo="nomenclatura" aria-label="Seleccionar nomenclatura del oficio">…</button></div>
+<form data-confirmar-guardado id="ev-comite" class="ev-box ev-peach"><h3>SOLICITUD PARA DESIGNAR MIEMBROS PARA INTEGRAR COMITÉ - AU</h3><div class="ev-body"><div><div class="ev-field"><label>DOCUMENTO N°<input name="oficio" inputmode="numeric" pattern="[0-9]+" maxlength="100" required readonly></label></div><div class="ev-field"><label>NOMENCLATURA<select name="nomenclatura" required disabled></select></label><button type="button" data-catalogo="nomenclatura" aria-label="Seleccionar nomenclatura del oficio">…</button></div>
 <div class="ev-field"><label>ÁREA USUARIA:<input required name="area" placeholder="RESPONSABLE DEL AREA USUARIA" maxlength="300"  readonly></label></div>
 <div class="ev-field"><label>REFERENCIA:<input required name="referencia" placeholder="NRO RQ, NRO EXPEDIENTE" maxlength="300"  readonly></label></div>
 <div class="ev-field"><label>Fecha<input required name="fecha" type="date"  readonly></label></div></div><div class="ev-side"><div class="ev-actions"><button type="button" data-new>Nuevo</button><button type="button" data-edit>Editar</button><button type="button" data-cancel>Cancelar</button><button type="button" data-print>Imprimir</button></div></div></div></form>
 <p id="ev-aviso" role="status"></p></dialog>
 <dialog id="ev-aux"><h3 id="ev-aux-titulo"></h3><div id="ev-aux-contenido"></div><button type="button" id="ev-aux-volver">Cerrar</button></dialog>
-<dialog id="ev-catalogo" aria-labelledby="ev-cat-titulo"><header><h3 id="ev-cat-titulo"></h3><button type="button" id="ev-cat-cerrar">Cerrar</button></header><p id="ev-cat-entidad"></p><div class="ev-cat-layout"><div class="ev-cat-grid"><table><thead><tr><th id="ev-cat-col"></th></tr></thead><tbody id="ev-cat-filas"></tbody></table></div><form id="ev-cat-form"><label id="ev-cat-label" for="ev-cat-nombre"></label><input id="ev-cat-nombre" maxlength="500" required disabled><div class="ev-cat-acciones"><button type="button" id="ev-cat-nuevo">Nuevo</button><button id="ev-cat-guardar" type="submit">Guardar</button><button type="button" id="ev-cat-editar">Editar</button><button type="button" id="ev-cat-eliminar">Eliminar</button><button type="button" id="ev-cat-elegir">Seleccionar</button></div></form></div><p id="ev-cat-aviso" role="status"></p></dialog>
-<dialog id="confirmar-alta" aria-labelledby="titulo-confirmar-alta" aria-describedby="pregunta-confirmar-alta">
-  <h2 id="titulo-confirmar-alta">Guardar expediente</h2>
-  <p id="pregunta-confirmar-alta">¿Estás seguro de guardar el nuevo expediente?</p>
-  <form method="dialog">
-    <button value="cancelar" autofocus>Cancelar</button>
-    <button value="guardar">Sí, guardar</button>
-  </form>
-</dialog>
+<dialog id="ev-catalogo" aria-labelledby="ev-cat-titulo"><header><h3 id="ev-cat-titulo"></h3><button type="button" id="ev-cat-cerrar">Cerrar</button></header><p id="ev-cat-entidad"></p><div class="ev-cat-layout"><div class="ev-cat-grid"><table><thead><tr><th id="ev-cat-col"></th></tr></thead><tbody id="ev-cat-filas"></tbody></table></div><form data-confirmar-guardado id="ev-cat-form"><label id="ev-cat-label" for="ev-cat-nombre"></label><input id="ev-cat-nombre" maxlength="500" required disabled><div class="ev-cat-acciones"><button type="button" id="ev-cat-nuevo">Nuevo</button><button id="ev-cat-guardar" type="submit">Guardar</button><button type="button" id="ev-cat-editar">Editar</button><button type="button" id="ev-cat-eliminar">Eliminar</button><button type="button" id="ev-cat-elegir">Seleccionar</button></div></form></div><p id="ev-cat-aviso" role="status"></p></dialog>
+
 <dialog id="ap-previa" aria-labelledby="ap-previa-titulo"><header><strong id="ap-previa-titulo"></strong><button id="ap-imprimir-pdf" type="button">Imprimir / Guardar PDF</button><button id="ap-previa-cerrar" type="button">Cerrar</button><span id="ap-previa-aviso" role="status"></span></header><section id="ap-papel" aria-label="Documento A4"></section></dialog><dialog id="bases" aria-labelledby="bases-titulo">
   <h2 id="bases-titulo">CONFORMIDAD DE BASES</h2>
   <div class="bases-barra"><strong id="bases-codigo"></strong><button type="button" id="bases-cerrar">Cerrar</button></div>
@@ -164,7 +159,7 @@
     <div>Denominación<p id="bases-den"></p></div>
     <div class="bases-fila"><div>Cuantía<p id="bases-cuantia"></p></div><div>Plazo de entrega<p id="bases-plazo"></p></div><div>Objeto<p id="bases-objeto"></p></div></div>
   </section>
-  <form id="bases-form"><div class="bases-fechas">
+  <form data-confirmar-guardado id="bases-form"><div class="bases-fechas">
     <label><strong>Conformidad de bases</strong><span>Fecha <input id="bases-fecha" type="date" required></span></label>
     <label><strong>Aprobación del Anexo 02</strong><span>Fecha <input id="bases-anexo" type="date"></span></label>
   </div><div class="bases-acciones">

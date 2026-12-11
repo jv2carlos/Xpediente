@@ -93,11 +93,15 @@
   const tiposEvaluador = {comite:'COMITÉ', oficial:'OFICIAL DE COMPRAS', jurado:'JURADO'};
   let guardandoTipo = false;
   selectorEvaluador.addEventListener('cancel', evento => { if (guardandoTipo) evento.preventDefault(); });
+  function confirmarAsignacionJurado() {
+    selectorForm.toggleAttribute('data-confirmar-guardado', selectorForm.elements.tipo.value === 'jurado');
+  }
   function restaurarSelector() {
     selectorForm.reset();
     const guardado = String(actual.tipo_evaluadores ?? '').trim();
     const elegido = Object.keys(tiposEvaluador).find(k => tiposEvaluador[k].localeCompare(guardado, 'es', {sensitivity:'base'}) === 0);
     if (elegido) selectorForm.elements.tipo.value = elegido;
+    confirmarAsignacionJurado();
     $('selector-continuar').textContent = guardado ? 'Continuar' : 'Seleccionar';
     for (const radio of selectorForm.elements.tipo) radio.disabled = !!elegido && radio.value !== elegido;
     avisoSelector.textContent = '';
@@ -161,7 +165,7 @@
     } finally { cancelarBorrado.disabled = false; }
   };
   $('cerrar-selector-evaluador').onclick = () => selectorEvaluador.close();
-  selectorForm.onchange = () => { avisoSelector.textContent = ''; };
+  selectorForm.onchange = () => { confirmarAsignacionJurado(); avisoSelector.textContent = ''; };
   selectorForm.onsubmit = async evento => {
     evento.preventDefault();
     if (guardandoTipo || !actual || modo !== 'consulta') return;
@@ -389,7 +393,10 @@
   $('ev-cat-nuevo').onclick = () => { seleccionar(null); accion = 'crear'; botonesCatalogo(); nombre.focus(); };
   $('ev-cat-editar').onclick = () => { accion = 'editar'; botonesCatalogo(); nombre.focus(); };
   $('ev-cat-form').onsubmit = e => { e.preventDefault(); if (accion !== 'consulta' && nombre.value.trim()) gestionar(accion); };
-  $('ev-cat-eliminar').onclick = () => { if (elegido && confirm('¿Eliminar «'+elegido.nombre+'» de esta entidad?')) gestionar('eliminar'); };
+  $('ev-cat-eliminar').onclick = async () => {
+    const registro = elegido;
+    if (registro && await confirmarEliminacion(registro.nombre) && elegido === registro) gestionar('eliminar');
+  };
   $('ev-cat-elegir').onclick = () => { if (elegido) { usar(elegido); catalogo.close(); } };
   $('ev-cat-cerrar').onclick = () => catalogo.close();
   catalogo.oncancel = e => { if (trabajando) e.preventDefault(); };

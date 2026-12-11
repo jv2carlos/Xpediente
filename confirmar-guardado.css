@@ -1,0 +1,8 @@
+#confirmar-guardado{width:min(330px,94vw);padding:16px;border:1px solid #657889;border-radius:3px;background:#f0f0f0;color:#172334;box-shadow:0 4px 18px #152b4533;font:14px Arial,sans-serif}
+#confirmar-guardado[open]{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:16px 10px}
+#confirmar-guardado::backdrop{background:#11253560}
+#confirmar-guardado .signo-pregunta{display:grid;place-items:center;height:28px;border:2px solid white;border-radius:50%;background:#2865ae;box-shadow:0 0 0 1px #899cb3;color:white;font:bold 21px Arial,sans-serif}
+#confirmar-guardado h3{margin:0;font:normal 14px/1.4 Arial,sans-serif}
+#confirmar-guardado form{grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin:0;padding:0}
+#confirmar-guardado button{min-width:72px;padding:4px 12px;border:1px solid #87929b;border-radius:3px;background:#fafafa;color:#172334;cursor:pointer}
+#confirmar-guardado button:focus-visible{outline:2px solid #278ac0;outline-offset:1px}

@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="./bienvenida.css?v=2">
   <link rel="stylesheet" href="./estilos.css?v=17">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./confirmar-guardado.css">
+  <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js"></script>
   <script defer src="./sesion.js?v=111"></script>
 </head>
@@ -70,7 +72,7 @@
           <button id="salir" class="secundario" type="button">Cerrar sesión</button>
         </div>
       </section>
-      <dialog id="cambio-inicial" aria-labelledby="titulo-cambio"><form id="form-cambio">
+      <dialog id="cambio-inicial" aria-labelledby="titulo-cambio"><form data-confirmar-guardado id="form-cambio">
         <h2 id="titulo-cambio">Actualiza tu clave</h2>
         <p>Tu clave inicial es tu DNI. Elige una clave diferente para ingresar.</p>
         <label for="nueva-clave">Nueva clave</label><input id="nueva-clave" type="password" autocomplete="new-password" required>

@@ -6,8 +6,10 @@
   <title>Relación de usuarios · Xped-X</title>
   <link rel="stylesheet" href="./estilos.css?v=19">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./confirmar-guardado.css">
+  <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./usuarios.js?v=68"></script>
+  <script defer src="./usuarios.js?v=69"></script>
 </head>
 <body>
   <main class="ventana usuarios-gestion">
@@ -31,7 +33,7 @@
             <a id="consultar-claves" class="boton" href="./claves-asignadas.html">Consultar claves asignadas</a>
           </div>
         </section>
-        <form id="usuario-form">
+        <form data-confirmar-guardado id="usuario-form">
           <div class="campos">
             <div><label for="usuario-dni">DNI</label><input id="usuario-dni" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" required></div>
             <div><label for="usuario-nombre">Nombre de usuario</label><input id="usuario-nombre" maxlength="255" required></div>

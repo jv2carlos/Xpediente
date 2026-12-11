@@ -93,7 +93,7 @@ async function guardar(operacion) {
       const chequeo = await cliente.rpc('entidad_con_datos',{token:tokenAlta,identificador:actual.ruc});
       if (chequeo.error) throw chequeo.error;
       if (chequeo.data) {mensaje.textContent='No se puede eliminar la entidad porque tiene información en la tabla Datos.';return;}
-      if (!window.confirm('¿Eliminar la entidad '+actual.nombre_entidad+' ('+actual.ruc+')?')) return;
+      if (!await confirmarEliminacion(actual.nombre_entidad+' ('+actual.ruc+')')) return;
     }
     if (tokenAlta && operacion !== 'agregar') {
       consulta = cliente.rpc('modificar_entidad_por_perfil',{
@@ -183,7 +183,7 @@ formulario.addEventListener('submit', (event) => {
   else if (modo === 'editar') void guardar('editar');
 });
 editar.addEventListener('click', () => {
-  if (modo === 'editar') {void guardar('editar');return;}
+  if (modo === 'editar') {formulario.requestSubmit();return;}
   modo = 'editar';
   actualizarControles();
   nombre.focus();

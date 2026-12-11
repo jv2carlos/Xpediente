@@ -6,6 +6,8 @@
   <title>Claves asignadas · Xped-X</title>
   <link rel="stylesheet" href="./estilos.css?v=15">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./confirmar-guardado.css">
+  <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js"></script>
   <script defer src="./claves-asignadas.js?v=73"></script>
   <style>
@@ -32,7 +34,7 @@
     </section>
   </main>
   <dialog id="editor" aria-labelledby="titulo-editor">
-    <form id="form-clave"><h2 id="titulo-editor">Restablecer clave</h2>
+    <form data-confirmar-guardado id="form-clave"><h2 id="titulo-editor">Restablecer clave</h2>
       <p id="destinatario"></p><label for="nueva">Nueva clave</label>
       <input id="nueva" type="password" autocomplete="new-password" required>
       <p id="resultado" role="status"></p>

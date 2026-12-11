@@ -206,13 +206,15 @@
   $('catalogo-nuevo').onclick = () => { seleccionarAlta(null); modoAlta = 'crear'; avisoAlta.textContent = ''; controlesAlta(); nombreAlta.focus(); };
   $('catalogo-editar').onclick = () => { modoAlta = 'editar'; avisoAlta.textContent = ''; controlesAlta(); nombreAlta.focus(); };
   $('cert-alta').onsubmit = e => { e.preventDefault(); if (modoAlta !== 'consulta') gestionarAlta(modoAlta); };
-  $('catalogo-eliminar').onclick = () => { if (elegido && confirm('¿Eliminar «' + elegido.nombre + '» de esta entidad?')) gestionarAlta('eliminar'); };
+  $('catalogo-eliminar').onclick = async () => {
+    const registro = elegido;
+    if (registro && await confirmarEliminacion(registro.nombre) && elegido === registro) gestionarAlta('eliminar');
+  };
   selector.oncancel = e => { if (ocupadoAlta) e.preventDefault(); };
   $('cert-volver').onclick = () => selector.close();
   formulario.onsubmit = async evento => {
     evento.preventDefault();
     if (!editando || esperando || !formulario.reportValidity()) return;
-    if (oficial && !datos.solicitud && !confirm('¿Deseas guardar la solicitud de designación de Oficial de Compras?')) return;
     const ficha = Object.fromEntries(new FormData(formulario));
     if (oficial) ficha.oficial_dependencia = datos.solicitud?.oficial_dependencia || ficha.solicitante;
     esperando = true; controlesCert();
