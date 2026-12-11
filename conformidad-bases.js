@@ -90,15 +90,27 @@
     $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = true;
     $('estado').textContent = cargando;
     try {
-      const {data,error} = await db.rpc('conformidad_bases',{token,registro:expediente.id});
-      if (error) throw error;
+      const lectura = await db.rpc('conformidad_bases',{token,registro:expediente.id});
+      let data = lectura.data;
+      if (lectura.error) throw lectura.error;
       if (actual !== expediente || modo !== 'consulta') return;
       const tipo = String(data.acta.tipo || '').trim().toLocaleUpperCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
       if (!['COMITE','OFICIAL DE COMPRAS'].includes(tipo)) {
         avisarPliego('Asigne un Comité u Oficial de Compras para abrir '+actividad+'.');
         return;
       }
-      const formato = formatoActaEvaluadores(expediente,data,tipo === 'COMITE',noObjecion ? 'no-objecion' : 'pliego');
+      if (noObjecion) {
+        if (!await preguntarRegistro('Realizar la No objecion al area Usuaria')) return;
+        if (actual !== expediente || modo !== 'consulta') return;
+        const solicitud = await db.rpc('solicitar_no_objecion',{token,registro:expediente.id});
+        if (solicitud.error) throw solicitud.error;
+        data = solicitud.data;
+        Object.assign(expediente,{etapa_seleccion:data.estado,fecha_estado:data.fecha_estado,version_ficha:data.version});
+        if (actual !== expediente || modo !== 'consulta') return;
+        mostrar(expediente);
+      }
+      const esComite = ['COMITE','COMITÉ'].includes(String(data.acta.tipo).trim().toUpperCase());
+      const formato = formatoActaEvaluadores(expediente,data,esComite,noObjecion ? 'no-objecion' : 'pliego');
       $('cert-previa').dispatchEvent(new CustomEvent('acta-bases',{detail:formato}));
       $('estado').textContent = '';
     } catch { $('estado').textContent = 'No se pudo abrir '+actividad+'. Vuelva a intentarlo.'; }

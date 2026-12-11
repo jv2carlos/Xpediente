@@ -31,7 +31,7 @@ function formatoActaEvaluadores(expediente, datos, comite, modelo) {
   const firmas = comite ? firma(0,'PRESIDENTE')+fila('1fr 1fr',firma(1,'PRIMER MIEMBRO'),firma(2,'SEGUNDO MIEMBRO')) : firma(0,'OFICIAL DE COMPRAS');
   const votos = fila('1fr 1fr 1.5fr',...['Unanimidad','Mayoría','Fundamento del voto discrepante'].map(t=>'<label class="azul votos">'+t+' <input type="radio" name="voto"'+(t==='Unanimidad'?' checked':'')+'></label>'));
   const cabecera = titulo => `<header><small>${esc(panel.iniciales)}</small><h1>${titulo}</h1><p>${esc(expediente.tipo_procedimiento)} N° ${esc(codigo.startsWith(abreviatura+'-')?codigo.slice(abreviatura.length+1):codigo)}</p></header>`;
-  const hojas = noObjecion && hojasNoObjecion({seccion,fila,etiqueta,valor,esc,fecha,expediente,acta,informe,rol,comite,miembros,firmas});
+  const hojas = noObjecion && hojasNoObjecion({fechaSolicitud:datos.fecha_solicitud,seccion,fila,etiqueta,valor,esc,fecha,expediente,acta,informe,rol,comite,miembros,firmas});
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${encabezado}</title><style>
   *{box-sizing:border-box}body{margin:0;background:#dae3eb;color:black;font:8pt Arial,sans-serif}
   .papel{width:210mm;min-height:297mm;margin:8px auto;background:white;padding:9mm 13mm 10mm 12mm;position:relative}
