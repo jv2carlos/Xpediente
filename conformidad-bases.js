@@ -3,7 +3,7 @@
   let registro, datos, editando, esperando;
 
   function controles() {
-    fecha.readOnly = anexo.readOnly = esperando || !editando;
+    fecha.disabled = anexo.disabled = esperando || !editando;
     $('bases-cerrar').disabled = esperando;
     $('bases-nuevo').disabled = esperando || !datos || (!editando && !!datos.conformidad);
     $('bases-nuevo').textContent = editando ? 'Cancelar' : 'Nuevo';
@@ -55,7 +55,10 @@
     controles();
     try {
       datos = await consultar({conformidad:fecha.value, anexo:anexo.value});
-      if (actual?.id === registro) actual.version_ficha = datos.version;
+      if (actual?.id === registro) {
+        Object.assign(actual,{version_ficha:datos.version,etapa_seleccion:datos.estado,fecha_estado:datos.fecha_estado});
+        mostrar(actual);
+      }
       restaurar();
       editando = false;
       aviso.textContent = 'Fechas guardadas.';
@@ -63,7 +66,16 @@
       aviso.textContent = error.code === '40001' ? 'El expediente cambió. Cierre y vuelva a abrir para editar la versión actual.' : 'No se pudieron guardar las fechas.';
     } finally { esperando = false; controles(); }
   };
-  $('bases-imprimir').onclick = () => window.print();
+  $('bases-imprimir').onclick = () => {
+    if (!datos?.acta || editando || esperando || actual?.id !== registro) return;
+    const tipo = String(datos.acta.tipo || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if (!['COMITE','OFICIAL DE COMPRAS'].includes(tipo)) {
+      aviso.textContent = 'El expediente requiere un Comité u Oficial de Compras para imprimir el acta.';
+      return;
+    }
+    const formato = formatoConformidadBases(actual, datos, tipo === 'COMITE');
+    $('cert-previa').dispatchEvent(new CustomEvent('acta-bases',{detail:formato}));
+  };
   function cerrar() {
     if (!esperando && (!editando || confirm('¿Cerrar y descartar los cambios?'))) dialogo.close();
   }
