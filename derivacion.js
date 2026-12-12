@@ -204,7 +204,7 @@
   $('der-preparar').onclick = async () => {
     if (guardando) return;
     if (!items.length) return advertir('Ingrese postores Adjudicados');
-    if (!await preguntarRegistro('¿Está seguro de derivar el expediente? En la primera derivación se registrará el estado CONSENTIDO con la fecha de consentimiento más antigua.')) return;
+    if (!await preguntarRegistro('¿Está seguro de derivar el expediente?')) return;
     guardando = formulario.inert = true;
     $('der-cerrar').disabled = $('der-preparar').disabled = true;
     try {
