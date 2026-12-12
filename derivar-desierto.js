@@ -20,6 +20,10 @@
     $('dd-aviso').textContent = '';
     let id;
     try {
+      if (!await preguntarRegistro('¿Está seguro de derivar el expediente desierto?')) {
+        derivar.disabled = false;
+        return;
+      }
       const {data,error} = await db.rpc('derivar_proceso_desierto',{token,registro:origen.id});
       if (error) throw error;
       id = data;
