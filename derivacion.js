@@ -8,7 +8,43 @@
   let guardando = false;
   let consulta = 0;
 
+  const eliminar = $('der-eliminar');
+  const grid = filas.closest('.der-grid');
+  const total = $('der-total');
+  function alinearTotal() {
+    const columna = grid.querySelector('th:nth-child(4)').getBoundingClientRect();
+    total.style.left = (columna.left - grid.getBoundingClientRect().left) + 'px';
+    total.style.width = columna.width + 'px';
+  }
+  grid.addEventListener('scroll', alinearTotal);
+  new ResizeObserver(alinearTotal).observe(grid);
+
+  function importeAgrupado(texto) {
+    const limpio = texto.replace(/[^0-9.]/g, '');
+    if (!limpio) return '';
+    const [entero, ...decimal] = limpio.split('.');
+    const miles = (entero || '0').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decimal.length ? miles + '.' + decimal.join('').slice(0,2) : miles;
+  }
+
+  let calculo = 0;
+  async function actualizarFecha() {
+    const solicitud = ++calculo;
+    const consentido = campos.consentido.value;
+    campos.formalizacion.value = '';
+    if (!consentido) return;
+    try {
+      const {data,error} = await db.rpc('formalizacion_consentido',{consentido});
+      if (solicitud !== calculo) return;
+      if (error) throw error;
+      campos.formalizacion.value = data;
+    } catch {
+      if (solicitud === calculo) aviso.textContent = 'No se pudo consultar la fecha probable. Se calculará al guardar.';
+    }
+  }
+
   function cargarItem(indice) {
+    ++calculo;
     editando = indice;
     formulario.reset();
     campos.monto.setCustomValidity('');
@@ -17,10 +53,12 @@
     const nombres = new Set(items.map(item => item.numeroItem));
     do {
       campos.numeroItem.value = `Ítem ${String(numero++).padStart(2, '0')}`;
-    } while (nombres.has(campos.numeroItem));
+    } while (nombres.has(campos.numeroItem.value));
     for (const [nombre, valor] of Object.entries(items[indice] ?? {})) {
       if (campos[nombre]) campos[nombre].value = valor;
     }
+    campos.razon.value = campos.razon.value.toLocaleUpperCase('es-PE');
+    eliminar.disabled = !items[indice];
     for (const fila of filas.rows) fila.setAttribute('aria-selected', fila.sectionRowIndex === indice);
     aviso.textContent = '';
   }
@@ -44,6 +82,10 @@
         }
       };
     });
+    const centimos = items.reduce((suma, item) => suma + BigInt(item.monto.replace(/[,.]/g,'') || '0'), 0n);
+    const unidades = centimos / 100n;
+    total.defaultValue = unidades.toLocaleString('en-US') + '.' + String(centimos % 100n).padStart(2,'0');
+    alinearTotal();
     cargarItem(items.length);
   }
 
@@ -51,7 +93,7 @@
     const {data, error} = await db.rpc('consentidos_bp', {token, registro, ...parametros});
     if (error) throw error;
     return data.map(item => ({
-      ...item, monto: item.monto == null ? '' : moneda.format(item.monto)
+      ...item, monto: item.monto == null ? '' : importeAgrupado(item.monto.split('.')[0] + '.' + (item.monto.split('.')[1] || '').padEnd(2,'0'))
     }));
   }
 
@@ -82,7 +124,25 @@
     }
   };
 
-  campos.monto.oninput = () => campos.monto.setCustomValidity('');
+  campos.consentido.oninput = actualizarFecha;
+  campos.ruc.oninput = () => { campos.ruc.value = campos.ruc.value.replace(/\D/g,'').slice(0,11); };
+  campos.razon.oninput = () => {
+    const campo = campos.razon, posicion = campo.selectionStart;
+    campo.value = campo.value.toLocaleUpperCase('es-PE');
+    campo.setSelectionRange(posicion,posicion);
+  };
+  campos.monto.oninput = () => {
+    const campo = campos.monto;
+    const antes = campo.value.slice(0,campo.selectionStart).replace(/[^\d.]/g,'').length;
+    campo.value = importeAgrupado(campo.value);
+    let posicion = 0, contados = 0;
+    while (posicion < campo.value.length && contados < antes) {
+      if (campo.value[posicion++] !== ',') contados++;
+    }
+    campo.setSelectionRange(posicion,posicion);
+    campo.setCustomValidity('');
+  };
+  campos.monto.onblur = () => { campos.monto.value = campos.monto.value.replace(/\.$/,''); };
   campos.numeroItem.oninput = () => campos.numeroItem.setCustomValidity('');
   formulario.onsubmit = async evento => {
     evento.preventDefault();
@@ -99,7 +159,7 @@
       campos.monto.reportValidity();
       return;
     }
-    if (!await preguntarRegistro('¿Está seguro de guardar el expediente?')) return;
+    if (!await preguntarRegistro('¿Guardar los datos de ' + item.numeroItem + '?')) return;
     const anterior = items[editando];
     item.monto = item.monto.replaceAll(',', '').trim();
     guardando = true;
@@ -132,5 +192,20 @@
   };
   $('der-cerrar').onclick = () => dialogo.close();
   dialogo.oncancel = evento => { if (guardando) evento.preventDefault(); };
-  $('der-cancelar').onclick = () => cargarItem(items.length);
+  eliminar.onclick = async () => {
+    const previo = items[editando];
+    if (!previo || guardando || !await confirmarEliminacion(previo.numeroItem)) return;
+    guardando = formulario.inert = true;
+    $('der-cerrar').disabled = $('der-preparar').disabled = true;
+    try {
+      items = await consultar({ficha:{accion:'eliminar'},item_anterior:previo.numeroItem,revision:previo.revision});
+      mostrarItems();
+      aviso.textContent = 'Ítem eliminado.';
+    } catch (error) {
+      aviso.textContent = error.code === '40001' ? 'El ítem cambió. Cierre y vuelva a abrir el formulario.' : 'No se pudo confirmar la eliminación. Vuelva a abrir el formulario.';
+    } finally {
+      guardando = formulario.inert = false;
+      $('der-cerrar').disabled = $('der-preparar').disabled = false;
+    }
+  };
 })();

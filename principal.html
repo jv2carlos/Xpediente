@@ -10,8 +10,8 @@
   <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js"></script>
   <script defer src="./principal.js?v=85"></script>
-  <link rel="stylesheet" href="./derivacion.css">
-  <script defer src="./derivacion.js?v=2"></script>
+  <link rel="stylesheet" href="./derivacion.css?v=2">
+  <script defer src="./derivacion.js?v=3"></script>
   <link rel="stylesheet" href="./certificacion.css?v=36">
   <script defer src="./formato-certificacion.js?v=82"></script>
   <script defer src="./certificacion.js?v=114"></script>
@@ -40,26 +40,27 @@
   <form id="der-form" autocomplete="off">
     <div class="der-destino">
       <label>Ítems<input name="numeroItem" value="Ítem 01" required></label>
-      <label>RUC Destinatario<input name="ruc" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" title="Ingrese 11 dígitos"></label>
+      <label>RUC Destinatario<input name="ruc" inputmode="numeric" pattern="[0-9]{11}" title="Ingrese 11 dígitos"></label>
       <label>Razón Social<input name="razon"></label>
     </div>
     <div class="der-fechas">
       <label>Monto S/<input name="monto" inputmode="decimal"></label>
       <label>Fecha Adjudicado<input name="adjudicado" type="date"></label>
       <label>Fecha Consentido<input name="consentido" type="date"></label>
-      <label>Fecha Probable de Formalización<input name="formalizacion" type="date"></label>
+      <label>Fecha Probable de Formalización<input name="formalizacion" type="date" readonly></label>
     </div>
     <div class="der-lista">
-      <div class="der-grid"><table aria-label="Ítems del expediente">
+      <div class="der-columna-grid"><div class="der-grid"><table aria-label="Ítems del expediente">
         <thead><tr>
           <th>Ítem</th><th>RUC Destinatario</th><th>Razón Social</th><th>Monto S/</th>
           <th>Fecha de adjudicación</th><th>Fecha de consentimiento</th><th>Fecha probable de formalización</th>
         </tr></thead>
         <tbody id="der-items"></tbody>
       </table></div>
+      <div class="der-pie"><output id="der-total" aria-label="Total de montos en soles"></output></div></div>
       <div class="der-acciones">
         <button type="submit" aria-label="Guardar ítem" title="Guardar ítem">✔</button>
-        <button type="button" id="der-cancelar" aria-label="Cancelar edición" title="Cancelar edición">✖</button>
+        <button type="button" id="der-eliminar" aria-label="Eliminar ítem seleccionado" title="Eliminar ítem seleccionado" disabled>✖</button>
       </div>
     </div>
     <div id="der-aviso" role="status"></div>

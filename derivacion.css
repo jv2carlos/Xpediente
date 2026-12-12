@@ -60,10 +60,18 @@
 #derivacion tr[aria-selected=true] td { background: #193e5c; color: white; }
 .der-acciones { display: grid; gap: 4px; }
 .der-acciones button { background: #349f32; color: white; font: bold 32px/1 Arial, sans-serif; border: none; border-radius: 11px; width: 46px; padding: 0; }
-#der-cancelar { background: #de1010; }
+#der-eliminar { background: #de1010; }
 #der-aviso:not(:empty) { margin: 8px 12px 0; }
 @media (max-width: 580px) {
   .der-datos, .der-destino, .der-fechas { grid-template-columns: 1fr 1fr; width: 100%; margin-inline: 0; gap: 6px; }
   .der-destino label:last-child { grid-column: 1 / -1; }
   .der-datos button { margin: 0; width: 100%; }
 }
+
+.der-columna-grid{min-width:0;flex:1}
+.der-grid table{width:100%}
+.der-pie{position:relative;overflow:hidden;height:24px}
+#der-total{position:absolute;box-sizing:border-box;text-align:right;padding:2px 6px;font-weight:bold;background:white;border:1px solid #99b5cc}
+#der-total::before{content:'Total S/';position:absolute;right:100%;margin-right:6px;white-space:nowrap}
+#der-eliminar:disabled{opacity:.45}
+#derivacion [name=formalizacion]{background:#eef2f5}
