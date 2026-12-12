@@ -27,3 +27,5 @@ body.inicio {padding:0;}
   #estado-bienvenida {position:relative;top:auto;left:auto;width:auto;}
   #bienvenida .contacto-portada {position:relative;margin-top:8px;}
 }
+
+#bienvenida #filtro-entidad, #bienvenida #filtro-entidad option { font-weight: 700; }
