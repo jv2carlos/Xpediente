@@ -74,19 +74,19 @@ function tablaCertificacionAnexo(valores) {
     columnas.append(th);
   }
   const cuerpo = tabla.createTBody();
-  const datos = [valores.ccp, valores.montoCcp, valores.fechaCcp, valores.meta, valores.clasificador];
-  for (let i = 0; i < 5; i++) {
+  const filas = valores.filasCcp.length ? valores.filasCcp : [[valores.ccp, valores.montoCcp, valores.fechaCcp, valores.meta, valores.clasificador]];
+  for (let i = 0; i < Math.max(5,filas.length); i++) {
     const fila = cuerpo.insertRow();
-    datos.forEach((dato, indice) => {
+    (filas[i] || Array(5).fill("")).forEach((dato, indice) => {
       const celda = fila.insertCell();
-      if (i === 0) celda.textContent = dato ?? '';
+      celda.textContent = dato ?? '';
       habilitarCeldaAnexo(celda, columnas.cells[indice].textContent + ', fila ' + (i + 1));
     });
   }
   return tabla;
 }
 
-function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto) {
+function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto, certificaciones = []) {
   const vista = $('ap-previa');
   const hoja = $('ap-papel');
   const boton = $('ap-imprimir-pdf');
@@ -115,7 +115,8 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     marcaSi:solicitud.no_objecion === 'Sí' ? 'X' : '', marcaNo:solicitud.no_objecion === 'No' ? 'X' : '',
     designacion:solicitud.designacion, evaluador:expediente.tipo_evaluadores,
     area:expediente.area_usuaria,
-    clasificador:clasificadorGasto, montoCcp:cuantia
+    clasificador:clasificadorGasto, montoCcp:cuantia,
+    filasCcp:certificaciones.map(c=>[c.ccp,moneda.format(c.monto),fecha(c.fecha),c.meta,c.clasificador])
   };
   const titulo = modelo === 'sol' ? 'Solicitud de aprobación de expediente de contratación' : 'Anexo 02 · Aprobación del expediente de contratación';
   $('ap-previa-titulo').textContent = titulo + ' · ' + codigo;

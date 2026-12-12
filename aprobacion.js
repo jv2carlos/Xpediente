@@ -36,16 +36,63 @@
     $('ap-cerrar').disabled = esperando;
     $('ap-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
   }
+  const cuerpo = $('ap-certificaciones');
+  const columnas = ['ccp','monto','fecha','meta','clasificador'];
+  function agregarFila(valores = {}) {
+    const fila = cuerpo.insertRow();
+    for (const [i,nombre] of columnas.entries()) {
+      const input = document.createElement('input');
+      input.dataset.campo = nombre;
+      input.setAttribute('aria-label', cuerpo.closest('table').tHead.rows[0].cells[i].textContent + ', fila ' + fila.rowIndex);
+      input.type = nombre === 'fecha' ? 'date' : 'text';
+      if (nombre === 'monto') {
+        input.inputMode = 'decimal';
+        input.pattern = '[0-9]+(,[0-9]{3})*([.][0-9]{1,2})?';
+        input.onfocus = () => {input.value = input.value.replaceAll(',',''); input.select();};
+        input.onblur = () => {
+          if (input.value && input.validity.valid) input.value = moneda.format(Number(input.value.replaceAll(',','')));
+        };
+      }
+      input.value = valores[nombre] == null ? '' : nombre === 'monto' ? moneda.format(valores[nombre]) : valores[nombre];
+      fila.insertCell().append(input);
+    }
+  }
+  function leerFilas() {
+    const filas = [];
+    for (const fila of cuerpo.rows) {
+      const inputs = [...fila.querySelectorAll('input')];
+      const usada = inputs.some(input=>input.value.trim());
+      for (const input of inputs) input.required = usada;
+      if (usada) {
+        const valores = Object.fromEntries(inputs.map(input=>[input.dataset.campo,input.value.trim()]));
+        valores.monto = valores.monto.replaceAll(',','');
+        filas.push(valores);
+      }
+    }
+    if (!filas.length) cuerpo.rows[0].querySelector('input').required = true;
+    return filas;
+  }
+  cuerpo.addEventListener('input', evento => {
+    if (evento.target.closest('tr') === cuerpo.lastElementChild) agregarFila();
+    leerFilas();
+  });
   function restaurar() {
-    campos.clasificador_gasto.value = datos.clasificador_gasto ?? '';
+
     for (const [nombre,valor] of Object.entries(datos.valores)) {
       const campo = campos[nombre];
+      if (!campo) continue;
       if (nombre === 'clase') {
         for (const radio of campo) radio.checked = radio.value === valor;
       } else if (valor != null) campo.value = String(valor);
       else if (['poi','referencia','no_objecion','competitivo'].includes(nombre)) campo.selectedIndex = datos.existe ? -1 : 0;
       else campo.value = '';
     }
+    cuerpo.replaceChildren();
+    const filas = datos.certificaciones?.length ? datos.certificaciones : [{
+      ccp:datos.valores.ccp,monto:actual.cuantia,fecha:datos.valores.fecha_ccp,meta:actual.meta,clasificador:datos.clasificador_gasto
+    }];
+    filas.forEach(agregarFila);
+    while (cuerpo.rows.length < Math.max(3,filas.length+1)) agregarFila();
   }
   async function consultar(ficha = null) {
     const {data,error} = await db.rpc('solicitud_aprobacion_expediente',{token,registro,ficha,revision:datos?.version ?? null});
@@ -55,7 +102,7 @@
   $('abrir-aprobacion').onclick = async () => {
     if (!actual || modo !== 'consulta' || ocupado || esperando) return;
     registro = actual.id; datos = null; editando = false; esperando = true;
-    form.reset(); aviso.textContent = ''; controles();
+    form.reset(); cuerpo.replaceChildren(); aviso.textContent = ''; controles();
     $('ap-codigo').textContent = codigoExpediente(actual);
     for (const nombre of ['denominacion','plazo_entrega','objeto_contractual']) campos[nombre].value = actual[nombre] ?? '';
     campos.cuantia.value = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
@@ -69,7 +116,7 @@
   };
   $('ap-nuevo').onclick = () => {
     restaurar(); editando = !editando; aviso.textContent = ''; controles();
-    if (editando) campos.ccp.focus();
+    if (editando) cuerpo.rows[0].querySelector('input').focus();
   };
   $('ap-editar').onclick = () => { editando = true; controles(); campos.numero.focus(); };
   function cerrar() {
@@ -77,12 +124,31 @@
   }
   $('ap-cerrar').onclick = cerrar;
   dialogo.oncancel = evento => { evento.preventDefault(); cerrar(); };
+  function validarCertificaciones() {
+    const registros = leerFilas();
+    const incompleta = [...cuerpo.rows].find(fila => [...fila.querySelectorAll('input')].some(input => !input.validity.valid));
+    if (!registros.length || incompleta) {
+      aviso.textContent = registros.length
+        ? 'Complete los cinco datos de cada certificación o previsión ingresada.'
+        : 'Ingrese al menos una certificación o previsión para guardar.';
+      (incompleta || cuerpo.rows[0]).querySelector('input:invalid')?.focus();
+      return null;
+    }
+    aviso.textContent = '';
+    return registros;
+  }
+  $('ap-guardar').addEventListener('click', evento => {
+    if (!validarCertificaciones()) evento.preventDefault();
+  });
   form.onsubmit = async evento => {
     evento.preventDefault();
     if (!editando || esperando) return;
-    for (const campo of [campos.numero,campos.designacion,campos.clasificador_gasto]) campo.value = campo.value.trim();
-    if (!form.reportValidity()) return;
+    for (const campo of [campos.numero,campos.designacion]) campo.value = campo.value.trim();
+    const certificaciones = validarCertificaciones();
+    if (!certificaciones || !form.reportValidity()) return;
     const ficha = Object.fromEntries(new FormData(form));
+    const primera = certificaciones[0];
+    Object.assign(ficha,{certificaciones,ccp:primera.ccp,fecha_ccp:primera.fecha,clasificador_gasto:primera.clasificador});
     ficha.designacion = ficha.designacion.toUpperCase();
     esperando = true; controles();
     try {
@@ -97,7 +163,7 @@
     } finally { esperando = false; controles(); }
   };
   function abrirImpresion(modelo) {
-    if (datos?.existe && !esperando && !editando) mostrarFormatoAprobacion(modelo, actual, datos.valores, datos.catalogos, panel.iniciales, datos.clasificador_gasto);
+    if (datos?.existe && !esperando && !editando) mostrarFormatoAprobacion(modelo, actual, datos.valores, datos.catalogos, panel.iniciales, datos.clasificador_gasto, datos.certificaciones);
   }
   $('ap-imprimir').onclick = () => abrirImpresion('sol');
   $('ap-anexo').onclick = () => abrirImpresion('anx');
