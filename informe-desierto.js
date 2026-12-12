@@ -25,7 +25,7 @@ ${dato('4.1','TIPO Y NÚMERO DE PROCEDIMIENTO DE SELECCIÓN',procedimiento)}
 ${dato('4.2','DENOMINACIÓN DE LA CONVOCATORIA',esc(r.denominacion),'den')}
 ${dato('4.2','N° REFERENCIA DEL PAC',esc(r.nro_ref_pac))}
 ${dato('4.2','CUANTÍA DEL PROCEDIMIENTO DE SELECCIÓN',r.cuantia==null?'':esc(moneda.format(r.cuantia)))}
-<tr><th>4.4</th><th colspan="2">ÍTEM(S) DECLARADO(S) DESIERTO(S)</th><td class="dato amarillo" colspan="3"${edit}></td></tr>
+<tr><th>4.4</th><th colspan="2">ÍTEM(S) DECLARADO(S) DESIERTO(S)</th><td class="dato amarillo" colspan="3"${edit}>ITEM 01</td></tr>
 ${seccion(5,'MOTIVOS DE LA DECLARACIÓN DE DESIERTO',4)}
 <tr><td colspan="5" class="mantequilla"${edit}>No se presentaron ofertas, debido a que los participantes no presentaron sus ofertas.</td>${marca('motivo',1)}</tr>
 <tr><td colspan="5" class="mantequilla"${edit}>Se registraron ___ participantes, ninguno presentó su oferta.</td>${marca('motivo',2)}</tr>
@@ -55,7 +55,7 @@ ${seccion(8,'BASE LEGAL',2)}
 *{box-sizing:border-box}body{margin:0;background:#dbe4ec;font:9pt/1.18 Arial,sans-serif;color:black}
 article{background:white;width:210mm;min-height:297mm;margin:8px auto;padding:10mm 8mm 4mm 10mm;display:flex;flex-direction:column}
 table{border-collapse:collapse;table-layout:fixed;width:100%;height:260mm;border:1.5pt solid black}td,th{border:.65pt solid black;padding:1.3pt 2pt;overflow-wrap:anywhere}
-th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,.centro,.dato,.marca{text-align:center}.dato,.amarillo{font-weight:bold}.den{text-align:justify;font-size:7pt;font-weight:normal}.rotulo{text-align:right}.amarillo,.mantequilla{background:#fff2b6}.destinatario,.destinatario select{background:#fff8cf}.destinatario select{width:100%;font:inherit;color:inherit;text-align:center}.destinatario span{display:none}@media print{.destinatario select{display:none}.destinatario span{display:block}}
+th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,.centro,.dato,.marca{text-align:center}.dato,.amarillo{font-weight:bold}.den{text-align:justify;font-size:7pt;font-weight:normal}.rotulo{text-align:right}.amarillo,.mantequilla{background:#fff2b6}.destinatario,.destinatario select{background:#fff8cf}.destinatario{position:relative;padding:0}.destinatario select{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;font:inherit;color:inherit;text-align:center}.destinatario span{display:none}@media print{.destinatario select{display:none}.destinatario span{display:block}}
 .titulo,.sub{text-align:center;vertical-align:middle}.titulo{position:relative;background:#97dcf4;height:8mm;font-size:13pt;padding:2pt 18pt}.titulo small{position:absolute;right:2pt;top:36%;font-size:6pt}.sub{height:12mm;font-size:11pt}.firma{height:32mm}.marca input{appearance:none;display:inline-block;width:9pt;height:9pt;border:1pt solid black;border-radius:100%;margin:0;vertical-align:middle}.marca input:checked{background:radial-gradient(black 45%,white 48%)}footer{margin-top:auto;text-align:center;font-size:9pt;padding-top:3mm}
 @page{size:A4 portrait;margin:0}@media print{body{background:white}article{margin:0;break-after:page}article:last-child{break-after:auto}*{print-color-adjust:exact}tr{break-inside:avoid}}
 </style>${[p1,p2].map((p,i)=>'<article><table>'+cols+cab+p+'</table><footer>'+(i+1)+' de 2</footer></article>').join('')}</html>`;
@@ -92,10 +92,11 @@ th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,
         });
         if (error) throw error;
         const nombres = data.filas.map(fila => fila.nombre);
-        combo.replaceChildren(new Option(nombres.length ? 'Seleccione una dependencia…' : 'Sin dependencias registradas', ''),
+        combo.replaceChildren(new Option('Seleccione su dependencia', ''),
           ...nombres.map(nombre => new Option(nombre,nombre)));
         const normalizar = nombre => nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
-        combo.value = nombres.find(nombre => normalizar(nombre) === 'DIRECTOR GENERAL DE ADMINISTRACION') || '';
+        combo.value = nombres.find(nombre => normalizar(nombre) === 'ADMINISTRACION')
+          || nombres.find(nombre => /\bADMINISTRACION\b/.test(normalizar(nombre))) || '';
         combo.disabled = !nombres.length;
         const actualizar = () => { doc.getElementById('destino-papel').textContent = combo.value; };
         combo.onchange = actualizar;
