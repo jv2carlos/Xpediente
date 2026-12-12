@@ -67,3 +67,5 @@
 .ap-antecedentes section+section h4{padding-left:calc(34.2% + 5px);max-width:72%}
 #ap-form [name=fecha_designacion]{max-width:15ch}
 @media(max-width:640px){.ap-antecedentes{grid-template-columns:1fr}.ap-antecedentes .ap-presupuesto{border-right:0;border-bottom:1px solid #bd5969}}
+
+#ap-form .ap-antecedentes input[name="fecha_designacion"]{background:#fff2b6}

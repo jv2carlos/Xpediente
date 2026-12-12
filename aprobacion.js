@@ -77,6 +77,7 @@
     leerFilas();
   });
   function restaurar() {
+    campos.designacion.readOnly = datos.designacion_automatica === true;
 
     for (const [nombre,valor] of Object.entries(datos.valores)) {
       const campo = campos[nombre];
