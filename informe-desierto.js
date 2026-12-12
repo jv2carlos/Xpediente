@@ -1,11 +1,11 @@
-function informeDesierto(r, usuario) {
+function informeDesierto(r, usuario, fechaDocumento) {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const codigo = codigoExpediente(r);
   const abrev = r.tipo_procedimiento_abr || '';
   const identificador = abrev && codigo.startsWith(abrev+'-') ? codigo.slice(abrev.length+1) : codigo;
   const procedimiento = esc(r.tipo_procedimiento)+' N° '+esc(identificador);
   const oficio = [String(r.nro_procedimiento ?? '').padStart(3,'0'),r.anio_expediente || String(r.fecha_recepcion || '').slice(0,4),abrev,'DESIERTO',r.sigla || usuario.entidad,numeroConvocatoria(r)].filter(Boolean).join('-');
-  const fecha = new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+  const fecha = esc(fechaDocumento.split('-').reverse().join('/'));
   const edit = ' contenteditable="plaintext-only" title="Editar antes de imprimir"';
   const cols = '<colgroup>'+[6,7,11.5,10,25,32,8.5].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>';
   const cab = '<tr><th colspan="7" class="titulo">INFORME DE ANÁLISIS DE DECLARACIÓN DE DESIERTO<small>'+esc(usuario.iniciales)+'</small></th></tr><tr><th colspan="7" class="sub">'+procedimiento+'</th></tr>';
@@ -16,8 +16,8 @@ function informeDesierto(r, usuario) {
   const opcion = (g,n,t)=>'<tr><td class="clave">'+n+'</td><td colspan="4">'+t+'</td>'+marca(g,n)+'</tr>';
   const otras = (g,n,t)=>'<tr><td class="clave">'+n+'</td><td class="clave">Otras</td><td class="amarillo" colspan="3"'+edit+'>'+t+'</td>'+marca(g,n)+'</tr>';
   const otrasTexto = 'Los postores no estructuraron adecuadamente sus ofertas, pues la no admisión o descalificación de las mismas deriva de errores en las ofertas y a la vez el monto ofertado supera la cuantía de contratación.';
-  const p1 = `<tr>${num(1,2)}<th rowspan="2" colspan="3">DATOS DEL DOCUMENTO</th><td class="rotulo">OFICIO</td><td class="dato" colspan="2"${edit}>${esc(oficio)}</td></tr>
-<tr><td class="rotulo">Fecha del informe</td><td colspan="2" class="dato"${edit}>${fecha}</td></tr>
+  const p1 = `<tr>${num(1,2)}<th rowspan="2" colspan="3">DATOS DEL DOCUMENTO</th><td class="rotulo">Documento</td><td class="dato" colspan="2"${edit}>${esc(oficio)}</td></tr>
+<tr><td class="rotulo">Fecha del Documento</td><td colspan="2" class="dato"${edit}>${fecha}</td></tr>
 <tr>${num(2)}<th colspan="3">FUNCIONARIO A LA QUE SE DIRIGE EL INFORME</th><td colspan="3" class="dato destinatario"><select id="destino" aria-label="Dependencia destinataria" disabled><option>Cargando dependencias…</option></select><span id="destino-papel"></span></td></tr>
 ${seccion(3,'ANTECEDENTES',2)}<tr><td colspan="6" ${edit}></td></tr>
 ${seccion(4,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN QUE SE DECLARÓ DESIERTO',6)}
@@ -62,8 +62,24 @@ th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,
 }
 (() => {
   const vista = $('desierto-previa'), hoja = $('desierto-hoja'), imprimir = $('desierto-imprimir');
-  $('abrir-informe-desierto').onclick = () => {
-    if (!actual || modo !== 'consulta' || ocupado) return;
+  let generando = false;
+  $('abrir-informe-desierto').onclick = async () => {
+    if (!actual || modo !== 'consulta' || ocupado || generando) return;
+    const expediente = actual;
+    if (!await preguntarRegistro('¿Generar el Informe de Desierto?')) return;
+    generando = true;
+    let resultado;
+    try {
+      const {data,error} = await db.rpc('generar_informe_desierto',{token,registro:expediente.id});
+      if (error) throw error;
+      resultado = data;
+      Object.assign(expediente,{etapa_seleccion:data.estado,fecha_estado:data.fecha_estado,version_ficha:data.version});
+      if (actual !== expediente || modo !== 'consulta') return;
+      mostrar(expediente);
+    } catch {
+      $('estado').textContent = 'No se pudo generar el informe de desierto. Vuelva a intentarlo.';
+      return;
+    } finally { generando = false; }
     imprimir.disabled = true;
     const entidad = actual.ruc || panel.ruc;
     hoja.onload = async () => {
@@ -88,7 +104,7 @@ th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,
         combo.replaceChildren(new Option('No se pudieron cargar las dependencias. Vuelva a abrir el informe.', ''));
       }
     };
-    hoja.srcdoc = informeDesierto(actual,panel);
+    hoja.srcdoc = informeDesierto(expediente,panel,resultado.fecha_documento);
     vista.showModal();
   };
   imprimir.onclick = () => { hoja.contentWindow.focus(); hoja.contentWindow.print(); };
