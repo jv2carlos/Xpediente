@@ -18,6 +18,11 @@
 .cp-grid table{border-collapse:collapse;width:100%;min-width:690px;table-layout:fixed;font:12px Calibri,Arial,sans-serif}
 .cp-grid th,.cp-grid td{padding:3px;border:1px solid #c7d8e4;text-align:left;overflow-wrap:anywhere}
 .cp-grid th{position:sticky;top:0;background:#4472c4;color:white}
+#cp .cp-grid :is(th,td){white-space:normal;overflow-wrap:anywhere;height:auto}
+#cp .cp-grid :is(th,td):nth-child(6){text-align:right;white-space:nowrap}
+#cp .cp-grid th:nth-child(5){width:20.4%}
+#cp .cp-grid th:nth-child(7){width:6.8%}
+#cp .cp-grid tr[aria-selected=true] > td{background:#193e5c;color:white}
 .cp-grid th:first-child{width:8%}.cp-grid th:nth-child(3){width:24%}.cp-grid td:nth-child(4){text-align:right}
 .cp-grid tbody tr:nth-child(odd){background:#deebf7}.cp-grid tbody tr[aria-selected=true]{background:#193e5c;color:white}
 .cp-postor{grid-template-columns:1fr 1fr 3fr}.cp-campos{grid-template-columns:1.35fr 1.25fr 1fr 1fr;background:#a7e1ed;padding:4px}
