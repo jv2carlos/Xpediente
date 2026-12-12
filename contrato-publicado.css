@@ -1,0 +1,27 @@
+#cp{box-sizing:border-box;width:min(880px,98vw);max-height:96dvh;overflow:auto;padding:3px;border:1px solid #213c53;background:#155e7b;color:black;font:14px Calibri,Arial,sans-serif}
+#cp::backdrop{background:#10273985}
+#cp-titulo,.cp-barra{background:#193e5c;color:white;padding:5px;margin:0}
+#cp-titulo{text-align:center;border:1px solid #cdf1ff;font:bold 20px Georgia,serif}
+.cp-barra{display:flex;align-items:center;justify-content:space-between}
+#cp-cerrar{background:#b3232c;color:white}
+.cp-resumen,#cp-form{margin-top:4px;border:1px solid black;border-radius:24px;padding:8px}
+.cp-resumen{background:#efd1ea}
+#cp label{min-width:0;display:grid;align-content:end;gap:3px}
+#cp :is(input,textarea){box-sizing:border-box;width:100%;min-width:0;border:1px solid black;background:white;padding:4px;color:black}
+#cp-den{height:57px;resize:none}
+.cp-res,.cp-postor,.cp-campos{display:grid;gap:8px;align-items:end;margin-top:6px}
+.cp-res{grid-template-columns:1fr 1fr 1.2fr 1.7fr}
+#cp-derivar{background:#155e7b;color:white;justify-self:end;max-width:130px}
+#cp-form{background:#cceefa;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:8px}
+.cp-detalle{min-width:0}
+.cp-grid{height:114px;overflow:auto;background:white;border:1px solid #9eb4c6}
+.cp-grid table{border-collapse:collapse;width:100%;min-width:690px;table-layout:fixed;font:12px Calibri,Arial,sans-serif}
+.cp-grid th,.cp-grid td{padding:3px;border:1px solid #c7d8e4;text-align:left;overflow-wrap:anywhere}
+.cp-grid th{position:sticky;top:0;background:#4472c4;color:white}
+.cp-grid th:first-child{width:8%}.cp-grid th:nth-child(3){width:24%}.cp-grid td:nth-child(4){text-align:right}
+.cp-grid tbody tr:nth-child(odd){background:#deebf7}.cp-grid tbody tr[aria-selected=true]{background:#193e5c;color:white}
+.cp-postor{grid-template-columns:1fr 1fr 3fr}.cp-campos{grid-template-columns:1.35fr 1.25fr 1fr 1fr;background:#a7e1ed;padding:4px}
+#cp-form input:not([readonly]){background:#ffdf75}
+#cp-guardar{background:#349f32;color:white;font:bold 32px Arial;padding:10px 1px;border-radius:9px}
+#cp-aviso{margin:3px 8px;color:white}#cp-aviso:empty{display:none}
+@media(max-width:600px){.cp-res,.cp-campos{grid-template-columns:1fr 1fr}.cp-postor{grid-template-columns:1fr 1fr}.cp-postor label:last-child{grid-column:1/-1}}
