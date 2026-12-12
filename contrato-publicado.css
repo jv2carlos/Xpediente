@@ -14,7 +14,7 @@
 #cp-derivar{background:#155e7b;color:white;justify-self:end;max-width:130px}
 #cp-form{background:#cceefa;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:8px}
 .cp-detalle{min-width:0}
-.cp-grid{height:114px;overflow:auto;background:white;border:1px solid #9eb4c6}
+.cp-grid{box-sizing:border-box;height:max(140px,var(--alto-tres-filas,0px));scrollbar-gutter:stable;overflow:auto;background:white;border:1px solid #9eb4c6}
 .cp-grid table{border-collapse:collapse;width:100%;min-width:690px;table-layout:fixed;font:12px Calibri,Arial,sans-serif}
 .cp-grid th,.cp-grid td{padding:3px;border:1px solid #c7d8e4;text-align:left;overflow-wrap:anywhere}
 .cp-grid th{position:sticky;top:0;background:#4472c4;color:white}

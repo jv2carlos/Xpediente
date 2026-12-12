@@ -4,6 +4,16 @@
   let registro, items = [], seleccionado = null, trabajando = false;
   const importe = valor => valor == null ? '' : moneda.format(valor);
 
+  const grid = cuerpo.closest('.cp-grid');
+  const cabecera = cuerpo.closest('table').tHead;
+  const ajustarAltura = new ResizeObserver(() => {
+    if (!dialogo.open) return;
+    const filas = Array.from(cuerpo.rows).slice(0, 3);
+    const alto = [cabecera, ...filas].reduce((suma, fila) => suma + fila.getBoundingClientRect().height, 0);
+    const bordesYBarra = grid.offsetHeight - grid.clientHeight;
+    grid.style.setProperty('--alto-tres-filas', Math.ceil(alto + bordesYBarra + 1) + 'px');
+  });
+
   function controles() {
     for (const campo of [campos.documento, campos.fecha, campos.plazo, $('cp-guardar')]) campo.disabled = !seleccionado || trabajando;
     $('cp-derivar').disabled = $('cp-cerrar').disabled = trabajando;
@@ -27,6 +37,9 @@
       fila.onclick = () => { if (!trabajando) { seleccionar(item); aviso.textContent = ''; } };
       fila.onkeydown = e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); fila.click(); } };
     }
+    ajustarAltura.disconnect();
+    ajustarAltura.observe(cabecera);
+    for (const fila of Array.from(cuerpo.rows).slice(0, 3)) ajustarAltura.observe(fila);
     seleccionar(items.find(i=>i.item === numero) ?? items[0] ?? null);
   }
   async function consultar(parametros = {}) {
