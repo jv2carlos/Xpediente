@@ -29,7 +29,7 @@
 #ap-papel .ap-certificacion-anexo :is(th,td){padding:0 2px;border:.5pt solid black;overflow-wrap:anywhere}
 #ap-papel .ap-certificacion-anexo thead tr:first-child th{text-align:left;background:black;color:white}
 #ap-papel .ap-certificacion-anexo thead tr:nth-child(2) th{background:#d9d9d9;color:black;text-align:center}
-#ap-papel .ap-certificacion-anexo tbody td{background:#daf2fb;text-align:right}
+#ap-papel .ap-certificacion-anexo tbody td{background:white;text-align:right}
 #ap-papel .ap-certificacion-anexo tbody td:first-child{text-align:left}
 #ap-papel .ap-certificacion-anexo thead tr:first-child{height:15.5pt}
 #ap-papel .ap-certificacion-anexo thead tr:nth-child(2){height:22%}

@@ -77,10 +77,9 @@ function tablaCertificacionAnexo(valores) {
   const filas = valores.filasCcp.length ? valores.filasCcp : [[valores.ccp, valores.montoCcp, valores.fechaCcp, valores.meta, valores.clasificador]];
   for (let i = 0; i < Math.max(5,filas.length); i++) {
     const fila = cuerpo.insertRow();
-    (filas[i] || Array(5).fill("")).forEach((dato, indice) => {
+    (filas[i] || Array(5).fill("")).forEach(dato => {
       const celda = fila.insertCell();
       celda.textContent = dato ?? '';
-      habilitarCeldaAnexo(celda, columnas.cells[indice].textContent + ', fila ' + (i + 1));
     });
   }
   return tabla;
