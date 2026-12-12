@@ -125,7 +125,17 @@
   };
 
   campos.consentido.oninput = actualizarFecha;
-  campos.ruc.oninput = () => { campos.ruc.value = campos.ruc.value.replace(/\D/g,'').slice(0,11); };
+  campos.ruc.oninput = () => {
+    campos.ruc.value = campos.ruc.value.replace(/\D/g,'').slice(0,11);
+    if (campos.ruc.value.length === 11) campos.razon.focus();
+  };
+  for (const [origen, destino] of [[campos.ruc, campos.razon], [campos.razon, campos.monto]]) {
+    origen.onkeydown = evento => {
+      if (evento.key !== 'Enter' || evento.isComposing) return;
+      evento.preventDefault();
+      if (origen.reportValidity()) destino.focus();
+    };
+  }
   campos.razon.oninput = () => {
     const campo = campos.razon, posicion = campo.selectionStart;
     campo.value = campo.value.toLocaleUpperCase('es-PE');
