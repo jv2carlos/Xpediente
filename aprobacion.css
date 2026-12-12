@@ -19,10 +19,10 @@
 .ap-antecedentes section {max-width:310px;width:100%;justify-self:center;}
 .ap-antecedentes h4 {padding-left:calc(50% + 2.5px);text-align:left;color:#7e2527;font-size:11px;margin:3px 0;}
 #ap-form .ap-antecedentes label {grid-template-columns:1fr 1fr;align-items:center;text-align:right;gap:5px;margin:3px 0;}
-.ap-solicitud > h3 {color:#800020;}
+#aprobacion .ap-solicitud > h3 {color:#800020;margin:7px 0 1px;}
 #ap-form [name="designacion"] {text-transform:uppercase;}
 .ap-solicitud {grid-column:1;min-width:0;}
-.ap-documento {grid-template-columns:1fr 2.25fr 1.3fr;margin:8px 0;}
+.ap-documento {grid-template-columns:1fr 2.25fr 1.3fr;margin:0 0 8px;}
 .ap-combo {display:flex;gap:4px;}
 .ap-combo button {background:#278652;padding:3px 8px;}
 .ap-criterios {display:grid;grid-template-columns:2fr 1fr 1fr 1.35fr;align-items:stretch;gap:12px;margin-top:10px;font-size:11px;font-weight:bold;}
@@ -50,8 +50,8 @@
 .ap-antecedentes{grid-template-columns:1.05fr 1fr;gap:0;padding:0}
 .ap-antecedentes section{box-sizing:border-box;max-width:none;padding:9px}
 .ap-antecedentes .ap-presupuesto{min-width:0;padding:4px 5px;border-right:1px solid #bd5969}
-.ap-presupuesto h4{text-align:center;padding:0;margin:2px 0}
-.ap-tabla-scroll{max-height:102px;overflow:auto}
+.ap-presupuesto h4{text-align:left;padding:0;margin:2px 0}
+.ap-tabla-scroll{max-height:102px;overflow:auto;border:1px solid #344553;border-radius:7px}
 .ap-presupuesto table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;line-height:1.15}
 .ap-presupuesto th,.ap-presupuesto td{border:1px solid #344553;padding:0;white-space:normal}
 .ap-presupuesto th{position:sticky;top:0;background:#d663bc;color:#181329;text-align:center;font-size:10px;padding:3px 0;z-index:1}
