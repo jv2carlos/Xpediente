@@ -185,11 +185,39 @@
       $('der-cerrar').disabled = $('der-preparar').disabled = false;
     }
   };
-  $('der-preparar').onclick = () => {
-    aviso.textContent = items.length
-      ? `Ítems registrados: ${items.length}. Envío pendiente de implementación.`
-      : 'Agregue un ítem con el botón verde.';
+  const previa = $('der-previa');
+  const hoja = $('der-hoja');
+  function advertir(mensaje) {
+    $('der-mensaje').textContent = mensaje;
+    $('der-alerta').showModal();
+  }
+  $('der-preparar').onclick = async () => {
+    if (guardando) return;
+    if (!items.length) return advertir('Ingrese postores Adjudicados');
+    if (!await preguntarRegistro('¿Está seguro de derivar el expediente? En la primera derivación se registrará el estado CONSENTIDO con la fecha de consentimiento más antigua.')) return;
+    guardando = formulario.inert = true;
+    $('der-cerrar').disabled = $('der-preparar').disabled = true;
+    try {
+      const {data,error} = await db.rpc('derivar_consentido',{token,registro});
+      if (error) throw error;
+      actual.etapa_seleccion = data.estado;
+      actual.fecha_estado = data.fecha_estado;
+      actual.version_ficha = data.version;
+      mostrar(actual);
+      $('der-imprimir').disabled = true;
+      hoja.onload = () => { $('der-imprimir').disabled = !hoja.contentDocument?.querySelector('main'); };
+      hoja.srcdoc = formatoDerivacion(actual, data, panel.iniciales);
+      previa.showModal();
+    } catch (error) {
+      advertir(['P0001','22023'].includes(error.code) ? error.message : 'No se pudo confirmar la derivación. Vuelva a intentarlo.');
+    } finally {
+      guardando = formulario.inert = false;
+      $('der-cerrar').disabled = $('der-preparar').disabled = false;
+    }
   };
+  $('der-imprimir').onclick = () => { hoja.contentWindow.focus(); hoja.contentWindow.print(); };
+  $('der-volver').onclick = () => previa.close();
+  previa.onclose = () => { hoja.onload = null; hoja.removeAttribute('srcdoc'); };
   $('der-cerrar').onclick = () => dialogo.close();
   dialogo.oncancel = evento => { if (guardando) evento.preventDefault(); };
   eliminar.onclick = async () => {

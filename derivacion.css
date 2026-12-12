@@ -75,3 +75,10 @@
 #der-total::before{content:'Total S/';position:absolute;right:100%;margin-right:6px;white-space:nowrap}
 #der-eliminar:disabled{opacity:.45}
 #derivacion [name=formalizacion]{background:#eef2f5}
+
+#der-preparar{width:auto;min-width:min(135px,100%);white-space:normal}
+#der-previa{width:min(98vw,240mm);padding:0;background:#dae3ec;border:1px solid #193e5c}
+#der-previa header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;background:#193e5c;color:white}
+#der-previa header b{margin-right:auto}#der-volver{background:#a82931;color:white}
+#der-hoja{display:block;width:100%;height:80vh;border:0}
+#der-alerta{background:#e6f3f8;border:2px solid #193e5c}
