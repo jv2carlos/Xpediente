@@ -77,7 +77,7 @@
       return;
     }
     if (!items.some(i=>i.fecha && i.documento && i.plazo != null)) {
-      aviso.textContent = 'Guarde los datos de un contrato antes de derivar.';
+      aviso.textContent = 'Guarde al menos un contrato del grid antes de derivar.';
       return;
     }
     if (!await preguntarRegistro('¿Está seguro de derivar el contrato publicado?')) return;
@@ -90,10 +90,18 @@
       actual.fecha_estado = data.fecha_estado;
       actual.version_ficha = data.version;
       mostrar(actual);
+      const hoja = $('siaf-hoja');
+      $('siaf-imprimir').disabled = true;
+      hoja.onload = () => { $('siaf-imprimir').disabled = !hoja.contentDocument?.querySelector('main'); };
+      hoja.srcdoc = formatoSiaf(actual, data.fecha_documento, panel);
+      $('siaf-previa').showModal();
       aviso.textContent = 'Contrato publicado derivado.';
-    } catch { aviso.textContent = 'No se pudo confirmar la derivación. Vuelva a intentarlo.'; }
+    } catch (error) { aviso.textContent = error.code === 'P0001' ? error.message : 'No se pudo confirmar la derivación. Vuelva a intentarlo.'; }
     finally { trabajando = false; controles(); }
   };
+  $('siaf-imprimir').onclick = () => { const ventana = $('siaf-hoja').contentWindow; ventana.focus(); ventana.print(); };
+  $('siaf-cerrar').onclick = () => $('siaf-previa').close();
+  $('siaf-previa').onclose = () => { $('siaf-hoja').onload = null; $('siaf-hoja').removeAttribute('srcdoc'); };
   $('cp-cerrar').onclick = () => dialogo.close();
   dialogo.oncancel = e => { if (trabajando) e.preventDefault(); };
 })();
