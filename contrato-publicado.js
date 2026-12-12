@@ -93,7 +93,7 @@
       aviso.textContent = 'Guarde al menos un contrato del grid antes de derivar.';
       return;
     }
-    if (!await preguntarRegistro('¿Está seguro de derivar el contrato publicado?')) return;
+    if (!await preguntarRegistro('¿Está seguro de derivar el expediente contratado?')) return;
     trabajando = true;
     controles();
     try {
@@ -108,7 +108,7 @@
       hoja.onload = () => { $('siaf-imprimir').disabled = !hoja.contentDocument?.querySelector('main'); };
       hoja.srcdoc = formatoSiaf(actual, data.fecha_documento, panel);
       $('siaf-previa').showModal();
-      aviso.textContent = 'Contrato publicado derivado.';
+      aviso.textContent = 'Expediente contratado derivado.';
     } catch (error) { aviso.textContent = error.code === 'P0001' ? error.message : 'No se pudo confirmar la derivación. Vuelva a intentarlo.'; }
     finally { trabajando = false; controles(); }
   };
