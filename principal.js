@@ -53,7 +53,7 @@ function controles() {
   $('abrir-derivar-desierto').disabled = $('abrir-informe-desierto').disabled = $('abrir-contrato-publicado').disabled = $('abrir-derivacion').disabled = $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = $('abrir-bases').disabled = $('abrir-aprobacion').disabled = $('abrir-evaluadores').disabled = $('abrir-cert').disabled = !lectura || !actual || ocupado;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
-    else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado'].includes(input.name);
+    else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado','DerivadoDe'].includes(input.name);
   });
   $('guardar').disabled=lectura || ocupado;
   $('editar').textContent = modo === 'nuevo' ? 'Cancelar' : 'Editar';
@@ -89,7 +89,6 @@ function mostrar(r) {
     input.value=input===importe ? (valor===''?(modo==='nuevo'?'0.00':''):moneda.format(valor)) : input.type==='date'?String(valor).slice(0,10):valor;
   }
   importe.setCustomValidity('');
-  $('registro').value=r?.id ?? '';
   $('codigo').textContent=r ? codigoExpediente(r) : modo==='nuevo'?'Nuevo expediente':'Seleccione un procedimiento';
   controles();
 }
@@ -148,7 +147,7 @@ async function cargar(preferido) {
   const {data,error}=await db.rpc('panel_procedimientos',{token});
   if(error){if(error.code==='P0002')return salir();throw error;}
   panel=data;
-  $('identidad').textContent=data.nombre+'\n'+data.iniciales+' · '+data.entidad;
+  $('identidad').textContent=[data.nombre,data.iniciales,data.entidad].map(v=>String(v ?? '').trim().toUpperCase()).filter(Boolean).join('-');
   const listas={tipos:data.orden_tipos,objetos:data.objetos,fuentes:data.fuentes,nomenclaturas:data.nomenclaturas,convocatorias:data.convocatorias,pac:data.pac};
   for(const [lista,items] of Object.entries(listas)) {
     $(lista).replaceChildren(new Option('Seleccione…',''),...(items||[]).filter(Boolean).map(x=>new Option(x,x)));
