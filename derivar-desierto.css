@@ -1,0 +1,10 @@
+#dd-form{width:min(740px,97vw);box-sizing:border-box;border:2px solid #164762;padding:3px;background:#145675;color:#111;font:14px Arial,sans-serif}
+#dd-form::backdrop{background:#0c223788}
+#dd-form h2,#dd-form header{margin:0;padding:5px;background:#193e5c;color:white}#dd-form h2{text-align:center;font-size:20px;border:1px solid #cff2ff}
+#dd-form header,.dd-accion{display:flex;align-items:center;justify-content:space-between;gap:10px}#dd-cerrar{background:#b52930;color:white}
+.dd-resumen,.dd-accion{margin-top:4px;padding:8px;border:1px solid black;border-radius:18px}.dd-resumen{background:#efd2ea}
+#dd-form label{display:grid;gap:3px}.dd-campos{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;gap:12px;margin:7px 0}
+#dd-form :is(textarea,input){width:100%;min-width:0;box-sizing:border-box;border:1px solid black;background:white;color:#111;padding:4px}#dd-den{height:64px;resize:vertical}#dd-cuantia{text-align:right}
+.dd-accion{min-height:66px;background:#cceefa;padding:10px 18px}.dd-accion>div{min-width:0}.dd-accion output{display:block;margin-top:5px;color:#840e20;font-size:15pt;font-weight:bold;text-align:left;overflow-wrap:anywhere}
+#dd-derivar{background:#165e7d;color:white;padding:8px 14px;border-radius:9px;max-width:135px}#dd-aviso{color:white;margin:5px}#dd-aviso:empty{display:none}
+@media(max-width:540px){.dd-campos{grid-template-columns:1fr 1fr}}
