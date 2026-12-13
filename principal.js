@@ -53,7 +53,7 @@ function controles() {
   $('abrir-derivar-desierto').disabled = $('abrir-informe-desierto').disabled = $('abrir-contrato-publicado').disabled = $('abrir-derivacion').disabled = $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = $('abrir-bases').disabled = $('abrir-aprobacion').disabled = $('abrir-evaluadores').disabled = $('abrir-cert').disabled = !lectura || !actual || ocupado;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
-    else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado','DerivadoDe'].includes(input.name);
+    else input.readOnly=lectura || ocupado || ['etapa_seleccion','fecha_estado','DerivadoDe','DerivadoA'].includes(input.name);
   });
   $('guardar').disabled=lectura || ocupado;
   $('editar').textContent = modo === 'nuevo' ? 'Cancelar' : 'Editar';

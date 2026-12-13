@@ -61,7 +61,8 @@ textarea[name="denominacion"] { text-transform: uppercase; }
   .tabla th:nth-child(8) { width: 6%; }
 }
 .tabla { scroll-padding-top: 3em; }
-.pie .origen-registro { flex: 0 1 16ch; min-width: 12ch; }
+.pie .derivacion-registro { display:grid;gap:4px;flex:0 1 16ch;min-width:12ch; }
+.pie .derivacion-registro label { min-width:0; }
 
 .tabla th { background: #183b5b; color: #fff; border-color: #54728e; }
 .tabla td {
