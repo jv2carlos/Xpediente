@@ -1,6 +1,13 @@
 (() => {
   const titulos = ['Tipo','Usuario','Meta','N.º RQ','Fecha de recepción','FuenteFinan','CCP','Monto','Número y nomenclatura','Denominación del objeto','Cuantía','Objeto contractual','Ítem','RUC destino','Razón social','Monto adjudicado','N.º documento perfeccionado','Fecha de contrato','Fecha de estado','Estado'];
   const anchos = [4,4,3,4,5,3,4,5,7,14,5,5,3,5,7,5,6,4,4,6];
+  const totalAnchos = anchos.reduce((total, ancho) => total + ancho, 0);
+  const comparar = new Intl.Collator('es', {numeric:true,sensitivity:'base'});
+  function ordenarProcedimientos(a,b) {
+    return comparar.compare(b.tipo_procedimiento_abr ?? '',a.tipo_procedimiento_abr ?? '') ||
+      comparar.compare(a.nro_procedimiento ?? '',b.nro_procedimiento ?? '') ||
+      comparar.compare(codigoExpediente(a),codigoExpediente(b)) || a.id-b.id;
+  }
   const grupos = [['Tipo de procedimiento',2,'#ffcc48'],['Requerimiento y certificación',6,'#f1b486'],['Procedimiento de selección',3,'#dfb3dc'],['Objeto',1,'#dfb3dc'],['Postor adjudicado',4,'#ffd46a'],['Contrato · O/C · O/S',2,'#dda3ce'],['Actividades',1,'#afd3ed'],['Procedimiento',1,'#afd3ed']];
   const montos = new Set([7,10,15]);
   const paleta = ['#ffe4a2','#cde6fc','#d8f0cf','#e8d7fa','#ffcfc9','#bcebe7','#ffd6ec','#e8e1bc','#c7d5fa','#ebd2b8','#d3eee0'];
@@ -27,7 +34,11 @@
         return '<td'+(!detalle(i)?' rowspan="'+lineas.length+'"':'')+(i===0?' style="background:'+colores.get(r.tipo_procedimiento_abr)+'"':'')+(montos.has(i)?' class="rep-monto"':'')+'>'+esc(montos.has(i)&&v!=null&&v!==''?moneda.format(v):v)+'</td>';
       }).join('')+'</tr>').join('');
     }).join('');
-    return '<table><colgroup>'+anchos.map(n=>'<col style="width:'+n+'%">').join('')+'</colgroup><thead><tr>'+cab1+'</tr><tr style="background:#e6eff5">'+cab2+'</tr></thead><tbody>'+cuerpo+'</tbody></table>';
+    return '<table><colgroup>'+anchos.map((n,i)=>{
+      const base=n*100/totalAnchos+'%';
+      const ancho=i===18?'calc('+base+' + 1pt)':i===9?'calc('+base+' - 1pt)':base;
+      return '<col style="width:'+ancho+'">';
+    }).join('')+'</colgroup><thead><tr>'+cab1+'</tr><tr style="background:#e6eff5">'+cab2+'</tr></thead><tbody>'+cuerpo+'</tbody></table>';
   }
   function filtrar() {
     const campo=$('rep-opciones').querySelector(':checked').value, texto=limpiar($('rep-buscar').value);
@@ -46,7 +57,7 @@
     try {
       const {data,error}=await db.rpc('reporte_procedimientos',{token});
       if(error) throw error;
-      expedientes=data;
+      expedientes=data.slice().sort(ordenarProcedimientos);
       colores=new Map([...new Set(data.map(r=>r.tipo_procedimiento_abr))].sort().map((t,i)=>[t,paleta[i] || 'hsl('+Math.round(i*137.5)%360+' 65% 85%)']));
       cargado=true; filtrar();
     } catch { $('rep-estado').textContent='No se pudo cargar el reporte. Cierre y vuelva a abrir.'; }
@@ -59,7 +70,7 @@
     const hoja=$('rep-hoja');
     $('rep-imprimir').disabled=true;
     hoja.onload=()=>{ $('rep-imprimir').disabled=!hoja.contentDocument?.querySelector('table'); };
-    hoja.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><title>Reporte de procedimientos</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;print-color-adjust:exact}body{font:7pt Arial;margin:0}h1{font-size:12pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:.5pt solid #555;padding:2px;overflow-wrap:anywhere;vertical-align:top}thead{display:table-header-group}tr{break-inside:avoid}.rep-monto{text-align:right}@media screen{body{min-width:1050px;padding:14px;background:white}}</style><h1>Reporte de procedimientos de selección · '+esc(panel.entidad)+'</h1><p>N.º de procedimientos: '+visibles.length+'</p>'+tabla()+'</html>';
+    hoja.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><title>Reporte de procedimientos</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;print-color-adjust:exact}body{font:7pt "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;margin:0}h1{font-size:12pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:.5pt solid black;padding:2px;overflow-wrap:anywhere;vertical-align:top}thead{display:table-header-group}tr{break-inside:avoid}.rep-monto{text-align:right}@media screen{body{min-width:1050px;padding:14px;background:white}}</style><h1>Reporte de procedimientos de selección · '+esc(panel.entidad)+'</h1><p>N.º de procedimientos: '+visibles.length+'</p>'+tabla()+'</html>';
     $('rep-pdf').showModal();
   };
   $('rep-volver').onclick=()=>$('rep-pdf').close();
