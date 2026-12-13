@@ -47,7 +47,7 @@
  #ap-form{grid-template-columns:1fr}
 }
 #ap-form .ap-resumen [name=cuantia]{text-align:center}
-.ap-antecedentes{grid-template-columns:1.05fr 1fr;gap:0;padding:0}
+.ap-antecedentes{grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:0;padding:0}
 .ap-antecedentes section{box-sizing:border-box;max-width:none;padding:9px}
 .ap-antecedentes .ap-presupuesto{min-width:0;padding:4px 5px;border-right:1px solid #bd5969}
 .ap-presupuesto h4{text-align:left;padding:0;margin:2px 0}
@@ -55,14 +55,14 @@
 .ap-presupuesto table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;line-height:1.15}
 .ap-presupuesto th,.ap-presupuesto td{border:1px solid #344553;padding:0;white-space:normal}
 .ap-presupuesto th{position:sticky;top:0;background:#d663bc;color:#181329;text-align:center;font-size:10px;padding:3px 0;z-index:1}
-.ap-presupuesto th:nth-child(1){width:22%}.ap-presupuesto th:nth-child(2){width:24%}.ap-presupuesto th:nth-child(3){width:22%}.ap-presupuesto th:nth-child(4){width:12%}
+.ap-presupuesto th:nth-child(1){width:17%}.ap-presupuesto th:nth-child(2){width:17%}.ap-presupuesto th:nth-child(3){width:16%}.ap-presupuesto th:nth-child(4){width:27%}.ap-presupuesto th:nth-child(5){width:8%}.ap-presupuesto th:nth-child(6){width:15%}
 .ap-presupuesto td{background:white}.ap-presupuesto tr:nth-child(odd) td{background:#a9cae7}
-#ap-form .ap-presupuesto td input{box-sizing:border-box;display:block;padding:2px;border:0;border-radius:0;background:transparent;color:#102942;text-align:right;height:21px;font:11px Arial,sans-serif}
+#ap-form .ap-presupuesto td :is(input,select){box-sizing:border-box;display:block;padding:2px;border:0;border-radius:0;background:transparent;color:#102942;text-align:right;height:21px;font:11px Arial,sans-serif}
 #ap-form .ap-presupuesto td input[type=date]{font-size:10px}
 #ap-form .ap-presupuesto td input[type=date]:not(:focus)::-webkit-calendar-picker-indicator{display:none}
 #ap-form .ap-presupuesto td input:disabled::-webkit-calendar-picker-indicator{display:none}
 #ap-form .ap-presupuesto td input:focus{outline:2px solid #16658c;outline-offset:-2px;background:#fffade}
-@media(max-width:640px){.ap-presupuesto table{min-width:320px}}
+@media(max-width:640px){.ap-presupuesto table{min-width:500px}}
 #ap-form .ap-antecedentes section+section label{grid-template-columns:36% minmax(0,1fr);max-width:95%}
 .ap-antecedentes section+section h4{padding-left:calc(34.2% + 5px);max-width:72%}
 #ap-form [name=fecha_designacion]{max-width:15ch}

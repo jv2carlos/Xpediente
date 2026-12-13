@@ -37,14 +37,20 @@
     $('ap-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
   }
   const cuerpo = $('ap-certificaciones');
-  const columnas = ['ccp','monto','fecha','meta','clasificador'];
+  const columnas = ['ccp','monto','fecha','f_financiamiento','meta','clasificador'];
   function agregarFila(valores = {}) {
     const fila = cuerpo.insertRow();
     for (const [i,nombre] of columnas.entries()) {
-      const input = document.createElement('input');
+      const fuente = nombre === 'f_financiamiento';
+      const input = document.createElement(fuente ? 'select' : 'input');
       input.dataset.campo = nombre;
       input.setAttribute('aria-label', cuerpo.closest('table').tHead.rows[0].cells[i].textContent + ', fila ' + fila.rowIndex);
-      input.type = nombre === 'fecha' ? 'date' : 'text';
+      if (fuente) {
+        input.add(new Option('', ''));
+        for (const {codigo,rubro} of datos.fuentes_financiamiento) {
+          input.add(new Option(codigo + ' · ' + rubro, codigo));
+        }
+      } else input.type = nombre === 'fecha' ? 'date' : 'text';
       if (nombre === 'monto') {
         input.inputMode = 'decimal';
         input.pattern = '[0-9]+(,[0-9]{3})*([.][0-9]{1,2})?';
@@ -60,7 +66,7 @@
   function leerFilas() {
     const filas = [];
     for (const fila of cuerpo.rows) {
-      const inputs = [...fila.querySelectorAll('input')];
+      const inputs = [...fila.querySelectorAll('[data-campo]')];
       const usada = inputs.some(input=>input.value.trim());
       for (const input of inputs) input.required = usada;
       if (usada) {
@@ -90,7 +96,7 @@
     }
     cuerpo.replaceChildren();
     const filas = datos.certificaciones?.length ? datos.certificaciones : [{
-      ccp:datos.valores.ccp,monto:actual.cuantia,fecha:datos.valores.fecha_ccp,meta:actual.meta,clasificador:datos.clasificador_gasto
+      ccp:datos.valores.ccp,monto:actual.cuantia,fecha:datos.valores.fecha_ccp,f_financiamiento:'09',meta:actual.meta,clasificador:datos.clasificador_gasto
     }];
     filas.forEach(agregarFila);
     while (cuerpo.rows.length < Math.max(3,filas.length+1)) agregarFila();
@@ -127,12 +133,12 @@
   dialogo.oncancel = evento => { evento.preventDefault(); cerrar(); };
   function validarCertificaciones() {
     const registros = leerFilas();
-    const incompleta = [...cuerpo.rows].find(fila => [...fila.querySelectorAll('input')].some(input => !input.validity.valid));
+    const incompleta = [...cuerpo.rows].find(fila => [...fila.querySelectorAll('[data-campo]')].some(input => !input.validity.valid));
     if (!registros.length || incompleta) {
       aviso.textContent = registros.length
-        ? 'Complete los cinco datos de cada certificación o previsión ingresada.'
+        ? 'Complete todos los datos de cada certificación o previsión ingresada.'
         : 'Ingrese al menos una certificación o previsión para guardar.';
-      (incompleta || cuerpo.rows[0]).querySelector('input:invalid')?.focus();
+      (incompleta || cuerpo.rows[0]).querySelector(':invalid')?.focus();
       return null;
     }
     aviso.textContent = '';
