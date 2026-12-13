@@ -69,3 +69,5 @@
 @media(max-width:640px){.ap-antecedentes{grid-template-columns:1fr}.ap-antecedentes .ap-presupuesto{border-right:0;border-bottom:1px solid #bd5969}}
 
 #ap-form .ap-antecedentes input[name="fecha_designacion"]{background:#fff2b6}
+
+#ap-certificaciones select[data-campo="f_financiamiento"] option{font-size:calc(1em + 2pt)}
