@@ -55,7 +55,7 @@ function tablaCertificacionAnexo(valores) {
   const tabla = document.createElement('table');
   tabla.className = 'ap-certificacion-anexo';
   const grupo = document.createElement('colgroup');
-  for (const ancho of [25, 19.5, 16, 13, 26.5]) {
+  for (const ancho of [24, 18, 14, 10, 10, 24]) {
     const columna = document.createElement('col');
     columna.style.width = ancho + '%';
     grupo.append(columna);
@@ -63,21 +63,21 @@ function tablaCertificacionAnexo(valores) {
   tabla.append(grupo);
   const cabecera = tabla.createTHead();
   const titulo = document.createElement('th');
-  titulo.colSpan = 5;
+  titulo.colSpan = 6;
   titulo.textContent = 'V. CERTIFICACIÓN DE CRÉDITO PRESUPUESTARIO Y/O PREVISIÓN PRESUPUESTAL';
   cabecera.insertRow().append(titulo);
   const columnas = cabecera.insertRow();
-  for (const rotulo of ['N° de Certificación SIAF/Previsión', 'Monto de Certificación', 'Fecha', 'Meta', 'Clasificador de gasto']) {
+  for (const rotulo of ['N° de Certificación SIAF/Previsión', 'Monto de Certificación', 'Fecha', 'FuenteF', 'Meta', 'Clasificador de gasto']) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = rotulo;
     columnas.append(th);
   }
   const cuerpo = tabla.createTBody();
-  const filas = valores.filasCcp.length ? valores.filasCcp : [[valores.ccp, valores.montoCcp, valores.fechaCcp, valores.meta, valores.clasificador]];
+  const filas = valores.filasCcp.length ? valores.filasCcp : [[valores.ccp, valores.montoCcp, valores.fechaCcp, '', valores.meta, valores.clasificador]];
   for (let i = 0; i < Math.max(5,filas.length); i++) {
     const fila = cuerpo.insertRow();
-    (filas[i] || Array(5).fill("")).forEach(dato => {
+    (filas[i] || Array(6).fill("")).forEach(dato => {
       const celda = fila.insertCell();
       celda.textContent = dato ?? '';
     });
@@ -115,7 +115,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     designacion:solicitud.designacion, evaluador:expediente.tipo_evaluadores,
     area:expediente.area_usuaria,
     clasificador:clasificadorGasto, montoCcp:cuantia,
-    filasCcp:certificaciones.map(c=>[c.ccp,moneda.format(c.monto),fecha(c.fecha),c.meta,c.clasificador])
+    filasCcp:certificaciones.map(c=>[c.ccp,moneda.format(c.monto),fecha(c.fecha),c.f_financiamiento,c.meta,c.clasificador])
   };
   const titulo = modelo === 'sol' ? 'Solicitud de aprobación de expediente de contratación' : 'Anexo 02 · Aprobación del expediente de contratación';
   $('ap-previa-titulo').textContent = titulo + ' · ' + codigo;
