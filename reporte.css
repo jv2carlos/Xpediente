@@ -1,0 +1,13 @@
+#rep-dialog,#rep-pdf{box-sizing:border-box;width:min(98vw,1600px);max-width:98vw;max-height:95vh;padding:0 8px 8px;background:#e8f4fa;border:1px solid #194668;color:#172c3d;font:14px Arial,sans-serif}
+#rep-dialog::backdrop,#rep-pdf::backdrop{background:#132b4299}
+:is(#rep-dialog,#rep-pdf) header{display:flex;align-items:center;gap:8px;background:#183e5e;color:white;margin:0 -8px;padding:8px 12px}
+:is(#rep-dialog,#rep-pdf) h2{margin:0 auto 0 0;font-size:18px}
+#rep-cerrar,#rep-volver{background:#9b2635;color:white}
+.rep-controles{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#rep-opciones{display:grid;grid-template-columns:repeat(3,auto);gap:3px 12px;border:1px solid #809eb0}
+#rep-opciones label{white-space:nowrap}#rep-buscar{flex:1;min-width:140px;background:#fffac6}
+#rep-grid{max-height:66vh;overflow:auto;background:white}
+#rep-grid table{border-collapse:separate;border-spacing:0;width:100%;min-width:1750px;table-layout:fixed;font:12px Arial,sans-serif}
+#rep-grid thead{position:sticky;top:0;z-index:1}#rep-grid :is(td,th){text-align:left;font:inherit;color:#14232b;border:1px solid #aaa;padding:4px;white-space:normal;overflow-wrap:anywhere;height:auto}
+#rep-grid th{font-weight:bold;text-align:center}#rep-estado{margin:5px 0}#rep-grid td.rep-monto{text-align:right}
+#rep-hoja{width:100%;height:78vh;border:0}

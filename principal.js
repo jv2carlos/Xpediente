@@ -48,6 +48,7 @@ function salir() {
 }
 function controles() {
   const lectura=modo==='consulta';
+  $('reporte-principal').disabled = !panel || !lectura || ocupado;
   form.className=modo;
   $('abrir-tipos').disabled = $('abrir-nomen').disabled = modo !== 'nuevo' || ocupado;
   $('abrir-derivar-desierto').disabled = $('abrir-informe-desierto').disabled = $('abrir-contrato-publicado').disabled = $('abrir-derivacion').disabled = $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = $('abrir-bases').disabled = $('abrir-aprobacion').disabled = $('abrir-evaluadores').disabled = $('abrir-cert').disabled = !lectura || !actual || ocupado;
