@@ -42,34 +42,78 @@
   function filtrar() {
     const campo=$('rep-opciones').querySelector(':checked').value, texto=limpiar($('rep-buscar').value);
     visibles=expedientes.filter(r=>{
-      const opciones={tipo:[r.tipo_procedimiento_abr,r.tipo_procedimiento],numero:[r.nro_procedimiento,codigoExpediente(r)],descripcion:[r.denominacion],rq:[r.nro_rq],meta:[r.meta],usuario:[r.ini,r.nombre_usuario]};
+      const opciones={tipo:[r.tipo_procedimiento_abr,r.tipo_procedimiento],numero:[r.nro_procedimiento,codigoExpediente(r)],descripcion:[r.denominacion],rq:[r.nro_rq],meta:[r.meta],usuario:puedeBuscar?[r.ini,r.nombre_usuario]:[]};
       return opciones[campo].some(v=>limpiar(v).includes(texto));
     });
     $('rep-grid').innerHTML=tabla();
     $('rep-previa').disabled=$('rep-excel').disabled=!visibles.length;
     if(cargado) $('rep-estado').textContent='N.º de procedimientos: '+visibles.length;
   }
+  let clientePropietario=null, entidadElegida=null, revision=0, puedeBuscar=false;
+  async function cargarReporte(ruc=null) {
+    const turno=++revision;
+    cargando=true; cargado=false; expedientes=[]; visibles=[]; $('rep-grid').replaceChildren();
+    $('rep-previa').disabled=$('rep-excel').disabled=true;
+    $('rep-estado').textContent='Cargando procedimientos…';
+    try {
+      const cliente=clientePropietario || db;
+      const {data,error}=await cliente.rpc('informe_reporte_entidad',{token,entidad_ruc:ruc});
+      if(error) throw error;
+      if(turno!==revision) return;
+      entidadElegida=data.ruc;
+      const entidades=clientePropietario ? data.entidades : [{ruc:data.ruc,nombre_entidad:data.nombre_entidad}];
+      $('rep-entidad').replaceChildren(...entidades.map(e=>new Option(e.nombre_entidad+' · '+e.ruc,e.ruc)));
+      $('rep-entidad').value=data.ruc;
+      $('rep-entidad').disabled=!clientePropietario;
+      puedeBuscar=data.puede_buscar_usuario;
+      const radio=$('rep-opciones').querySelector('[value="usuario"]');
+      radio.disabled=!puedeBuscar;
+      if(radio.disabled && radio.checked) $('rep-opciones').querySelector('[value="descripcion"]').checked=true;
+      expedientes=data.procedimientos.slice().sort(ordenarProcedimientos);
+      colores=new Map([...new Set(expedientes.map(r=>r.tipo_procedimiento_abr))].sort().map((t,i)=>[t,paleta[i] || '#d3eee0']));
+      cargado=true; filtrar();
+    } catch {
+      if(turno===revision) $('rep-estado').textContent='No se pudo cargar el reporte para esta entidad.';
+    } finally {if(turno===revision) cargando=false;}
+  }
   $('reporte-principal').onclick=async()=>{
     if(!panel || ocupado || cargando) return;
-    cargando=true; cargado=false; expedientes=[]; $('rep-buscar').value=''; filtrar();
-    $('rep-estado').textContent='Cargando procedimientos…'; $('rep-dialog').showModal();
+    $('rep-buscar').value=''; $('rep-dialog').showModal(); await cargarReporte();
+  };
+  $('rep-entidad').onchange=()=>{ $('rep-buscar').value=''; void cargarReporte($('rep-entidad').value); };
+  $('rep-desbloquear').onclick=()=>{ $('rep-clave').value=''; $('rep-acceso-mensaje').textContent=''; $('rep-acceso').showModal(); };
+  $('rep-acceso-cancelar').onclick=()=>$('rep-acceso').close();
+  $('rep-acceso').onclose=()=>{ $('rep-clave').value=''; };
+  $('rep-acceso-form').onsubmit=async evento=>{
+    evento.preventDefault();
+    const boton=evento.submitter; boton.disabled=true;
+    let temporal;
     try {
-      const {data,error}=await db.rpc('reporte_procedimientos',{token});
+      temporal=window.supabase.createClient('https://nctnqitbjxbxlufcltzn.supabase.co','sb_publishable_vXaf87WuzVPemRbwltMgBQ_SAo6Dv30',
+        {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'xped-reporte-temporal'}});
+      const {error}=await temporal.auth.signInWithPassword({email:'jv2carlos@gmail.com',password:$('rep-clave').value});
       if(error) throw error;
-      expedientes=data.slice().sort(ordenarProcedimientos);
-      colores=new Map([...new Set(data.map(r=>r.tipo_procedimiento_abr))].sort().map((t,i)=>[t,paleta[i] || 'hsl('+Math.round(i*137.5)%360+' 65% 85%)']));
-      cargado=true; filtrar();
-    } catch { $('rep-estado').textContent='No se pudo cargar el reporte. Cierre y vuelva a abrir.'; }
-    finally { cargando=false; }
+      const prueba=await temporal.rpc('informe_reporte_entidad',{token,entidad_ruc:null});
+      if(prueba.error || !prueba.data.entidades.length) throw Error('Permiso');
+      if(clientePropietario) await clientePropietario.auth.signOut({scope:'local'});
+      clientePropietario=temporal; temporal=null;
+      $('rep-acceso').close(); await cargarReporte(entidadElegida);
+    } catch { $('rep-acceso-mensaje').textContent='Contraseña incorrecta o cuenta sin permiso de propietario.'; }
+    finally { if(temporal) await temporal.auth.signOut({scope:'local'}); $('rep-clave').value=''; boton.disabled=false; }
   };
   $('rep-cerrar').onclick=()=>$('rep-dialog').close();
+  $('rep-dialog').addEventListener('close',()=>{
+    revision++; cargando=false; cargado=false; expedientes=[]; visibles=[]; entidadElegida=null;
+    $('rep-grid').replaceChildren(); $('rep-entidad').disabled=true;
+    if(clientePropietario) {void clientePropietario.auth.signOut({scope:'local'}); clientePropietario=null;}
+  });
   $('rep-buscar').oninput=$('rep-opciones').onchange=filtrar;
   $('rep-todos').onclick=()=>{ $('rep-buscar').value='';filtrar(); };
   $('rep-previa').onclick=()=>{
     const hoja=$('rep-hoja');
     $('rep-imprimir').disabled=true;
     hoja.onload=()=>{ $('rep-imprimir').disabled=!hoja.contentDocument?.querySelector('table'); };
-    hoja.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><title>Reporte de procedimientos</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;print-color-adjust:exact}body{font:7pt "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;margin:0}h1{font-size:12pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:.5pt solid black;padding:2px;overflow-wrap:anywhere;vertical-align:top}thead{display:table-header-group}tr{break-inside:avoid}.rep-monto{text-align:right}@media screen{body{min-width:1050px;padding:14px;background:white}}</style><h1>Reporte de procedimientos de selección · '+esc(panel.entidad)+'</h1><p>N.º de procedimientos: '+visibles.length+'</p>'+tabla()+'</html>';
+    hoja.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><title>Reporte de procedimientos</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;print-color-adjust:exact}body{font:7pt "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;margin:0}h1{font-size:12pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:.5pt solid black;padding:2px;overflow-wrap:anywhere;vertical-align:top}thead{display:table-header-group}tr{break-inside:avoid}.rep-monto{text-align:right}@media screen{body{min-width:1050px;padding:14px;background:white}}</style><h1>Reporte de procedimientos de selección · '+esc($('rep-entidad').selectedOptions[0]?.textContent || panel.entidad)+'</h1><p>N.º de procedimientos: '+visibles.length+'</p>'+tabla()+'</html>';
     $('rep-pdf').showModal();
   };
   $('rep-volver').onclick=()=>$('rep-pdf').close();
