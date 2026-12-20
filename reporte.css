@@ -38,3 +38,9 @@
 }
 
 #rep-grid table, #rep-grid :is(td,th), #rep-grid td.rep-denominacion { font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif; font-size:8pt; }
+
+#rep-entidad { min-height: 1.5em; height: 30px; }
+#rep-entidad:disabled { pointer-events:none; }
+#rep-entidad-control { cursor:default; }
+#rep-excel { background:#a9df9b; color:#17351d; }
+#rep-previa { background:#dfb0bb; color:#49222d; }

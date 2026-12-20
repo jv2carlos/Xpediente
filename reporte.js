@@ -1,6 +1,6 @@
 (() => {
   const titulos = ['Tipo','Usuario','Meta','N.º RQ','FuenteFinan','CCP','Monto','Número y nomenclatura','Denominación','Cuantía','Objeto contractual','Ítem','RUC destino','Razón social','Monto adjudicado','N.º documento perfeccionado','Fecha de contrato','Plazo','Fecha de estado','Estado'];
-  const anchos = [3,4,2,4,3,4,5,7,23,5,5,3,5,7,5,6,6,3,3,6];
+  const anchos = [3,2.4,2,4,3,4,5,7,23,5,5,3,5,7,5,6,3.6,1.8,4.5,6];
   const totalAnchos = anchos.reduce((total, ancho) => total + ancho, 0);
   const comparar = new Intl.Collator('es', {numeric:true,sensitivity:'base'});
   function ordenarProcedimientos(a,b) {
@@ -81,7 +81,9 @@
     $('rep-buscar').value=''; $('rep-dialog').showModal(); await cargarReporte();
   };
   $('rep-entidad').onchange=()=>{ $('rep-buscar').value=''; void cargarReporte($('rep-entidad').value); };
-  $('rep-desbloquear').onclick=()=>{ $('rep-clave').value=''; $('rep-acceso-mensaje').textContent=''; $('rep-acceso').showModal(); };
+  function solicitarEntidades(){ $('rep-clave').value=''; $('rep-acceso-mensaje').textContent=''; $('rep-acceso').showModal(); }
+  $('rep-entidad-control').addEventListener('dblclick', solicitarEntidades);
+  $('rep-entidad-control').addEventListener('keydown', evento=>{if(evento.target===$('rep-entidad-control') && ['Enter',' '].includes(evento.key)){evento.preventDefault(); solicitarEntidades();}});
   $('rep-acceso-cancelar').onclick=()=>$('rep-acceso').close();
   $('rep-acceso').onclose=()=>{ $('rep-clave').value=''; };
   $('rep-acceso-form').onsubmit=async evento=>{
