@@ -29,3 +29,38 @@ body.inicio {padding:0;}
 }
 
 #bienvenida #filtro-entidad, #bienvenida #filtro-entidad option { font-weight: 700; }
+
+#bienvenida .lema-portada {
+  position:absolute;
+  inset:0;
+  margin:0;
+  width:auto;
+  height:auto;
+  overflow:visible;
+  clip-path:none;
+  pointer-events:none;
+  container-type:inline-size;
+}
+#bienvenida .lema-portada::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,#eeedf4 15%,#f3f2f8 48%,#eeedf5 85%);
+  clip-path:polygon(23.5% 42%,85.7% 35%,86% 40.4%,23.5% 46.3%);
+}
+#bienvenida .lema-portada::after {
+  content:"Actos Administrativos de las fases del Procedimiento de Seleccion";
+  position:absolute;
+  left:25%;
+  top:39.3%;
+  width:59%;
+  text-align:center;
+  font:italic 700 1.88cqw Arial,sans-serif;
+  color:#101014;
+  transform:rotate(-3.5deg);
+  white-space:nowrap;
+}
+#bienvenida .lema-portada {color:transparent;font-size:0;}
+@media(max-width:640px) and (orientation:portrait) {
+  #bienvenida .lema-portada {height:56.31vw;bottom:auto;}
+}
