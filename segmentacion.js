@@ -63,6 +63,11 @@
    if(elegido && await confirmarEliminacion(elegido.denominacion)) await operar('eliminar');
  };
  $('imprimir').onclick=()=>window.print();
- if(!token || !db) {location.replace('./bienvenida.html?destino=segmentacion');return;}
+ if(!token || !db) {
+   $('acceso-segmentacion').hidden=false;
+   $('nuevo').disabled=$('editar').disabled=$('eliminar').disabled=$('guardar').disabled=true;
+   $('mensaje').textContent='Inicia sesión para consultar y editar los registros de tu entidad.';
+   return;
+ }
  void operar();
 })();
