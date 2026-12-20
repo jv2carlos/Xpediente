@@ -26,7 +26,7 @@ function mostrarAcceso() {
 
 async function iniciar() {
   // Una navegación nueva recupera el HTML que referencia los recursos publicados.
-  const paginaPrincipal = () => (new URLSearchParams(location.search).get('destino') === 'procedimientos' ? './principal.html?v=' : './index.html?v=') + Date.now();
+  const paginaPrincipal = () => (new URLSearchParams(location.search).get('destino') === 'procedimientos' ? './principal.html?v=' : new URLSearchParams(location.search).get('destino') === 'segmentacion' ? './segmentacion.html?v=' : './index.html?v=') + Date.now();
   const retorno = new URLSearchParams(location.hash.slice(1));
   const recuperando = retorno.get('type') === 'recovery' || new URLSearchParams(location.search).has('recuperacion');
   const cliente = conectarSupabase();

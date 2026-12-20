@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+<script defer src="./conexion.js"></script><script defer src="./confirmar-guardado.js"></script><script defer src="./segmentacion.js?v=1"></script></head>
+<body><main><header><h1>MATRIZ DE SEGMENTACIÓN DE BIENES Y SERVICIOS</h1><a href="./index.html">Inicio</a></header>
+<div class="resumen"><section><h2>Matriz de segmentación</h2><table class="matriz"><thead><tr><th>Riesgo / cuantía</th><th>Baja</th><th>Alta</th></tr></thead><tbody><tr><th>Bajo riesgo</th><td class="rutinario">Rutinario</td><td class="operacional">Operacional</td></tr><tr><th>Alto riesgo</th><td class="critico">Crítico</td><td class="estrategico">Estratégico</td></tr></tbody></table></section>
+<section class="leyenda"><h2>Interacción con el mercado</h2><p class="rutinario">Indagación básica al mercado · Mínimo 01 fuente</p><p class="operacional">Indagación avanzada al mercado · 02 o más fuentes</p><p class="critico">Consulta básica al mercado</p><p class="estrategico">Consulta avanzada al mercado</p></section>
+<section><h2>Monto total de contratación</h2><strong id="total">0.00</strong><h2>10% del monto total</h2><strong id="umbral">0.00</strong></section></div>
+<div class="buscar"><label for="buscar">Buscar por denominación</label><input id="buscar" type="search"><span id="entidad"></span></div>
+<div class="tabla"><table id="grid"><thead><tr><th colspan="5">SEGMENTACIÓN DE LOS PROCEDIMIENTOS DE SELECCIÓN</th><th colspan="3">MEDICIÓN DE LA CUANTÍA</th><th colspan="4">MEDICIÓN DEL NIVEL DE RIESGO</th><th rowspan="2">TIPO DE INTERACCIÓN CON EL MERCADO</th></tr>
+<tr><th>N.º</th><th>Denominación del procedimiento de selección</th><th>Objeto contratación</th><th>Tipo de procedimiento</th><th>Cuantía de la contratación</th><th>%</th><th>Tipo de cuantía</th><th>Nivel de riesgo</th><th>Matriz de segmentación</th><th>¿Se declaró desierto?</th><th>Promedio de postores</th><th>¿Existe disponibilidad limitada?</th></tr></thead><tbody></tbody></table></div>
+<form id="editor"><fieldset disabled id="campos"><legend>Datos de segmentación</legend><div class="edicion">
+<label class="den">Denominación<textarea name="denominacion" required></textarea></label>
+<label>Objeto<input name="objeto"></label><label>Tipo de procedimiento<input name="tipo_procedimiento"></label><label>Cuantía<input name="cuantia" type="number" step="0.01" min="0"></label>
+<label>Porcentaje<input name="porcentaje" type="number" step="0.0001" min="0" max="100"></label>
+<label>Tipo de cuantía<select name="tipo_cuantia"><option></option><option>Baja Cuantía</option><option>Alta Cuantía</option></select></label>
+<label>Nivel de riesgo<select name="nivel_riesgo"><option></option><option>Bajo Riesgo</option><option>Alto Riesgo</option></select></label>
+<label>Matriz de segmentación<select name="matriz_segmentacion"><option></option><option>Rutinario</option><option>Operacional</option><option>Crítico</option><option>Estratégico</option></select></label>
+<label>Desierto<select name="desierto"><option></option><option>SI</option><option>NO</option></select></label>
+<label>Promedio de postores<input name="promedio_postores"></label>
+<label>Disponibilidad limitada<select name="disponibilidad"><option></option><option>SI</option><option>NO</option></select></label>
+<label>Tipo de interacción<select name="tipo_interaccion"><option></option><option>Indagación Básica al Mercado</option><option>Indagación Avanzada al Mercado</option><option>Consulta Básica al Mercado</option><option>Consulta Avanzada al Mercado</option></select></label>
+</div></fieldset><div class="acciones"><button id="nuevo" type="button">Nuevo</button><button id="guardar" type="submit" disabled>Guardar</button><button id="editar" type="button" disabled>Editar</button><button id="eliminar" type="button" disabled>Eliminar</button><button id="cancelar" type="button" hidden>Cancelar</button><button id="imprimir" type="button">Imprimir</button></div></form>
+<p id="mensaje" role="status"></p></main></body></html>
