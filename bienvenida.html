@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bienvenido · Xpediente</title>
+  <link rel="stylesheet" href="./bienvenida.css?v=5">
+  <link rel="stylesheet" href="./estilos.css?v=17">
+  <script defer src="./fechas-formato.js?v=1"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./confirmar-guardado.css">
+  <script defer src="./confirmar-guardado.js"></script>
+  <script defer src="./conexion.js"></script>
+  <script defer src="./sesion.js?v=114"></script>
+</head>
+<body class="inicio">
+  <section id="bienvenida" aria-labelledby="titulo-bienvenida">
+    <svg class="lema-curvo" viewBox="0 0 1671 941" preserveAspectRatio="none" role="img" aria-label="Actos Administrativos de las fases del Procedimiento de Seleccion"><defs><path id="curva-lema" d="M 400,421 Q 900,325 1420,370"/></defs><text><textPath href="#curva-lema">Actos Administrativos de las fases del Procedimiento de Seleccion</textPath></text></svg>
+    <h1 id="titulo-bienvenida">¡Bienvenido!</h1>
+    <button id="buscar-entidad" class="portada-icono" type="button" aria-label="Gestionar entidades" title="Gestionar entidades"><span>Entidades</span></button>
+    <button id="buscar-usuario" class="portada-icono" type="button" aria-label="Gestionar usuarios" title="Gestionar usuarios"><span>Usuarios</span></button>
+    <form id="elegir-entidad">
+      <label for="filtro-entidad">Ingrese su entidad</label>
+      <select id="filtro-entidad" autocomplete="off" required disabled><option value=""></option></select>
+      <button id="aceptar-entidad" type="submit" disabled aria-label="Aceptar"><span>Aceptar</span></button>
+    </form>
+    <p id="estado-bienvenida" role="status">Cargando entidades…</p>
+    <small class="contacto-portada">Consultas: 986550779 - Carlos Vargas</small>
+  </section>
+  <main class="ventana" id="ventana" hidden>
+    <div class="barra">♙ Usuarios</div>
+    <header><h1>Usuarios</h1><span>Xped-X</span></header>
+    <div class="contenido">
+      <form id="acceso">
+        <div class="entidad-elegida"><strong id="entidad-elegida"></strong><button type="button" id="cambiar-entidad">Cambiar entidad</button></div><input type="hidden" id="ruc">
+        <section class="credenciales" aria-label="Credenciales">
+          <label for="correo">Usuario</label>
+          <div class="campo-accion">
+            <input id="correo" type="text" name="username" autocomplete="off" readonly>
+
+          </div>
+          <label for="clave">Ingrese clave</label>
+          <input id="clave" type="password" name="password" autocomplete="current-password" required>
+          <div class="acciones">
+            <button id="ingresar" type="submit" disabled>Ingresar <span aria-hidden="true">→</span></button>
+            <button class="secundario" type="reset">Limpiar</button>
+          </div>
+        </section>
+      </form>
+      <form id="seleccion" class="entidad" hidden>
+        <h2><label for="entidades">Seleccione su entidad</label></h2>
+        <div class="campo-accion">
+          <select id="entidades" required></select>
+          <button class="buscar" type="submit">Filtrar</button>
+        </div>
+      </form>
+      <section class="directorio" aria-labelledby="titulo-usuarios">
+        <h2 id="titulo-usuarios">Usuarios</h2>
+        <div class="grid-usuarios">
+          <table>
+            <thead><tr><th id="dni-grid" hidden scope="col">Nro_Dni</th><th scope="col">Nombre_Usuario</th><th scope="col">Iniciales</th><th scope="col">Fecha</th></tr></thead>
+            <tbody id="filas-usuarios"></tbody>
+          </table>
+        </div>
+        <p id="estado-usuarios" class="ayuda" aria-live="polite">Seleccione una entidad para ver sus usuarios.</p>
+      </section>
+      <section id="sesion" class="credenciales" aria-labelledby="titulo-sesion" hidden>
+        <h2 id="titulo-sesion" tabindex="-1">Sesión iniciada</h2>
+        <p id="entidad-activa" hidden></p>
+        <div class="acciones">
+          <a id="administrar" class="boton" href="./entidades.html" hidden>Administrar entidades</a>
+          <a id="gestionar-usuarios" class="boton" href="./usuarios.html" hidden>Gestionar usuarios</a>
+          <button id="salir" class="secundario" type="button">Cerrar sesión</button>
+        </div>
+      </section>
+      <dialog id="cambio-inicial" aria-labelledby="titulo-cambio"><form data-confirmar-guardado id="form-cambio">
+        <h2 id="titulo-cambio">Actualiza tu clave</h2>
+        <p>Tu clave inicial es tu DNI. Elige una clave diferente para ingresar.</p>
+        <label for="nueva-clave">Nueva clave</label><input id="nueva-clave" type="password" autocomplete="new-password" required>
+        <label for="repetir-clave">Repite la nueva clave</label><input id="repetir-clave" type="password" autocomplete="new-password" required>
+        <p id="aviso-cambio" role="status"></p><button type="submit" id="guardar-cambio">Guardar e ingresar</button>
+        <button type="button" id="cancelar-cambio">Cancelar</button>
+      </form></dialog>
+
+      <p id="estado" role="status" aria-live="polite">Conectando con Supabase…</p>
+    </div>
+  </main>
+<dialog id="control-gestion"><form id="control-form"><h2 id="control-titulo">Administración</h2><label id="control-etiqueta" for="control-clave">Contraseña de tu cuenta de Xped-X en Supabase Auth</label><input id="control-clave" type="password" autocomplete="current-password" required><p id="control-estado" role="status"></p><button type="submit">Continuar</button> <button type="button" id="recuperar-control">Recuperar contraseña por correo</button> <button type="button" id="cancelar-control">Cancelar</button></form></dialog>
+</body>
+</html>
+
+

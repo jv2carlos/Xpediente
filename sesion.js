@@ -26,7 +26,7 @@ function mostrarAcceso() {
 
 async function iniciar() {
   // Una navegación nueva recupera el HTML que referencia los recursos publicados.
-  const paginaPrincipal = () => (new URLSearchParams(location.search).get('destino') === 'procedimientos' ? './principal.html?v=' : './inicio.html?v=') + Date.now();
+  const paginaPrincipal = () => (new URLSearchParams(location.search).get('destino') === 'procedimientos' ? './principal.html?v=' : './index.html?v=') + Date.now();
   const retorno = new URLSearchParams(location.hash.slice(1));
   const recuperando = retorno.get('type') === 'recovery' || new URLSearchParams(location.search).has('recuperacion');
   const cliente = conectarSupabase();
@@ -71,7 +71,7 @@ async function iniciar() {
     const boton = event.currentTarget;
     boton.disabled = true;
     try {
-      const redirectTo = new URL('./index.html?recuperacion=1', location.href).href;
+      const redirectTo = new URL('./bienvenida.html?recuperacion=1', location.href).href;
       const {error} = await cliente.auth.resetPasswordForEmail('jv2carlos@gmail.com',{redirectTo});
       get('control-estado').textContent = error ? 'No se pudo enviar el enlace. Espere unos minutos y vuelva a intentar.' : 'Revise el correo de jv2carlos@gmail.com y abra el enlace de recuperación.';
     } catch {get('control-estado').textContent = 'No se pudo conectar con Supabase.';}
