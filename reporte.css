@@ -36,3 +36,5 @@
 @media(max-width:800px) {
   #rep-dialog .rep-controles { display:flex; flex-wrap:wrap; }
 }
+
+#rep-grid table, #rep-grid :is(td,th), #rep-grid td.rep-denominacion { font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif; font-size:7pt; }
