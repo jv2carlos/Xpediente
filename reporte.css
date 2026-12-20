@@ -21,3 +21,18 @@
 #rep-grid table{min-width:0;width:100%;font:10px Arial,sans-serif}
 #rep-grid :is(td,th){padding:2px;overflow-wrap:anywhere}
 #rep-grid td.rep-denominacion{font:7pt "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}
+
+#rep-dialog > header { background:#70223d; }
+#rep-dialog > header h2 { background:transparent; color:white; }
+#rep-dialog .rep-controles { display:grid; grid-template-columns:auto minmax(180px,1fr) repeat(3,auto); align-items:center; }
+#rep-opciones { grid-column:1; grid-row:1 / 3; }
+#rep-dialog .rep-entidad { grid-column:2; grid-row:1; min-width:0; }
+#rep-buscar { grid-column:2; grid-row:2; width:100%; box-sizing:border-box; }
+#rep-todos { grid-column:3; grid-row:2; }
+#rep-previa { grid-column:4; grid-row:2; }
+#rep-excel { grid-column:5; grid-row:2; }
+#rep-grid table { font-size:14.667px; }
+#rep-grid td.rep-denominacion { font-size:9pt; }
+@media(max-width:800px) {
+  #rep-dialog .rep-controles { display:flex; flex-wrap:wrap; }
+}

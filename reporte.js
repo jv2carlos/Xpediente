@@ -70,7 +70,7 @@
       radio.disabled=!puedeBuscar;
       if(radio.disabled && radio.checked) $('rep-opciones').querySelector('[value="descripcion"]').checked=true;
       expedientes=data.procedimientos.slice().sort(ordenarProcedimientos);
-      colores=new Map([...new Set(expedientes.map(r=>r.tipo_procedimiento_abr))].sort().map((t,i)=>[t,t==='LP'?'#d9a520':paleta[i] || '#d3eee0']));
+      colores=new Map([...new Set(expedientes.map(r=>r.tipo_procedimiento_abr))].sort().map((t,i)=>[t,t==='LP'?'#fff2b8':t==='COMPRE'?'#e5d4f6':paleta[i] || '#d3eee0']));
       cargado=true; filtrar();
     } catch {
       if(turno===revision) $('rep-estado').textContent='No se pudo cargar el reporte para esta entidad.';
