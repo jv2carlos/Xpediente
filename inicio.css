@@ -1,1 +1,29 @@
-*{box-sizing:border-box}body{margin:0;font:16px Arial,sans-serif;background:#f3f0f5;color:#262132}header{background:linear-gradient(115deg,#fff,#e9e5f0);display:flex;align-items:center;justify-content:space-between;padding:12px 4%;border-bottom:4px solid #b70c24;gap:12px}.marca{width:min(490px,55vw);aspect-ratio:1671/325;background:url('./bienvenida-limpia.jpg') left top/100% auto no-repeat}.identidad{display:flex;align-items:center;gap:12px;font-size:14px}button,a{font:inherit;cursor:pointer}button{border:0;border-radius:6px;padding:10px 16px}#inicio-salir{background:#8b1937;color:white}nav{display:flex;gap:8px;padding:12px 4%;background:#70223d;flex-wrap:wrap}nav a,nav button,.entrar{display:inline-block;text-decoration:none;border-radius:6px;padding:11px 18px;background:#fff;color:#68213b;font-weight:bold}nav button[aria-pressed=true],.entrar{background:#a20e2b;color:white}main{max-width:1150px;margin:32px auto;padding:0 20px}section{background:white;border:1px solid #ddd2df;border-radius:14px;padding:26px;box-shadow:0 4px 18px #40213912}h1{color:#75223d;font-size:clamp(24px,3vw,36px);margin:0 0 10px}.intro{color:#574b5c}.fases{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.fases article{border-radius:10px;padding:18px;background:#f1e6ef;border-top:5px solid #9b395d}.fases article:nth-child(2){background:#e4eff9;border-color:#3676a5}.fases article:nth-child(3){background:#fdf0ca;border-color:#c39625}.fases span{font-size:22px;font-weight:bold;color:#75223d}.fases h2{font-size:21px;margin:10px 0}.fases p{line-height:1.5;margin:0}footer{text-align:center;padding:18px;color:#655266;font-size:13px}[hidden]{display:none!important}@media(max-width:700px){.fases{grid-template-columns:1fr}header{flex-wrap:wrap}nav a,nav button{flex:1;text-align:center}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--fondo:#101013;--panel:#1b1b20;--borde:#38383f;--rojo:#ed2038;--texto:#f5f3f4;--suave:#c0bbc2}
+body{margin:0;min-height:100vh;background:var(--fondo);color:var(--texto);font:16px Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(5%,calc((100vw - 1200px)/2));background:#151518;border-bottom:2px solid var(--rojo)}
+.marca{font-size:32px;font-weight:800;letter-spacing:-1.6px;line-height:1;color:white}
+.marca span{color:var(--rojo);font-size:40px;font-style:italic}
+.marca small{display:block;color:#b7aeb3;font-size:9px;letter-spacing:1.6px;margin-top:5px}
+.identidad{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--suave)}
+button,a{font:inherit;cursor:pointer}
+button,.identidad a{border:1px solid #ae2033;border-radius:8px;background:#27181d;color:#fff;padding:10px 16px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:10px;padding:12px 5%;background:#1b1115;border-bottom:1px solid #56202c}
+nav a,nav button,.entrar{display:inline-block;padding:12px 18px;border:1px solid #702332;background:#2a151c;color:#ffe7eb;border-radius:8px;text-decoration:none;font-weight:700}
+nav a:hover,nav button:hover,nav button[aria-pressed=true],.entrar,.identidad a:hover{background:#bd1730;color:white;border-color:#ed2038}
+main{width:min(1200px,90%);margin:34px auto;flex:1}
+section{background:linear-gradient(125deg,#21191e,#19191e 65%);border:1px solid var(--borde);border-radius:16px;padding:clamp(20px,3.5vw,42px);box-shadow:0 12px 32px #0005}
+#fases{border-top:3px solid var(--rojo)}
+.sobrelinea{font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:700;color:#ff6678;margin-bottom:12px}
+h1{font-size:clamp(26px,3.5vw,44px);line-height:1.12;margin:0 0 12px;color:var(--texto)}
+p{line-height:1.55}.intro,section p{color:var(--suave)}
+.fases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:28px 0}
+.fases article{padding:22px;background:#17171b;border:1px solid var(--borde);border-top:3px solid #e62039;border-radius:10px}
+.fases article:nth-child(2){border-top-color:#a9142c}.fases article:nth-child(3){border-top-color:#fa5266}
+.fases span{display:inline-block;color:#ff697b;background:#351923;border-radius:6px;padding:5px 9px;font-size:14px;font-weight:700}
+.fases h2{font-size:23px;margin:14px 0 8px;color:#fff}.fases p{margin:0}
+.entrar{background:#bd1730;color:white}
+footer{padding:20px 5%;text-align:center;color:#aaa2aa;border-top:1px solid var(--borde);font-size:13px;background:#151518}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #ff7889;outline-offset:3px}
+@media(max-width:760px){header{flex-wrap:wrap}.fases{grid-template-columns:1fr}nav a,nav button{flex:1;text-align:center}main{width:94%;margin:18px auto}}
