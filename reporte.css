@@ -44,3 +44,11 @@
 #rep-entidad-control { cursor:default; }
 #rep-excel { background:#a9df9b; color:#17351d; }
 #rep-previa { background:#dfb0bb; color:#49222d; }
+
+#rep-grid td.rep-centro { text-align:center; }
+#rep-grid td.rep-derecha { text-align:right; }
+#rep-grid td.rep-duplicado, #rep-grid td.rep-contratado { background:#ccebc4; }
+#rep-grid td.rep-desierto { background:#f6d2dc; }
+#rep-grid td.rep-consentir { background:#fff2b8; }
+#rep-grid td.rep-integrar { background:#c7e9f7; }
+#rep-grid td.rep-buena-pro { background:#d9c3ed; }

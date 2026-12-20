@@ -23,14 +23,28 @@
     });
   }
   const detalle = i => [4,5,6,11,12,13,14,15,16,17].includes(i);
+  function claseEstado(valor) {
+    const estado=limpiar(valor);
+    if(estado.includes('desierto')) return 'rep-desierto';
+    if(estado.includes('contratado')) return 'rep-contratado';
+    if(estado.includes('consent')) return 'rep-consentir';
+    if(estado.includes('integrar') || estado.includes('integraci')) return 'rep-integrar';
+    if(estado.includes('buena pro')) return 'rep-buena-pro';
+    return '';
+  }
   function tabla() {
+    const repeticiones=new Map();
+    for(const r of visibles) for(const linea of filas(r)) {
+      const ccp=limpiar(linea[5]);
+      if(ccp) repeticiones.set(ccp,(repeticiones.get(ccp) || 0)+1);
+    }
     const cab1=grupos.map(([t,n,color])=>'<th colspan="'+n+'" style="background:'+color+'">'+t+'</th>').join('');
     const cab2=titulos.map(t=>'<th>'+t+'</th>').join('');
     const cuerpo=visibles.map(r=>{
       const lineas=filas(r);
       return lineas.map((linea,k)=>'<tr>'+linea.map((v,i)=>{
         if(k && !detalle(i)) return '';
-        return '<td'+(!detalle(i)?' rowspan="'+lineas.length+'"':'')+([0,7].includes(i)?' style="background:'+colores.get(r.tipo_procedimiento_abr)+'"':'')+(i===8?' class="rep-denominacion"':'')+(montos.has(i)?' class="rep-monto"':'')+'>'+esc(montos.has(i)&&v!=null&&v!==''?moneda.format(v):v)+'</td>';
+        return '<td'+(!detalle(i)?' rowspan="'+lineas.length+'"':'')+([0,7].includes(i)?' style="background:'+colores.get(r.tipo_procedimiento_abr)+'"':'')+' class="'+[i===8?'rep-denominacion':'',montos.has(i)?'rep-monto':'',[3,4,17].includes(i)?'rep-centro':'',[16,18].includes(i)?'rep-derecha':'',i===5 && limpiar(v) && repeticiones.get(limpiar(v))>1?'rep-duplicado':'',i===19?claseEstado(v):''].filter(Boolean).join(' ')+'"'+'>'+esc(montos.has(i)&&v!=null&&v!==''?moneda.format(v):v)+'</td>';
       }).join('')+'</tr>').join('');
     }).join('');
     return '<table><colgroup>'+anchos.map((n,i)=>{
