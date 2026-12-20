@@ -14,7 +14,7 @@
      const fila=cuerpo.insertRow(); fila.classList.toggle('seleccionada',elegido?.id===r.id);
      const valores=[i+1,...campos.map(c=>c==='cuantia' && r[c]!=null?moneda.format(r[c]):c==='porcentaje' && r[c]==null && total?((Number(r.cuantia||0)/total)*100).toFixed(2)+'%':r[c])];
      for(const [j,v] of valores.entries()) {
-       const celda=fila.insertCell(); celda.textContent=v??'';
+       const celda=fila.insertCell(); const texto=document.createElement('span'); texto.textContent=v??''; celda.append(texto); celda.title=String(v??'');
        if(j>=1 && j<=4) celda.classList.add('dato');
        if(j===0) celda.classList.add('numero');
        if(j===1) celda.classList.add('denominacion');

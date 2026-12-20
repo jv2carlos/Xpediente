@@ -14,3 +14,5 @@
 #grid td.denominacion {font-size:10px;overflow-wrap:anywhere}
 @media(max-width:900px){.editor-matriz{grid-template-columns:1fr}.datos-rosados{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.tabla{max-height:none;overflow:visible}#grid thead{position:static}}
+
+#grid td > span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:42px}
