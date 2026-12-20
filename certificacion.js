@@ -107,7 +107,7 @@
   };
   function formatoOficial(sol, designacion) {
     const e = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const fecha = v => String(v ?? '').slice(0,10).split('-').reverse().join('/');
+    const fecha = fechaCorta;
     const nro = String(actual.nro_procedimiento).padStart(3,'0');
     const anio = actual.anio_expediente;
     const sigla = panel.entidad;
@@ -116,7 +116,7 @@
     const convocatoria = $('codigo').textContent.split('-').pop();
     const proceso = tipo+' N° '+e([nro,anio,'OC',sigla,convocatoria].join('-'));
     const informe = designacion ? [nro,anio,'OC',actual.tipo_procedimiento_abr,sigla].join('-') :
-      [String(sol.informe).padStart(3,'0'),sol.fecha.slice(0,4),sol.nomenclatura.replace(/^\d{4}-/,'')].join('-');
+      [String(sol.informe).padStart(3,'0'),fechaCorta(sol.fecha).slice(-4),sol.nomenclatura.replace(/^\d{4}-/,'')].join('-');
     const monto = e($('cert-cuantia').value);
     const seccion = (n,cuerpo) => '<section><aside>'+n+'</aside><div>'+cuerpo+'</div></section>';
     const banda = texto => '<h3>'+texto+'</h3>';
@@ -127,7 +127,7 @@
     const firma = cargo => '<div class="firma"></div><h3 class="pie">'+cargo+'</h3>';
     const documento = seccion(1,ficha('DATOS DEL DOCUMENTO',fila(designacion?'N°':'DOCUMENTO N°',e(informe))+
       (designacion?'':fila('REFERENCIA:','EXPED. N° '+e(actual.nro_rq)))+
-      fila('Fecha',designacion ? new Intl.DateTimeFormat('es-PE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Lima'}).format(new Date()) : fecha(sol.fecha))));
+      fila('Fecha',designacion ? fechaCortaHoy() : fecha(sol.fecha))));
     const base = n => seccion(n,banda('BASE LEGAL')+'<p class="legal">'+legal+'</p>');
     const obs = n => seccion(n,banda('OBSERVACIONES')+'<div class="observaciones"></div>');
     const cuerpo = designacion ? documento+
@@ -183,6 +183,7 @@
     previa.showModal();
   };
   $('previa-imprimir').onclick = () => {
+    if (!validarFechasImpresion(hoja.contentDocument)) return;
     hoja.contentWindow.focus();
     hoja.contentWindow.print();
   };

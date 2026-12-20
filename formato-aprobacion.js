@@ -90,16 +90,13 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   const hoja = $('ap-papel');
   const boton = $('ap-imprimir-pdf');
   const aviso = $('ap-previa-aviso');
-  const fecha = valor => {
-    const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor ?? '');
-    return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : valor ?? '';
-  };
+  const fecha = fechaCorta;
   const nombre = campo => catalogos[campo]?.find(item => String(item.id) === String(solicitud[campo]))?.nombre ?? '';
   const codigo = codigoExpediente(expediente);
   const prefijo = expediente.tipo_procedimiento_abr + '-';
   const procedimiento = (expediente.tipo_procedimiento || '') + ' N° ' + (codigo.startsWith(prefijo) ? codigo.slice(prefijo.length) : codigo);
   const cuantia = expediente.cuantia == null ? '' : moneda.format(expediente.cuantia);
-  const anio = String(solicitud.fecha ?? '').slice(0,4);
+  const anio = fechaCorta(solicitud.fecha).slice(-4);
   const documento = [solicitud.numero, nomenclaturaCertificacion(nombre('nomenclatura'), anio)].filter(Boolean).join('-');
   const valores = {
     numeroVisacion:'9', numeroFirma:'10',

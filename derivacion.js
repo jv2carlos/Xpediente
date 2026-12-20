@@ -69,7 +69,7 @@
       const fila = filas.insertRow();
       fila.tabIndex = 0;
       const fechas = [item.adjudicado, item.consentido, item.formalizacion]
-        .map(fecha => fecha.split('-').reverse().join('/'));
+        .map(fechaCorta);
       for (const valor of [item.numeroItem, item.ruc, item.razon, item.monto, ...fechas]) {
         const celda = fila.insertCell();
         celda.textContent = celda.title = valor;

@@ -12,7 +12,6 @@
   const montos = new Set([7,10,15]);
   const paleta = ['#ffe4a2','#cde6fc','#d8f0cf','#e8d7fa','#ffcfc9','#bcebe7','#ffd6ec','#e8e1bc','#c7d5fa','#ebd2b8','#d3eee0'];
   const limpiar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const fecha = v => String(v ?? '').slice(0,10).split('-').reverse().join('/');
   const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   let expedientes=[], visibles=[], colores=new Map(), cargando=false, cargado=false;
   function filas(r) {
@@ -20,7 +19,7 @@
     const post = r.adjudicaciones || [['',r.ruc_destino,r.razon_social,r.monto_adjudicado_s,r.nro_documento_perfeccionado,r.fecha_contrato]];
     return Array.from({length:Math.max(1,cert.length,post.length)}, (_,i)=>{
       const c=cert[i] || [], p=post[i] || [];
-      return [r.tipo_procedimiento_abr,r.ini,r.meta,r.nro_rq,fecha(r.fecha_recepcion),c[0],c[1],c[2],codigoExpediente(r),r.denominacion,r.cuantia,r.objeto_contractual,p[0],p[1],p[2],p[3],p[4],fecha(p[5]),fecha(r.fecha_estado),r.etapa_seleccion];
+      return [r.tipo_procedimiento_abr,r.ini,r.meta,r.nro_rq,fechaCorta(r.fecha_recepcion),c[0],c[1],c[2],codigoExpediente(r),r.denominacion,r.cuantia,r.objeto_contractual,p[0],p[1],p[2],p[3],p[4],fechaCorta(p[5]),fechaCorta(r.fecha_estado),r.etapa_seleccion];
     });
   }
   const detalle = i => [5,6,7,12,13,14,15,16,17].includes(i);

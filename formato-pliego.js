@@ -1,9 +1,9 @@
 function seccionesPliego({seccion, fila, etiqueta, valor, campo, esc, fecha, expediente, acta, informe, rol, miembros, votos, firmas}) {
   const texto = (titulo, contenido) => '<h2>'+titulo+'</h2><div class="texto">'+contenido+'</div>';
-  const hoy = new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+  const hoy = fechaCortaHoy();
   return [
     seccion(1,campo('NÚMERO DE ACTA',informe)),
-    seccion(2,fila('32% 1fr',etiqueta('FECHA'),'<b class="valor" contenteditable="plaintext-only" aria-label="Fecha del acta">'+esc(hoy)+'</b>')),
+    seccion(2,fila('32% 1fr',etiqueta('FECHA'),'<b class="valor">'+campoFechaImpresion('Fecha del acta', hoy)+'</b>')),
     seccion(3,texto('SOBRE LA INFORMACIÓN GENERAL','Los Evaluadores, encargados de la preparación, conducción y realización del procedimiento de selección se reunieron a fin de <b>ANALIZAR, DISCUTIR Y APROBAR EL PLIEGO DE ABSOLUCIÓN DE CONSULTAS Y OBSERVACIONES</b>, así como <b>INTEGRAR LAS BASES.</b>')+fila('32% 1fr',etiqueta('DENOMINACIÓN DE LA CONVOCATORIA'),'<span class="den">'+esc(expediente.denominacion)+'</span>')),
     seccion(4,campo('EVALUADORES',rol.toUpperCase())),
     seccion(5,fila('47% 12% 16% 15% 10%',etiqueta('DATOS REFERIDOS A LA DESIGNACIÓN DE EVALUADORES'),etiqueta('Nro. documento'),valor(acta.designacion),etiqueta('Fecha de emisión'),valor(fecha(acta.fecha_designacion)))),

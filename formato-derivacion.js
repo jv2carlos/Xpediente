@@ -1,10 +1,10 @@
 function formatoDerivacion(expediente, resultado, iniciales) {
   const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fecha = iso => iso ? iso.split('-').reverse().join('/') : '';
+  const fecha = fechaCorta;
   const codigo = codigoExpediente(expediente);
   const abreviatura = expediente.tipo_procedimiento_abr || '';
   const numero = String(expediente.nro_procedimiento ?? '').padStart(3,'0');
-  const anio = expediente.anio_expediente || resultado.fecha_documento.slice(0,4);
+  const anio = expediente.anio_expediente || fechaCorta(resultado.fecha_documento).slice(-4);
   const carta = [numero,anio,abreviatura,'CONSENTIDO',expediente.sigla || panel.entidad].filter(Boolean).join('-');
   const titulo = expediente.tipo_procedimiento + ' N° ' + (abreviatura && codigo.startsWith(abreviatura+'-') ? codigo.slice(abreviatura.length+1) : codigo);
   const postores = resultado.postores.map(p => `<tr>${[p.numeroItem,p.ruc,p.razon,p.monto == null ? '' : moneda.format(p.monto),fecha(p.adjudicado),fecha(p.consentido)].map(v=>'<td>'+escapar(v)+'</td>').join('')}</tr>`).join('');

@@ -31,7 +31,7 @@
       const fila = cuerpo.insertRow();
       fila.tabIndex = 0;
       fila.dataset.item = item.item;
-      for (const valor of [item.item,item.ruc,item.razon,importe(item.monto),item.documento,item.fecha?.split('-').reverse().join('/'),item.plazo]) {
+      for (const valor of [item.item,item.ruc,item.razon,importe(item.monto),item.documento,fechaCorta(item.fecha),item.plazo]) {
         fila.insertCell().textContent = valor ?? '';
       }
       fila.onclick = () => { if (!trabajando) { seleccionar(item); aviso.textContent = ''; } };

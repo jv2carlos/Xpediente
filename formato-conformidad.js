@@ -7,11 +7,11 @@ function formatoActaEvaluadores(expediente, datos, comite, modelo) {
   const noObjecion = modelo === 'no-objecion';
   const acta = datos.acta;
   const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-  const fecha = valor => valor ? esc(valor.slice(0,10).split('-').reverse().join('/')) : '';
+  const fecha = fechaCorta;
   const codigo = codigoExpediente(expediente);
   const abreviatura = expediente.tipo_procedimiento_abr || '';
   const numero = String(expediente.nro_procedimiento ?? '').padStart(3,'0');
-  const anio = expediente.anio_expediente || (datos.conformidad || expediente.fecha_recepcion || '').slice(0,4);
+  const anio = expediente.anio_expediente || fechaCorta(datos.conformidad || expediente.fecha_recepcion).slice(-4);
   const informe = noObjecion ? [numero,anio,abreviatura,'SOLIC-NO OBJECION',panel.entidad,codigo.split('-').pop()].filter(Boolean).join('-') : pliego ? [numero,anio,abreviatura,'APROB-PLIEGO',panel.entidad].filter(Boolean).join('-') : acta.numero || [numero,anio,abreviatura,'CONFORMIDAD-BASES',panel.entidad,codigo.split('-').pop()].filter(Boolean).join('-');
   const cargos = ['Presidente','Primer miembro','Segundo miembro'];
   const rol = comite ? 'Comité' : 'Oficial de Compras';
@@ -65,6 +65,7 @@ function formatoActaEvaluadores(expediente, datos, comite, modelo) {
   ${seccion(10,'<h2>BASE LEGAL</h2><div class="texto">Artículo 63. Requisitos para convocar un procedimiento de selección 63.1. Para convocar un procedimiento de selección se debe contar con el expediente de contratación aprobado y las bases del procedimiento de selección elaboradas por los evaluadores o la DEC, según corresponda.</div>')}
   ${seccion(comite?11:12,firmas)}`}</article><footer>1 de ${noObjecion?2:1}</footer></main>
   ${noObjecion ? `<main class="papel pliego no-objecion respuesta"><article>${cabecera("EMISIÓN DE LA NO OBJECIÓN A LAS MODIFICACIONES SEGÚN OBSERVACIONES")}${hojas.segunda}</article><footer>2 de 2</footer></main>` : ""}
+  ${modelo ? scriptFechasImpresion() : ''}
   <script>document.addEventListener('change',event=>{const input=event.target;if(!input.hasAttribute('data-miembro'))return;input.closest('.fila').querySelector('.nombre').textContent=input.value;document.getElementById('firma-'+input.dataset.miembro).textContent=input.value;});</script></body></html>`;
   return {titulo:(noObjecion?'No objeción':pliego?'Pliego absolutorio':'Conformidad de bases')+' · '+rol, html, informe};
 }

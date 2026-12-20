@@ -454,9 +454,9 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   previa.showModal();
   const ventana = marco.contentWindow;
   const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fecha = valor => /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor.split('-').reverse().join('/') : valor;
+  const fecha = fechaCorta;
   const nomenComite = (propuesta.nomenclatura ?? '').replace(/^\d{4}-/, '').trim().replace(/[\s-]+/g, '-');
-  const fechaRecepcion = String(expediente.fecha_recepcion ?? '').replace(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/, '$3-$2-$1');
+  const fechaRecepcion = fechaCorta(expediente.fecha_recepcion);
   const oficio = conformacion
     ? (nomenComite ? [String(expediente.nro_procedimiento).padStart(3,'0'), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
     : [propuesta.oficio, propuesta.nomenclatura].filter(Boolean).join('-');
@@ -475,10 +475,10 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const tabla = cuerpo => `<table><colgroup><col style="width:6%"><col style="width:${conformacion ? 32 : 31}%"><col style="width:${conformacion ? 36 : 34}%"><col style="width:${conformacion ? 26 : 29}%"></colgroup>${cuerpo}</table>`;
   let paginas;
   if (anexo) {
-    const fechaLarga = new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'}).format(new Date());
+    const fechaAnexo = fechaCortaHoy();
     const personas = anexoOficial ? [[propuesta.oficial_nombre, propuesta.oficial_dni]]
       : [0,2,4,1,3,5].map(i => [propuesta['integrante_'+i], propuesta['dni_'+i]]);
-    paginas = personas.map(([nombre,dni]) => hojaAnexo03(esc(nombre),esc(dni),fechaLarga));
+    paginas = personas.map(([nombre,dni]) => hojaAnexo03(esc(nombre),esc(dni),fechaAnexo));
   } else if (au) {
     paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha,fechaRecepcion})];
   } else if (conformacion) {

@@ -21,7 +21,7 @@ async function consultar() {
     if (error) throw error;
     for (const perfil of pagina) {
       const fila = document.createElement('tr');
-      const fecha = perfil.fecha ? perfil.fecha.split('-').reverse().join('/') : '';
+      const fecha = fechaCorta(perfil.fecha);
       for (const valor of [perfil.entidad,perfil.usuario,perfil.iniciales,fecha,perfil.asignada ? 'Asignada' : 'Sin asignar',perfil.dni]) {
         fila.insertCell().textContent = valor ?? '';
       }

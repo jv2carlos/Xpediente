@@ -4,8 +4,8 @@ function informeDesierto(r, usuario, fechaDocumento) {
   const abrev = r.tipo_procedimiento_abr || '';
   const identificador = abrev && codigo.startsWith(abrev+'-') ? codigo.slice(abrev.length+1) : codigo;
   const procedimiento = esc(r.tipo_procedimiento)+' N° '+esc(identificador);
-  const oficio = [String(r.nro_procedimiento ?? '').padStart(3,'0'),r.anio_expediente || String(r.fecha_recepcion || '').slice(0,4),abrev,'DESIERTO',r.sigla || usuario.entidad,numeroConvocatoria(r)].filter(Boolean).join('-');
-  const fecha = esc(fechaDocumento.split('-').reverse().join('/'));
+  const oficio = [String(r.nro_procedimiento ?? '').padStart(3,'0'),r.anio_expediente || fechaCorta(r.fecha_recepcion).slice(-4),abrev,'DESIERTO',r.sigla || usuario.entidad,numeroConvocatoria(r)].filter(Boolean).join('-');
+  const fecha = campoFechaImpresion('Fecha del documento', fechaDocumento);
   const edit = ' contenteditable="plaintext-only" title="Editar antes de imprimir"';
   const cols = '<colgroup>'+[6,7,11.5,10,25,32,8.5].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>';
   const cab = '<tr><th colspan="7" class="titulo">INFORME DE ANÁLISIS DE DECLARACIÓN DE DESIERTO<small>'+esc(usuario.iniciales)+'</small></th></tr><tr><th colspan="7" class="sub">'+procedimiento+'</th></tr>';
@@ -17,7 +17,7 @@ function informeDesierto(r, usuario, fechaDocumento) {
   const otras = (g,n,t)=>'<tr><td class="clave">'+n+'</td><td class="clave">Otras</td><td class="amarillo" colspan="3"'+edit+'>'+t+'</td>'+marca(g,n)+'</tr>';
   const otrasTexto = 'Los postores no estructuraron adecuadamente sus ofertas, pues la no admisión o descalificación de las mismas deriva de errores en las ofertas y a la vez el monto ofertado supera la cuantía de contratación.';
   const p1 = `<tr>${num(1,2)}<th rowspan="2" colspan="3">DATOS DEL DOCUMENTO</th><td class="rotulo">Documento</td><td class="dato" colspan="2"${edit}>${esc(oficio)}</td></tr>
-<tr><td class="rotulo">Fecha del Documento</td><td colspan="2" class="dato"${edit}>${fecha}</td></tr>
+<tr><td class="rotulo">Fecha del Documento</td><td colspan="2" class="dato">${fecha}</td></tr>
 <tr>${num(2)}<th colspan="3">FUNCIONARIO A LA QUE SE DIRIGE EL INFORME</th><td colspan="3" class="dato destinatario"><select id="destino" aria-label="Dependencia destinataria" disabled><option>Cargando dependencias…</option></select><span id="destino-papel"></span></td></tr>
 ${seccion(3,'ANTECEDENTES',2)}<tr><td colspan="6" ${edit}></td></tr>
 ${seccion(4,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN QUE SE DECLARÓ DESIERTO',6)}
@@ -58,7 +58,7 @@ table{border-collapse:collapse;table-layout:fixed;width:100%;height:260mm;border
 th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,.centro,.dato,.marca{text-align:center}.dato,.amarillo{font-weight:bold}.den{text-align:justify;font-size:7pt;font-weight:normal}.rotulo{text-align:right}.amarillo,.mantequilla{background:#fff2b6}.destinatario,.destinatario select{background:#fff8cf}.destinatario{position:relative;padding:0}.destinatario select{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;font:inherit;color:inherit;text-align:center}.destinatario span{display:none}@media print{.destinatario select{display:none}.destinatario span{display:block}}
 .titulo,.sub{text-align:center;vertical-align:middle}.titulo{position:relative;background:#97dcf4;height:8mm;font-size:13pt;padding:2pt 18pt}.titulo small{position:absolute;right:2pt;top:36%;font-size:6pt}.sub{height:12mm;font-size:11pt}.firma{height:32mm}.marca input{appearance:none;display:inline-block;width:9pt;height:9pt;border:1pt solid black;border-radius:100%;margin:0;vertical-align:middle}.marca input:checked{background:radial-gradient(black 45%,white 48%)}footer{margin-top:auto;text-align:center;font-size:9pt;padding-top:3mm}
 @page{size:A4 portrait;margin:0}@media print{body{background:white}article{margin:0;break-after:page}article:last-child{break-after:auto}*{print-color-adjust:exact}tr{break-inside:avoid}}
-</style>${[p1,p2].map((p,i)=>'<article><table>'+cols+cab+p+'</table><footer>'+(i+1)+' de 2</footer></article>').join('')}</html>`;
+</style>${[p1,p2].map((p,i)=>'<article><table>'+cols+cab+p+'</table><footer>'+(i+1)+' de 2</footer></article>').join('')}${scriptFechasImpresion()}</html>`;
 }
 (() => {
   const vista = $('desierto-previa'), hoja = $('desierto-hoja'), imprimir = $('desierto-imprimir');
@@ -108,7 +108,11 @@ th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,
     hoja.srcdoc = informeDesierto(expediente,panel,resultado.fecha_documento);
     vista.showModal();
   };
-  imprimir.onclick = () => { hoja.contentWindow.focus(); hoja.contentWindow.print(); };
+  imprimir.onclick = () => {
+    if (!validarFechasImpresion(hoja.contentDocument)) return;
+    hoja.contentWindow.focus();
+    hoja.contentWindow.print();
+  };
   $('desierto-cerrar').onclick = () => vista.close();
   vista.onclose = () => { hoja.onload = null; hoja.removeAttribute('srcdoc'); };
 })();

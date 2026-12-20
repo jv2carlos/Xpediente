@@ -5,13 +5,13 @@ function nomenclaturaCertificacion(nombre, anio) {
 function formatoCertificacion(expediente, solicitud, panel) {
   const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const cantidad = n => n == null || n === '' ? '' : new Intl.NumberFormat('es-PE', {minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-  const informe = [solicitud.informe, nomenclaturaCertificacion(solicitud.nomenclatura, solicitud.anio_nomenclatura ?? solicitud.fecha.slice(0,4))].filter(Boolean).join('-');
+  const informe = [solicitud.informe, nomenclaturaCertificacion(solicitud.nomenclatura, solicitud.anio_nomenclatura ?? fechaCorta(solicitud.fecha).slice(-4))].filter(Boolean).join('-');
   const anioCertificacion = new Intl.DateTimeFormat('es-PE', {year:'numeric', timeZone:'America/Lima'}).format(new Date());
-  const fecha = solicitud.fecha.split('-').reverse().join('/');
+  const fecha = fechaCorta(solicitud.fecha);
   const convocatorias = ['PRIMERA','SEGUNDA','TERCERA','CUARTA','QUINTA','SEXTA','SETIMA','OCTAVA','NOVENA','DECIMA'];
   const convocatoria = String(expediente.convocatoria ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace('SEPTIMA','SETIMA');
   const ronda = convocatorias.indexOf(convocatoria) + 1;
-  const codigo = [expediente.nro_procedimiento, expediente.anio_expediente ?? String(expediente.fecha_recepcion || solicitud.fecha).slice(0,4),panel.entidad,ronda || expediente.convocatoria].filter(v=>v!=null && v!=='').join('-');
+  const codigo = [expediente.nro_procedimiento, expediente.anio_expediente ?? fechaCorta(expediente.fecha_recepcion || solicitud.fecha).slice(-4),panel.entidad,ronda || expediente.convocatoria].filter(v=>v!=null && v!=='').join('-');
   const tipo = escapar(expediente.tipo_procedimiento);
   const den = escapar(expediente.denominacion);
   const cuantia = cantidad(expediente.cuantia);

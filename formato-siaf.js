@@ -3,7 +3,7 @@ function formatoSiaf(expediente, fechaDocumento, usuario) {
   const codigo = codigoExpediente(expediente);
   const tipo = expediente.tipo_procedimiento_abr || '';
   const identificador = tipo && codigo.startsWith(tipo+'-') ? codigo.slice(tipo.length+1) : codigo;
-  const documento = [String(expediente.nro_procedimiento ?? '').padStart(3,'0'),expediente.anio_expediente || fechaDocumento.slice(0,4),tipo,'SIAF',expediente.sigla || usuario.entidad].filter(Boolean).join('-');
+  const documento = [String(expediente.nro_procedimiento ?? '').padStart(3,'0'),expediente.anio_expediente || fechaCorta(fechaDocumento).slice(-4),tipo,'SIAF',expediente.sigla || usuario.entidad].filter(Boolean).join('-');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escapar(documento)}</title><style>
 *{box-sizing:border-box}body{margin:0;background:#dae3ec;color:#000;font:10pt Arial,sans-serif}
 main{background:#fff;width:210mm;min-height:297mm;margin:10px auto;padding:19mm 17.5mm}
@@ -23,7 +23,7 @@ th,.num,.rotulo,.firma{background:#cbecf8;font-weight:bold}
 <tr><th colspan="4" class="titulo">PUBLICACIÓN DEL PERFECCIONAMIENTO DE CONTRATO<br>DEL PROCEDIMIENTO DE SELECCIÓN.<small class="inicial">${escapar(usuario.iniciales)}</small></th></tr>
 <tr><th colspan="4" class="subtitulo">${escapar(expediente.tipo_procedimiento)} N° ${escapar(identificador)}</th></tr>
 <tr><td rowspan="2" class="num">1</td><td colspan="2" class="rotulo derecha">DOCUMENTO:</td><td class="dato"><b>${escapar(documento)}</b></td></tr>
-<tr><td colspan="2" class="rotulo derecha">FECHA DEL DOCUMENTO</td><td class="dato">${escapar(fechaDocumento.split('-').reverse().join('/'))}</td></tr>
+<tr><td colspan="2" class="rotulo derecha">FECHA DEL DOCUMENTO</td><td class="dato">${escapar(fechaCorta(fechaDocumento))}</td></tr>
 <tr class="dest"><td class="num">2</td><td class="rotulo">DEPENDENCIA A LA QUE SE DIRIGE EL DOCUMENTO</td><td colspan="2" class="dato destino" contenteditable="plaintext-only" aria-label="Dependencia destinataria" title="Puede editar este texto antes de imprimir">RESPONSABLE SIAF</td></tr>
 <tr><td class="num">3</td><th class="rotulo">DENOMINACIÓN DE LA CONVOCATORIA</th><td colspan="2" class="den">${escapar(expediente.denominacion)}</td></tr>
 <tr><td rowspan="2" class="num">4</td><th colspan="3" class="seccion">SOBRE LA INFORMACIÓN GENERAL</th></tr>

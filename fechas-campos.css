@@ -1,0 +1,8 @@
+.fecha-marco { position:relative; display:grid; min-width:0; max-width:100%; align-items:stretch; }
+.fecha-marco > input[type=date] { grid-area:1/1; min-width:0; color:transparent; caret-color:transparent; }
+.fecha-marco > input[type=date]::-webkit-datetime-edit,
+.fecha-marco > input[type=date]::-webkit-calendar-picker-indicator { opacity:0; }
+.fecha-capa { position:absolute; inset:2px; align-self:stretch; font:inherit; font-weight:normal; line-height:normal; color:#102430; }
+.fecha-marco:focus-within { outline:1px solid currentColor; outline-offset:-1px; }
+.ap-presupuesto .fecha-capa { font-size:10px; }
+#ap-form .fecha-marco:has([name=fecha_designacion]) { max-width:15ch; }
