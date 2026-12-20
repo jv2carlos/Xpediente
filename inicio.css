@@ -27,3 +27,6 @@ footer{padding:20px 5%;text-align:center;color:#aaa2aa;border-top:1px solid var(
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid #ff7889;outline-offset:3px}
 @media(max-width:760px){header{flex-wrap:wrap}.fases{grid-template-columns:1fr}nav a,nav button{flex:1;text-align:center}main{width:94%;margin:18px auto}}
+
+nav a,nav button { background:#bd1730; color:#fff; border-color:#ed2038; }
+nav a:hover,nav button:hover,nav button[aria-pressed=true] { background:#e02038; color:#fff; }
