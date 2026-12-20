@@ -132,3 +132,9 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 
 
 .cuenta-registros { margin-inline-start:auto; white-space:nowrap; text-align:right; }
+
+.estado-seleccion { align-items:end; cursor:default; }
+.estado-seleccion select { max-width:100%; }
+.estado-seleccion select[hidden],.estado-seleccion input[hidden] { display:none; }
+.estado-seleccion button { padding:4px 7px; }
+.pie #reporte-principal { background:#f4ca42; color:#28200d; margin-left:auto; align-self:center; }
