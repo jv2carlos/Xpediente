@@ -1,6 +1,6 @@
 (() => {
   const titulos = ['Tipo','Usuario','Meta','N.º RQ','FuenteFinan','CCP','Monto','Número y nomenclatura','Denominación','Cuantía','Objeto contractual','Ítem','RUC destino','Razón social','Monto adjudicado','N.º documento perfeccionado','Fecha de contrato','Plazo','Fecha de estado','Estado'];
-  const anchos = [3,2.4,2,4,3,4,5,7,23,5,5,3,5,7,5,6,3.6,1.8,4.5,6];
+  const anchos = [3,2.4,2,4,3,4,5,7,23,5,5,3,5,7,5,6,3.6,1.8,1.35,6];
   const totalAnchos = anchos.reduce((total, ancho) => total + ancho, 0);
   const comparar = new Intl.Collator('es', {numeric:true,sensitivity:'base'});
   function ordenarProcedimientos(a,b) {
@@ -137,26 +137,81 @@
   $('rep-excel').onclick=async()=>{
     try {
       if(!window.JSZip) await new Promise((ok,fallo)=>{const s=document.createElement('script');s.src='./vendor/jszip.min.js';s.onload=ok;s.onerror=fallo;document.head.append(s);});
-      const registros=visibles.flatMap(r=>filas(r).map((linea,k)=>linea.map((v,i)=>k&&!detalle(i)?null:v)));
-      const tiposExcel=[...colores.keys()];
-      const xmlFila=(fila,n)=>'<row r="'+n+'">'+fila.map((v,i)=>{
-        const ref=String.fromCharCode(65+i)+n;
-        if(v==null || v==='') return '';
-        return n>1 && montos.has(i) && Number.isFinite(Number(v))?'<c r="'+ref+'"><v>'+Number(v)+'</v></c>':'<c r="'+ref+'"'+(n>1&&[0,7].includes(i)?' s="'+(tiposExcel.indexOf(v)+1)+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
-      }).join('')+'</row>';
+      const repeticiones=new Map();
+      for(const r of visibles) for(const fila of filas(r)) {
+        const ccp=limpiar(fila[5]);
+        if(ccp) repeticiones.set(ccp,(repeticiones.get(ccp) || 0)+1);
+      }
+      const estilos=[], rellenos=['',''], combinaciones=[], filasExcel=[];
+      function estilo(fondo='',alineacion='left',negrita=false,numero=false) {
+        if(fondo && !rellenos.includes(fondo)) rellenos.push(fondo);
+        const clave=JSON.stringify([fondo,alineacion,negrita,numero]);
+        let indice=estilos.findIndex(e=>e.clave===clave);
+        if(indice<0) {indice=estilos.length;estilos.push({clave,fondo,alineacion,negrita,numero});}
+        return indice;
+      }
+      function celda(v,col,fila,indice,numero=false) {
+        const ref=String.fromCharCode(65+col)+fila;
+        if(numero && v!=='' && v!=null && Number.isFinite(Number(v)))
+          return '<c r="'+ref+'" s="'+indice+'"><v>'+Number(v)+'</v></c>';
+        return '<c r="'+ref+'" s="'+indice+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
+      }
+      function agregarFila(celdas,altura) {
+        const numero=filasExcel.length+1;
+        filasExcel.push('<row r="'+numero+'" ht="'+altura+'" customHeight="1">'+celdas.join('')+'</row>');
+      }
+      let columna=0;
+      const cabecera=[];
+      for(const [titulo,ancho,color] of grupos) {
+        cabecera.push(celda(titulo,columna,1,estilo(color,'center',true)));
+        for(let j=1;j<ancho;j++) cabecera.push(celda('',columna+j,1,estilo(color,'center',true)));
+        if(ancho>1) combinaciones.push(String.fromCharCode(65+columna)+'1:'+String.fromCharCode(64+columna+ancho)+'1');
+        columna+=ancho;
+      }
+      agregarFila(cabecera,16);
+      agregarFila(titulos.map((v,i)=>celda(v,i,2,estilo('#e6eff5','center',true))),24);
+      for(const r of visibles) {
+        const lineas=filas(r), inicio=filasExcel.length+1;
+        for(const [k,linea] of lineas.entries()) {
+          const numeroFila=filasExcel.length+1;
+          const celdas=linea.map((v,i)=>{
+            if(k && !detalle(i)) return celda('',i,numeroFila,estilo([0,7].includes(i)?colores.get(r.tipo_procedimiento_abr) || '':'', 'left'));
+            let fondo='';
+            if([0,7].includes(i)) fondo=colores.get(r.tipo_procedimiento_abr) || '';
+            if(i===5 && repeticiones.get(limpiar(v))>1) fondo='#ccebc4';
+            if(i===19) fondo=({'rep-desierto':'#f6d2dc','rep-contratado':'#ccebc4','rep-consentir':'#fff2b8','rep-integrar':'#c7e9f7','rep-buena-pro':'#d9c3ed'})[claseEstado(v)] || '';
+            const alineacion=montos.has(i) || [16,18].includes(i)?'right':[3,4,17].includes(i)?'center':'left';
+            return celda(v,i,numeroFila,estilo(fondo,alineacion,false,montos.has(i)),montos.has(i));
+          });
+          const capacidad=Math.max(18,Math.round(anchos[8]*2.7));
+          const lineasDenominacion=k===0?Math.ceil(String(r.denominacion || '').length/capacidad):1;
+          agregarFila(celdas,Math.min(300,Math.max(16,lineasDenominacion*10)));
+        }
+        if(lineas.length>1) for(let i=0;i<titulos.length;i++) if(!detalle(i)) {
+          const letra=String.fromCharCode(65+i);
+          combinaciones.push(letra+inicio+':'+letra+(inicio+lineas.length-1));
+        }
+      }
       const zip=new JSZip(), ns='http://schemas.openxmlformats.org/', office=ns+'officeDocument/2006/relationships', sheet=ns+'spreadsheetml/2006/main';
       const relacion=(tipo,target)=>'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+office+'/'+tipo+'" Target="'+target+'"/></Relationships>';
       zip.file('[Content_Types].xml','<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
       zip.file('_rels/.rels',relacion('officeDocument','xl/workbook.xml'));
       zip.file('xl/workbook.xml','<workbook xmlns="'+sheet+'" xmlns:r="'+office+'"><sheets><sheet name="Procedimientos" sheetId="1" r:id="rId1"/></sheets></workbook>');
       zip.file('xl/_rels/workbook.xml.rels',relacion('worksheet','worksheets/sheet1.xml').replace('</Relationships>','<Relationship Id="rId2" Type="'+office+'/styles" Target="styles.xml"/></Relationships>'));
-      const rgbExcel=tipo=>{
+      function rgbExcel(color) {
         const ctx=document.createElement('canvas').getContext('2d');
-        ctx.fillStyle=colores.get(tipo);
+        ctx.fillStyle=color;
         return 'FF'+ctx.fillStyle.slice(1).toUpperCase();
-      };
-      zip.file('xl/styles.xml','<styleSheet xmlns="'+sheet+'"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="'+(tiposExcel.length+2)+'"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+tiposExcel.map(t=>'<fill><patternFill patternType="solid"><fgColor rgb="'+rgbExcel(t)+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+'</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="'+(tiposExcel.length+1)+'"><xf/>'+tiposExcel.map((_,i)=>'<xf fillId="'+(i+2)+'" applyFill="1"/>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
-      zip.file('xl/worksheets/sheet1.xml','<worksheet xmlns="'+sheet+'"><cols>'+anchos.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+Math.max(12,w*4)+'" customWidth="1"/>').join('')+'</cols><sheetData>'+[titulos,...registros].map((fila,i)=>xmlFila(fila,i+1)).join('')+'</sheetData><pageSetup orientation="landscape"/></worksheet>');
+      }
+      const fills='<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+        rellenos.slice(2).map(color=>'<fill><patternFill patternType="solid"><fgColor rgb="'+rgbExcel(color)+'"/><bgColor indexed="64"/></patternFill></fill>').join('');
+      const formatos=estilos.map(e=>'<xf numFmtId="'+(e.numero?4:0)+'" fontId="'+(e.negrita?1:0)+'" fillId="'+(e.fondo?rellenos.indexOf(e.fondo):0)+'" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyNumberFormat="1"><alignment horizontal="'+e.alineacion+'" vertical="center" wrapText="1"/></xf>').join('');
+      const lado=nombre=>'<'+nombre+' style="thin"><color rgb="FF000000"/></'+nombre+'>';
+      const fuente=negrita=>'<font><sz val="8"/><name val="Arial Narrow"/>'+(negrita?'<b/>':'')+'</font>';
+      zip.file('xl/styles.xml','<styleSheet xmlns="'+sheet+'"><fonts count="2">'+fuente(false)+fuente(true)+'</fonts><fills count="'+rellenos.length+'">'+fills+'</fills><borders count="2"><border/><border>'+['left','right','top','bottom'].map(lado).join('')+'<diagonal/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="'+estilos.length+'">'+formatos+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+      const columnas=anchos.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+Math.max(3,w*2.7)+'" customWidth="1"/>').join('');
+      const uniones=combinaciones.length?'<mergeCells count="'+combinaciones.length+'">'+combinaciones.map(ref=>'<mergeCell ref="'+ref+'"/>').join('')+'</mergeCells>':'';
+      zip.file('xl/worksheets/sheet1.xml','<worksheet xmlns="'+sheet+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>'+columnas+'</cols><sheetData>'+filasExcel.join('')+'</sheetData>'+uniones+'<printOptions horizontalCentered="1"/><pageMargins left="0.2" right="0.2" top="0.3" bottom="0.3" header="0.1" footer="0.1"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>');
       const url=URL.createObjectURL(await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
       const a=document.createElement('a');a.href=url;a.download='Reporte de procedimientos.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
     } catch { $('rep-estado').textContent='No se pudo exportar el reporte a Excel. Vuelva a intentarlo.'; }
