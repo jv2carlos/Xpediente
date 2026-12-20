@@ -138,3 +138,8 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .estado-seleccion select[hidden],.estado-seleccion input[hidden] { display:none; }
 .estado-seleccion button { padding:4px 7px; }
 .pie #reporte-principal { background:#f4ca42; color:#28200d; margin-left:auto; align-self:center; }
+
+.estado-seleccion select:not([hidden]) { min-height:1.4em; padding-block:4px; }
+.estado-seleccion label:has([name="fecha_estado"]) { flex:0 0 169px; min-width:0; }
+.pie .derivacion-registro { margin-left:0; }
+.acciones-desierto #abrir-derivar-desierto { grid-column:1 / -1; min-height:49px; padding:9px; }
