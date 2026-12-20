@@ -1,6 +1,6 @@
 body.inicio {padding:0;}
 #bienvenida {transform:scale(.6);}
-#bienvenida {width:min(100%,177.58vh);aspect-ratio:1671/941;position:relative;background:white url('./bienvenida.jpg') center/100% 100% no-repeat;}
+#bienvenida {width:min(100%,177.58vh);aspect-ratio:1671/941;position:relative;background:white url('./bienvenida-limpia.jpg?v=1') center/100% 100% no-repeat;}
 #bienvenida :is(h1,label,.contacto-portada,button span) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
 #bienvenida button {position:absolute;background:transparent;border:0;padding:0;}
 #bienvenida button:focus-visible {outline:3px solid #236dc2;outline-offset:2px;}
@@ -30,37 +30,9 @@ body.inicio {padding:0;}
 
 #bienvenida #filtro-entidad, #bienvenida #filtro-entidad option { font-weight: 700; }
 
-#bienvenida .lema-portada {
-  position:absolute;
-  inset:0;
-  margin:0;
-  width:auto;
-  height:auto;
-  overflow:visible;
-  clip-path:none;
-  pointer-events:none;
-  container-type:inline-size;
-}
-#bienvenida .lema-portada::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(110deg,#eeedf4 15%,#f3f2f8 48%,#eeedf5 85%);
-  clip-path:polygon(23.5% 42%,85.7% 35%,86% 40.4%,23.5% 46.3%);
-}
-#bienvenida .lema-portada::after {
-  content:"Actos Administrativos de las fases del Procedimiento de Seleccion";
-  position:absolute;
-  left:25%;
-  top:39.3%;
-  width:59%;
-  text-align:center;
-  font:italic 700 1.88cqw Arial,sans-serif;
-  color:#101014;
-  transform:rotate(-3.5deg);
-  white-space:nowrap;
-}
-#bienvenida .lema-portada {color:transparent;font-size:0;}
+
+#bienvenida .lema-curvo { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+.lema-curvo text { font:italic 700 32px Arial,sans-serif; fill:#101014; }
 @media(max-width:640px) and (orientation:portrait) {
-  #bienvenida .lema-portada {height:56.31vw;bottom:auto;}
+  #bienvenida .lema-curvo { height:56.31vw; bottom:auto; }
 }
