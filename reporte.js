@@ -1,6 +1,6 @@
 (() => {
-  const titulos = ['Tipo','Usuario','Meta','N.º RQ','Fecha de recepción','FuenteFinan','CCP','Monto','Número y nomenclatura','Denominación del objeto','Cuantía','Objeto contractual','Ítem','RUC destino','Razón social','Monto adjudicado','N.º documento perfeccionado','Fecha de contrato','Fecha de estado','Estado'];
-  const anchos = [4,4,3,4,5,3,4,5,7,14,5,5,3,5,7,5,6,4,4,6];
+  const titulos = ['Tipo','Usuario','Meta','N.º RQ','FuenteFinan','CCP','Monto','Número y nomenclatura','Denominación','Cuantía','Objeto contractual','Ítem','RUC destino','Razón social','Monto adjudicado','N.º documento perfeccionado','Fecha de contrato','Plazo','Fecha de estado','Estado'];
+  const anchos = [3,4,2,4,3,4,5,7,23,5,5,3,5,7,5,6,6,3,3,6];
   const totalAnchos = anchos.reduce((total, ancho) => total + ancho, 0);
   const comparar = new Intl.Collator('es', {numeric:true,sensitivity:'base'});
   function ordenarProcedimientos(a,b) {
@@ -8,8 +8,8 @@
       comparar.compare(a.nro_procedimiento ?? '',b.nro_procedimiento ?? '') ||
       comparar.compare(codigoExpediente(a),codigoExpediente(b)) || a.id-b.id;
   }
-  const grupos = [['Tipo de procedimiento',2,'#ffcc48'],['Requerimiento y certificación',6,'#f1b486'],['Procedimiento de selección',3,'#dfb3dc'],['Objeto',1,'#dfb3dc'],['Postor adjudicado',4,'#ffd46a'],['Contrato · O/C · O/S',2,'#dda3ce'],['Actividades',1,'#afd3ed'],['Procedimiento',1,'#afd3ed']];
-  const montos = new Set([7,10,15]);
+  const grupos = [['Tipo de procedimiento',2,'#ffcc48'],['Requerimiento y certificación',5,'#f1b486'],['Procedimiento de selección',3,'#dfb3dc'],['Objeto',1,'#dfb3dc'],['Postor adjudicado',4,'#ffd46a'],['Contrato · O/C · O/S',3,'#dda3ce'],['Actividades',1,'#afd3ed'],['Procedimiento',1,'#afd3ed']];
+  const montos = new Set([6,9,14]);
   const paleta = ['#ffe4a2','#cde6fc','#d8f0cf','#e8d7fa','#ffcfc9','#bcebe7','#ffd6ec','#e8e1bc','#c7d5fa','#ebd2b8','#d3eee0'];
   const limpiar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
@@ -19,10 +19,10 @@
     const post = r.adjudicaciones || [['',r.ruc_destino,r.razon_social,r.monto_adjudicado_s,r.nro_documento_perfeccionado,r.fecha_contrato]];
     return Array.from({length:Math.max(1,cert.length,post.length)}, (_,i)=>{
       const c=cert[i] || [], p=post[i] || [];
-      return [r.tipo_procedimiento_abr,r.ini,r.meta,r.nro_rq,fechaCorta(r.fecha_recepcion),c[0],c[1],c[2],codigoExpediente(r),r.denominacion,r.cuantia,r.objeto_contractual,p[0],p[1],p[2],p[3],p[4],fechaCorta(p[5]),fechaCorta(r.fecha_estado),r.etapa_seleccion];
+      return [r.tipo_procedimiento_abr,r.ini,r.meta,r.nro_rq,c[0],c[1],c[2],codigoExpediente(r),r.denominacion,r.cuantia,r.objeto_contractual,p[0],p[1],p[2],p[3],p[4],fechaCorta(p[5]),p[6] ?? r.plazo_entrega,fechaCorta(r.fecha_estado),r.etapa_seleccion];
     });
   }
-  const detalle = i => [5,6,7,12,13,14,15,16,17].includes(i);
+  const detalle = i => [4,5,6,11,12,13,14,15,16,17].includes(i);
   function tabla() {
     const cab1=grupos.map(([t,n,color])=>'<th colspan="'+n+'" style="background:'+color+'">'+t+'</th>').join('');
     const cab2=titulos.map(t=>'<th>'+t+'</th>').join('');
@@ -30,12 +30,12 @@
       const lineas=filas(r);
       return lineas.map((linea,k)=>'<tr>'+linea.map((v,i)=>{
         if(k && !detalle(i)) return '';
-        return '<td'+(!detalle(i)?' rowspan="'+lineas.length+'"':'')+(i===0?' style="background:'+colores.get(r.tipo_procedimiento_abr)+'"':'')+(montos.has(i)?' class="rep-monto"':'')+'>'+esc(montos.has(i)&&v!=null&&v!==''?moneda.format(v):v)+'</td>';
+        return '<td'+(!detalle(i)?' rowspan="'+lineas.length+'"':'')+([0,7].includes(i)?' style="background:'+colores.get(r.tipo_procedimiento_abr)+'"':'')+(i===8?' class="rep-denominacion"':'')+(montos.has(i)?' class="rep-monto"':'')+'>'+esc(montos.has(i)&&v!=null&&v!==''?moneda.format(v):v)+'</td>';
       }).join('')+'</tr>').join('');
     }).join('');
     return '<table><colgroup>'+anchos.map((n,i)=>{
       const base=n*100/totalAnchos+'%';
-      const ancho=i===18?'calc('+base+' + 1pt)':i===9?'calc('+base+' - 1pt)':base;
+      const ancho=base;
       return '<col style="width:'+ancho+'">';
     }).join('')+'</colgroup><thead><tr>'+cab1+'</tr><tr style="background:#e6eff5">'+cab2+'</tr></thead><tbody>'+cuerpo+'</tbody></table>';
   }
@@ -70,7 +70,7 @@
       radio.disabled=!puedeBuscar;
       if(radio.disabled && radio.checked) $('rep-opciones').querySelector('[value="descripcion"]').checked=true;
       expedientes=data.procedimientos.slice().sort(ordenarProcedimientos);
-      colores=new Map([...new Set(expedientes.map(r=>r.tipo_procedimiento_abr))].sort().map((t,i)=>[t,paleta[i] || '#d3eee0']));
+      colores=new Map([...new Set(expedientes.map(r=>r.tipo_procedimiento_abr))].sort().map((t,i)=>[t,t==='LP'?'#d9a520':paleta[i] || '#d3eee0']));
       cargado=true; filtrar();
     } catch {
       if(turno===revision) $('rep-estado').textContent='No se pudo cargar el reporte para esta entidad.';
@@ -113,7 +113,7 @@
     const hoja=$('rep-hoja');
     $('rep-imprimir').disabled=true;
     hoja.onload=()=>{ $('rep-imprimir').disabled=!hoja.contentDocument?.querySelector('table'); };
-    hoja.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><title>Reporte de procedimientos</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;print-color-adjust:exact}body{font:7pt "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;margin:0}h1{font-size:12pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:.5pt solid black;padding:2px;overflow-wrap:anywhere;vertical-align:top}thead{display:table-header-group}tr{break-inside:avoid}.rep-monto{text-align:right}@media screen{body{min-width:1050px;padding:14px;background:white}}</style><h1>Reporte de procedimientos de selección · '+esc($('rep-entidad').selectedOptions[0]?.textContent || panel.entidad)+'</h1><p>N.º de procedimientos: '+visibles.length+'</p>'+tabla()+'</html>';
+    hoja.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><title>Reporte de procedimientos</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;print-color-adjust:exact}body{font:7pt "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;margin:0}h1{font-size:12pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:.5pt solid black;padding:2px;overflow-wrap:anywhere;vertical-align:top}thead{display:table-header-group}tr{break-inside:avoid}.rep-monto{text-align:right}@media screen{body{min-width:1050px;padding:14px;background:white}}</style><h1>REPORTE DE PROCEDIMIENTOS DE SELECCIÓN · '+esc($('rep-entidad').selectedOptions[0]?.textContent || panel.entidad)+'</h1><p>N.º de procedimientos: '+visibles.length+'</p>'+tabla()+'</html>';
     $('rep-pdf').showModal();
   };
   $('rep-volver').onclick=()=>$('rep-pdf').close();
@@ -126,7 +126,7 @@
       const xmlFila=(fila,n)=>'<row r="'+n+'">'+fila.map((v,i)=>{
         const ref=String.fromCharCode(65+i)+n;
         if(v==null || v==='') return '';
-        return n>1 && montos.has(i) && Number.isFinite(Number(v))?'<c r="'+ref+'"><v>'+Number(v)+'</v></c>':'<c r="'+ref+'"'+(n>1&&i===0?' s="'+(tiposExcel.indexOf(v)+1)+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
+        return n>1 && montos.has(i) && Number.isFinite(Number(v))?'<c r="'+ref+'"><v>'+Number(v)+'</v></c>':'<c r="'+ref+'"'+(n>1&&[0,7].includes(i)?' s="'+(tiposExcel.indexOf(v)+1)+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
       }).join('')+'</row>';
       const zip=new JSZip(), ns='http://schemas.openxmlformats.org/', office=ns+'officeDocument/2006/relationships', sheet=ns+'spreadsheetml/2006/main';
       const relacion=(tipo,target)=>'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+office+'/'+tipo+'" Target="'+target+'"/></Relationships>';

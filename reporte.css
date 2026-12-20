@@ -13,3 +13,11 @@
 #rep-hoja{width:100%;height:78vh;border:0}
 
 .rep-entidad{display:flex;align-items:center;gap:5px;flex:1;min-width:230px}.rep-entidad label{white-space:nowrap;margin:0}.rep-entidad select{flex:1;min-width:100px}.rep-entidad button{background:#8aca36;color:#182b17}#rep-acceso{border:1px solid #194668;background:#e8f4fa;color:#172c3d;padding:16px}#rep-acceso::backdrop{background:#132b4299}#rep-acceso form{display:grid;gap:8px}#rep-opciones label:has(input:disabled){opacity:.5}
+
+#rep-dialog{width:98vw;max-width:98vw;overflow:hidden}
+#rep-dialog header h2{font-size:20px;text-transform:uppercase;color:#8c1828;background:#e8f4fa;padding:4px 8px}
+#rep-cerrar{background:#1766a5;color:white}
+#rep-grid{overflow-y:auto;overflow-x:hidden}
+#rep-grid table{min-width:0;width:100%;font:10px Arial,sans-serif}
+#rep-grid :is(td,th){padding:2px;overflow-wrap:anywhere}
+#rep-grid td.rep-denominacion{font:7pt "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}
