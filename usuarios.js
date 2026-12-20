@@ -4,12 +4,13 @@ const panel = qs('panel-usuarios');
 const form = qs('usuario-form');
 const filtro = qs('filtro');
 const entidad = qs('usuario-entidad');
+const tipoUsuario = qs('usuario-tipo');
 const filas = qs('usuarios-filas');
 const mensaje = qs('usuarios-mensaje');
 const dni = qs('usuario-dni');
 const nombre = qs('usuario-nombre');
 const iniciales = qs('usuario-iniciales');
-const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc';
+const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc,TipoUser';
 const tokenAlta = null;
 let altaLimitada = false;
 let actual = null;
@@ -20,14 +21,13 @@ let revision = 0;
 
 function controles() {
   const bloqueado = ocupado || modo === 'consulta';
-  for (const campo of [dni,nombre,iniciales,entidad]) campo.disabled = bloqueado;
+  for (const campo of [dni,nombre,iniciales,entidad,tipoUsuario]) campo.disabled = bloqueado;
   qs('usuario-clave').disabled = bloqueado || (altaLimitada && modo === 'editar');
   qs('guardar-usuario').disabled = ocupado || modo !== 'nuevo';
   qs('actualizar-usuario').textContent = modo === 'editar' ? 'Actualizar' : 'Editar';
   qs('actualizar-usuario').disabled = ocupado || !actual;
   qs('eliminar-usuario').disabled = ocupado || !actual || modo !== 'consulta';
   qs('nuevo-usuario').disabled = ocupado;
-  filtro.disabled = ocupado;
   for (const fila of filas.rows) fila.classList.toggle('seleccionada', fila.dataset.id === String(actual?.id));
 }
 
@@ -42,7 +42,8 @@ function seleccionar(usuario, nuevoModo = 'consulta') {
   qs('ayuda-clave').textContent = usuario ? 'La clave actual se conserva.' : 'Clave de ingreso del nuevo usuario.';
   nombre.value = usuario?.nombre_usuario ?? '';
   iniciales.value = usuario?.iniciales ?? '';
-  entidad.value = usuario?.ruc ?? filtro.value;
+  entidad.value = usuario?.ruc ?? (nuevoModo === 'nuevo' ? filtro.value : '');
+  tipoUsuario.value = usuario?.TipoUser ?? 'User';
   controles();
 }
 
@@ -102,6 +103,7 @@ async function listarUsuarios() {
     });
     fila.insertCell().append(boton);
     fila.insertCell().textContent = usuario.iniciales ?? '';
+    fila.insertCell().textContent = usuario.TipoUser ?? 'User';
   }
   qs('total-usuarios').textContent = usuarios.length + (usuarios.length === 1 ? ' usuario' : ' usuarios');
   controles();
@@ -111,7 +113,7 @@ async function modificar(eliminar = false) {
   if (ocupado || !autorizado) return;
   if (eliminar && (!actual || modo !== 'consulta')) return;
   if (!eliminar && modo === 'consulta') return;
-  const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim().toLocaleUpperCase('es'), iniciales:iniciales.value.trim().toLocaleUpperCase('es'), ruc:entidad.value};
+  const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim().toLocaleUpperCase('es'), iniciales:iniciales.value.trim().toLocaleUpperCase('es'), ruc:entidad.value, TipoUser:tipoUsuario.value};
   if (!eliminar && (!form.reportValidity() || !datos.nombre_usuario || !datos.iniciales)) {
     mensaje.textContent = 'Complete los campos del usuario.';
     return;
@@ -140,12 +142,11 @@ async function modificar(eliminar = false) {
       return;
     }
     if (!actual && !eliminar) {
-      const {error}=await cliente.rpc('registrar_usuario_por_perfil',{
-        token:tokenAlta, documento:datos.nro_dni, nombre:datos.nombre_usuario,
+      const {error}=await cliente.rpc('registrar_usuario_con_tipo',{
+        tipo_usuario:datos.TipoUser, documento:datos.nro_dni, nombre:datos.nombre_usuario,
         inicial:datos.iniciales, entidad:datos.ruc, clave
       });
       if (error) throw error;
-      filtro.value=datos.ruc;
       seleccionar(null);
       mensaje.textContent='Usuario guardado con el RUC '+datos.ruc+'.';
       try {await listarUsuarios();} catch {mensaje.textContent+=' Recargue para actualizar la lista.';}
@@ -163,8 +164,7 @@ async function modificar(eliminar = false) {
       return;
     }
     if (!autorizado) return;
-    if (!eliminar) filtro.value = data.ruc;
-    seleccionar(eliminar ? null : data);
+    seleccionar(eliminar || (filtro.value && filtro.value !== data.ruc) ? null : data);
     let resultadoClave = '';
     if (clave) {
       try {
@@ -241,7 +241,6 @@ async function iniciarUsuarios() {
     const opciones = () => entidades.map(({ruc,nombre_entidad}) => new Option(nombre_entidad + ' · ' + ruc, ruc));
     filtro.replaceChildren(new Option(altaLimitada ? 'Seleccione una entidad' : 'Todas las entidades', ''), ...opciones());
     entidad.replaceChildren(new Option('Seleccione una entidad', ''), ...opciones());
-    if (entidades.length === 1) filtro.value = entidades[0].ruc;
     seleccionar(null);
     await listarUsuarios();
     if (!autorizado) return;
@@ -256,7 +255,7 @@ async function iniciarUsuarios() {
 dni.addEventListener('input',()=>{dni.value=dni.value.replace(/[^0-9]/g,'').slice(0,8);});
 for(const campo of [nombre,iniciales]) campo.addEventListener('blur',()=>{campo.value=campo.value.toLocaleUpperCase('es');});
 filtro.addEventListener('change', async () => {
-  seleccionar(null);
+  if (!ocupado && modo === 'consulta') seleccionar(null);
   try { await listarUsuarios(); } catch { mensaje.textContent = 'No se pudo cargar el filtro.'; }
 });
 qs('nuevo-usuario').addEventListener('click', () => { seleccionar(null, 'nuevo'); dni.focus(); });

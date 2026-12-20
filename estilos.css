@@ -113,3 +113,11 @@ td { background: #fff; overflow-wrap: anywhere; }
 }
 
 .usuarios-gestion #eliminar-usuario { background: #de647d; border-color: #a73750; color: #271016; }
+
+.usuarios-gestion #usuario-form .campos {
+  min-width: 0;
+  border: 3px solid #ffd148;
+  border-radius: 18px;
+  padding: .65rem;
+}
+.usuarios-gestion .grid-usuarios th:last-child { white-space: nowrap; }
