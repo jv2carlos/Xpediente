@@ -94,6 +94,14 @@
 .buscar span { margin-left: auto; color: white; }
 .buscar button {padding:4px 12px;background:#146693;border:1px solid #8ed6f5;white-space:nowrap}
 .buscar #adjuntar,#importar {background:#11744d}
+.descarga-pac {position:relative}
+#aviso-pac {
+  display:none; position:absolute; bottom:100%; left:50%; transform:translateX(-50%);
+  z-index:10; width:260px; padding:8px 10px; border:1px solid #b59835; border-radius:5px;
+  background:#fff5c4; color:#102642; text-align:center; font:700 13px/1.35 Arial,sans-serif;
+}
+.descarga-pac:hover #aviso-pac, #formato:focus-visible + #aviso-pac {display:block}
+@media(max-width:900px){#aviso-pac{width:100%}}
 #vista-excel {width:min(950px,95vw);border:1px solid #558aa9;border-radius:10px;color:#12344a}
 #vista-excel::backdrop {background:#0009}
 #detalle-excel {white-space:pre-line;overflow-wrap:anywhere}
