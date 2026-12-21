@@ -1,5 +1,5 @@
 (() => {
-  const titulos = ['Tipo','Usuario','Meta','N.º RQ','FuenteFinan','CCP','Monto','Número y nomenclatura','Denominación','Cuantía','Objeto contractual','Ítem','RUC destino','Razón social','Monto adjudicado','N.º documento perfeccionado','Fecha de contrato','Plazo','Fecha de estado','Estado'];
+  const titulos = ['Tipo','Usuario','Meta','N.º RQ','FuenteF','CCP Nº','Monto','Número y nomenclatura','Denominación','Cuantía','Objeto contractual','Ítem','RUC destino','Razón social','Monto adjudicado','N.º documento perfeccionado','Fecha de contrato','Plazo','Fecha de estado','Estado'];
   const anchos = [3,2.4,2,4,3,4,5,7,23,5,5,3,5,7,5,6,3.6,1.8,4.05,6];
   const totalAnchos = anchos.reduce((total, ancho) => total + ancho, 0);
   const comparar = new Intl.Collator('es', {numeric:true,sensitivity:'base'});
@@ -39,8 +39,11 @@
       if(ccp) repeticiones.set(ccp,(repeticiones.get(ccp) || 0)+1);
     }
     const cab1=grupos.map(([t,n])=>'<th colspan="'+n+'" style="background:#1252a0;color:white;font-weight:700">'+t+'</th>').join('');
-    const coloresCabecera=grupos.flatMap(([,n,color])=>Array(n).fill(color));
-    const cab2=titulos.map((t,i)=>'<th style="background:'+coloresCabecera[i]+'">'+t+'</th>').join('');
+    const estilosCabecera=grupos.flatMap(([,n,color])=>{
+      const azul=['#ffcc48','#ffd46a','#dfb3dc','#dda3ce'].includes(color);
+      return Array(n).fill(azul ? 'background:#1252a0;color:white' : 'background:'+color);
+    });
+    const cab2=titulos.map((t,i)=>'<th style="'+estilosCabecera[i]+'">'+t+'</th>').join('');
     const cuerpo=visibles.map(r=>{
       const lineas=filas(r);
       return lineas.map((linea,k)=>'<tr>'+linea.map((v,i)=>{
