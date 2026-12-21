@@ -1,6 +1,9 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=14">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=15">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
-<script defer src="./conexion.js"></script><script defer src="./confirmar-guardado.js"></script><script defer src="./segmentacion.js?v=14"></script></head>
+<script async src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
+<script defer src="./conexion.js"></script><script defer src="./confirmar-guardado.js"></script>
+<script defer src="./segmentacion-excel.js"></script>
+<script defer src="./segmentacion.js?v=15"></script></head>
 <body><main><header><h1>MATRIZ DE SEGMENTACIÓN DE BIENES Y SERVICIOS</h1><div><a id="acceso-segmentacion" href="./bienvenida.html?destino=segmentacion" hidden>Iniciar sesión</a> <a href="./index.html">Inicio</a></div></header>
 <div class="resumen">
   <table class="clasificacion" aria-label="Clasificación por cuantía y riesgo">
@@ -37,7 +40,23 @@
     <tbody><tr><td id="total">0.00</td><td id="umbral">0.00</td></tr></tbody>
   </table>
 </div>
-<div class="buscar"><label for="buscar">Buscar por denominación:</label><input id="buscar" type="search"><span id="entidad"></span></div>
+<div class="buscar">
+  <label for="buscar">Buscar por denominación:</label><input id="buscar" type="search">
+  <button id="adjuntar" disabled>Adjuntar Excel</button>
+  <input id="archivo-excel" type="file" accept=".xlsx" hidden>
+  <button id="formato" disabled>Descargar formato</button>
+  <span id="entidad"></span>
+</div>
+<dialog id="vista-excel" aria-labelledby="titulo-excel">
+  <h2 id="titulo-excel">Importar segmentación</h2>
+  <p id="detalle-excel" role="status"></p>
+  <div class="tabla-excel">
+    <table><thead><tr><th>Fila</th><th>Denominación</th><th>Objeto</th><th>Tipo de procedimiento</th><th>Cuantía</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="acciones"><button id="importar" disabled>Importar</button><button id="cerrar-excel">Cancelar</button></div>
+</dialog>
 <div class="zona-matriz"><div class="contenido-matriz">
 <div class="tabla"><table id="grid">
 <colgroup>

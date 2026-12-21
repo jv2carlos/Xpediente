@@ -3,6 +3,7 @@
  const campos=['denominacion','objeto','tipo_procedimiento','cuantia','porcentaje','tipo_cuantia','nivel_riesgo','matriz_segmentacion','desierto','promedio_postores','disponibilidad','tipo_interaccion'];
  const form=$('editor'), moneda=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
  let registros=[], visible=[], elegido=null, modo='', ocupado=false;
+ let catalogos;
  const ventana = window.frameElement?.closest('#acceso-modal');
  if (ventana) {
    document.body.classList.add('en-ventana');
@@ -148,6 +149,7 @@
    $('editar').disabled = ocupado || modo === 'editar' || (!modo && !elegido);
    $('eliminar').disabled = ocupado || !!modo || !elegido;
    $('guardar').disabled=ocupado || !modo;
+   $('adjuntar').disabled = $('formato').disabled = ocupado || !!modo || !catalogos;
    for (const control of form.querySelectorAll('.datos-principales :is(input, textarea, select), .datos-celestes')) control.disabled=ocupado || !modo;
  }
  function seleccionar(r) {
@@ -174,8 +176,11 @@
    let creado;
    ocupado=true;pintar();
    try {
-     const {data,error}=await db.rpc('gestion_segmentacion',{token,accion,registro:elegido?.id??null,version_leida:elegido?.version??null,datos});
+     const {data,error} = accion === 'importar'
+       ? await db.rpc('importar_segmentacion',{token,filas:datos})
+       : await db.rpc('gestion_segmentacion',{token,accion,registro:elegido?.id??null,version_leida:elegido?.version??null,datos});
      if(error) throw error;
+     catalogos = {objetos:data.objetos || [], tipos:data.tipos || []};
      for (const [nombre, lista] of [['objeto',data.objetos], ['tipo_procedimiento',data.tipos]]) {
        const opciones = [...new Set((lista ?? []).filter(Boolean))];
        form.elements[nombre].replaceChildren(new Option('', ''), ...opciones.map(valor => new Option(valor, valor)));
@@ -184,8 +189,10 @@
      registros = data.registros.map(r => ({...r, ...calcular(r, totalCentimos)}));
      $('entidad').textContent='RUC '+data.ruc;
      modo=''; elegido=null; form.reset();
-     if (accion === 'agregar') creado = registros.find(r => r.id === data.id_creado);
-     if(accion!=='listar') $('mensaje').textContent='Operación guardada.';
+     if (data.id_creado != null) creado = registros.find(r => r.id === data.id_creado);
+     if (accion === 'importar') {
+       $('mensaje').textContent = 'Registros importados: ' + data.importados + '. Duplicados omitidos: ' + (datos.length - data.importados) + '.';
+     } else if(accion!=='listar') $('mensaje').textContent='Operación guardada.';
    } catch(e) { $('mensaje').textContent='No se pudo completar la operación. Verifica la sesión o recarga los datos.'; }
    finally {ocupado=false;}
    if (!creado) return pintar();
@@ -229,6 +236,7 @@
    if(elegido && await confirmarEliminacion(elegido.denominacion)) await operar('eliminar');
  };
  $('imprimir').onclick=()=>window.print();
+ configurarExcelSegmentacion(() => catalogos, filas => operar('importar', filas));
  if(!token || !db) {
    $('acceso-segmentacion').hidden=false;
    $('nuevo').disabled=$('editar').disabled=$('eliminar').disabled=$('guardar').disabled=true;

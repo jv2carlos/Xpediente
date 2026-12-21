@@ -92,6 +92,19 @@
 .buscar { display: flex; align-items: center; gap: 16px; margin: 3px 16px; color: #00ff85; font: bold 12px Calibri, sans-serif; }
 .buscar input { width: min(361px, 52vw); height: 24px; }
 .buscar span { margin-left: auto; color: white; }
+.buscar button {padding:4px 12px;background:#146693;border:1px solid #8ed6f5;white-space:nowrap}
+.buscar #adjuntar,#importar {background:#11744d}
+#vista-excel {width:min(950px,95vw);border:1px solid #558aa9;border-radius:10px;color:#12344a}
+#vista-excel::backdrop {background:#0009}
+#detalle-excel {white-space:pre-line;overflow-wrap:anywhere}
+.tabla-excel {max-height:48vh;overflow:auto}
+.tabla-excel table {width:100%;border-spacing:0;font-size:13px}
+.tabla-excel th {position:sticky;top:0;background:#082765;color:white}
+.tabla-excel :is(th,td) {padding:6px;text-align:left;overflow-wrap:anywhere}
+.tabla-excel td:last-child {text-align:right;white-space:nowrap}
+.tabla-excel tr:nth-child(even) {background:#e4effa}
+#cerrar-excel {background:#526273}
+@media(max-width:900px){.buscar{flex-wrap:wrap}}
 @media screen and (max-width: 1120px) {
   .resumen { grid-template-columns: 1fr 1fr; gap: 10px; }
   .resumen table { max-width: 330px; justify-self: center; }
