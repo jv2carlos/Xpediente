@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inicio · Xped-X</title>
-<link rel="stylesheet" href="./inicio.css?v=6">
+<link rel="stylesheet" href="./inicio.css?v=7">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
 <script defer src="./conexion.js"></script><script defer src="./inicio.js?v=4"></script></head>
 <body><header><div class="marca" aria-label="Xpediente"><span>X</span>pediente <small>GESTIÓN DE PROCEDIMIENTOS</small></div><div class="identidad"><span id="inicio-usuario"></span><a id="inicio-acceso" href="./bienvenida.html">Consultas</a><button id="inicio-salir" hidden>Cerrar sesión</button></div></header>
@@ -13,11 +13,46 @@
   <form method="dialog"><button aria-label="Cerrar bienvenida">×</button></form>
   <iframe title="Bienvenida y acceso de usuarios"></iframe>
 </dialog>
-<main><p id="inicio-estado" role="status">Verificando sesión…</p><section id="fases"><div class="sobrelinea">Xped-X / Procedimientos</div><h1>Fases del procedimiento de selección</h1><p class="intro">Consulta y gestiona los expedientes de tu entidad a lo largo del procedimiento.</p>
-<div class="fases"><article><span>01</span><h2>Preparación</h2><p>Organiza el requerimiento, la certificación presupuestal y la aprobación del expediente.</p></article>
-<article><span>02</span><h2>Selección</h2><p>Registra la designación de evaluadores, las consultas, la integración y la buena pro.</p></article>
-<article><span>03</span><h2>Contratación</h2><p>Consulta el consentimiento, la formalización del contrato y el estado del expediente.</p></article></div>
+<main><p id="inicio-estado" role="status">Verificando sesión…</p>
+<section id="fases" aria-labelledby="titulo-fases">
+  <div class="sobrelinea">Ley N.º 32069 · Artículo 45</div>
+  <h1 id="titulo-fases">Las tres fases del proceso de contratación</h1>
+  <div class="fases">
+    <article>
+      <h2><span>01</span>Actuaciones preparatorias</h2>
+      <p>La entidad define qué necesita y prepara el expediente de contratación.</p>
+      <ul>
+        <li>El área usuaria formula el requerimiento mediante especificaciones técnicas, términos de referencia o un expediente técnico, según corresponda.</li>
+        <li>La entidad segmenta la contratación e interactúa con el mercado mediante indagación o consulta. Cuando corresponde, publica un anuncio de contratación futura.</li>
+        <li>Define la estrategia, el procedimiento y la modalidad con el criterio de valor por dinero. Aprueba el expediente y elabora las bases.</li>
+      </ul>
+    </article>
+    <article>
+      <h2><span>02</span>Selección</h2>
+      <p>La entidad elige al proveedor mediante un procedimiento competitivo o no competitivo.</p>
+      <ul>
+        <li>En los procedimientos competitivos, la entidad convoca y los interesados se registran.</li>
+        <li>Cuando corresponde, los participantes presentan consultas y observaciones. La entidad las absuelve e integra las bases.</li>
+        <li>Según la modalidad, puede haber precalificación, diálogo competitivo o negociación.</li>
+        <li>La entidad evalúa las ofertas técnicas y económicas y otorga la buena pro.</li>
+      </ul>
+    </article>
+    <article>
+      <h2><span>03</span>Ejecución contractual</h2>
+      <p>Una vez perfeccionado el contrato, la entidad y el contratista cumplen sus obligaciones.</p>
+      <ul>
+        <li>El contratista mantiene las garantías exigibles y entrega los bienes, presta el servicio o ejecuta la obra.</li>
+        <li>La entidad supervisa el cumplimiento, tramita las modificaciones permitidas y aplica penalidades cuando procede.</li>
+        <li>La entidad verifica las prestaciones, otorga la conformidad y efectúa el pago. En obras, corresponde la recepción y liquidación.</li>
+        <li>Las partes pueden acudir a la Junta de Prevención y Resolución de Disputas (JPRD) cuando resulte aplicable.</li>
+      </ul>
+    </article>
+  </div>
+  <div class="normativa">
+    <a href="https://cdn.www.gob.pe/uploads/document/file/9295551/6444155-ley-general-de-contrataciones-publicas-con-modificaciones-posteriores-hasta-el-19-07-2026.pdf?v=1793303882" target="_blank" rel="noopener">Ley N.º 32069 (PDF)</a>
+    <a href="https://cdn.www.gob.pe/uploads/document/file/10875527/6444155-reglamento-de-la-ley-general-de-contrataciones-publicas-con-modificaciones-posteriores-hasta-el-26-10-2026.pdf?v=1793303882" target="_blank" rel="noopener">Reglamento de la Ley N.º 32069 (PDF)</a>
+  </div>
 </section>
 <section id="documentos" hidden><h1>Otros documentos en diseño</h1><p>Este espacio está reservado para los próximos formularios y documentos de Xped-X.</p></section>
 <section id="segmentacion" hidden><h1>Segmentación</h1><p>Consulta la clasificación de la segmentación y los datos asociados desde la Solicitud de aprobación de expediente.</p><a class="entrar" href="./principal.html">Ir a procedimientos →</a></section></main>
-<footer>Xpediente · Actos Administrativos de las fases del Procedimiento de Seleccion</footer></body></html>
+<footer>Xpediente · Gestión del proceso de contratación pública</footer></body></html>

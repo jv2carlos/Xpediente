@@ -47,7 +47,14 @@ p{line-height:1.55}.intro,section p{color:var(--suave)}
 .fases article{padding:22px;background:#17171b;border:1px solid var(--borde);border-top:3px solid #e62039;border-radius:10px}
 .fases article:nth-child(2){border-top-color:#a9142c}.fases article:nth-child(3){border-top-color:#fa5266}
 .fases span{display:inline-block;color:#ff697b;background:#351923;border-radius:6px;padding:5px 9px;font-size:14px;font-weight:700}
-.fases h2{font-size:23px;margin:14px 0 8px;color:#fff}.fases p{margin:0}
+.fases h2{display:flex;align-items:center;gap:10px;font-size:clamp(18px,1.55vw,21px);margin:0 0 14px;color:#fff}
+.fases p{margin:0;color:#f5f3f4;font-size:15px}
+.fases ul{padding:15px 0 0 17px;border-top:1px solid var(--borde);margin:16px 0 0;color:#dedbe0;font-size:14px;line-height:1.5}
+.fases li+li{margin-top:10px}
+.fases li::marker{color:#ff697b}
+.normativa{display:flex;flex-wrap:wrap;gap:12px 24px}
+.normativa a{padding:0;color:#ff8997;font-size:14px;text-underline-offset:4px}
+@media(max-width:1040px){.fases{grid-template-columns:1fr}}
 .entrar{background:#bd1730;color:white}
 footer{padding:20px 5%;text-align:center;color:#aaa2aa;border-top:1px solid var(--borde);font-size:13px;background:#151518}
 [hidden]{display:none!important}
