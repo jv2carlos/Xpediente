@@ -1,9 +1,11 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=16">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=17">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
 <script async src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
 <script defer src="./conexion.js"></script><script defer src="./confirmar-guardado.js"></script>
 <script defer src="./segmentacion-excel.js?v=3"></script>
-<script defer src="./segmentacion.js?v=15"></script></head>
+<script defer src="./fechas-formato.js"></script>
+<script defer src="./segmentacion-informe.js"></script>
+<script defer src="./segmentacion.js?v=16"></script></head>
 <body><main><header><h1>MATRIZ DE SEGMENTACIÓN DE BIENES Y SERVICIOS</h1><div><a id="acceso-segmentacion" href="./bienvenida.html?destino=segmentacion" hidden>Iniciar sesión</a> <a href="./index.html">Inicio</a></div></header>
 <div class="resumen">
   <table class="clasificacion" aria-label="Clasificación por cuantía y riesgo">
@@ -96,7 +98,7 @@
 <label><span>Promedio de postores en objetos similares en los 2 últimos años<br>Bienes: ≤ 03<br>Servicios: ≤ 02</span><select required name="promedio_postores"><option></option><option>SI</option><option>NO</option></select></label>
 <label><span>¿Existe disponibilidad limitada en el mercado?</span><select required name="disponibilidad"><option></option><option>SI</option><option>NO</option></select></label>
 </fieldset>
-<button id="imprimir" type="button" aria-label="Imprimir" title="Imprimir">
+<button id="imprimir" disabled type="button" aria-label="Imprimir" title="Imprimir">
   <svg viewBox="0 0 48 48" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
     <path d="M10 16V3h22l6 6v7M32 3v6h6M10 36H3V16h42v20h-7M3 23h42M10 27h28v18H10zM14 31h20M14 35h20M14 39h20"/>
     <circle cx="8" cy="19.5" r="1.4"/>
@@ -105,4 +107,11 @@
 </div>
 </form>
 </div></div>
-<p id="mensaje" role="status"></p></main></body></html>
+<p id="mensaje" role="status"></p></main>
+<dialog id="informe" aria-label="Vista previa de segmentación">
+  <header><strong>Vista previa de segmentación</strong>
+    <div><button id="imprimir-informe">Imprimir</button> <button id="cerrar-informe">Cerrar</button></div>
+  </header>
+  <iframe title="Informe de segmentación"></iframe>
+</dialog>
+</body></html>

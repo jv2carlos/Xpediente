@@ -149,6 +149,8 @@
    $('editar').disabled = ocupado || modo === 'editar' || (!modo && !elegido);
    $('eliminar').disabled = ocupado || !!modo || !elegido;
    $('guardar').disabled=ocupado || !modo;
+   $('imprimir').disabled = !puedeImprimir();
+   $('imprimir').title = puedeImprimir() ? 'Vista previa de segmentación' : 'Seleccione un registro guardado con tipo de interacción calculado.';
    $('adjuntar').disabled = $('formato').disabled = ocupado || !!modo || !catalogos;
    for (const control of form.querySelectorAll('.datos-principales :is(input, textarea, select), .datos-celestes')) control.disabled=ocupado || !modo;
  }
@@ -235,7 +237,12 @@
  $('eliminar').onclick=async()=>{
    if(elegido && await confirmarEliminacion(elegido.denominacion)) await operar('eliminar');
  };
- $('imprimir').onclick=()=>window.print();
+ function puedeImprimir() {
+   return !ocupado && !modo && !!elegido?.tipo_interaccion && visible.includes(elegido);
+ }
+ $('imprimir').onclick=()=>{
+   if (puedeImprimir()) mostrarInformeSegmentacion(elegido, totalCentimos, centimos(elegido.cuantia), moneda);
+ };
  configurarExcelSegmentacion(() => catalogos, filas => operar('importar', filas));
  if(!token || !db) {
    $('acceso-segmentacion').hidden=false;

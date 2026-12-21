@@ -193,3 +193,10 @@
 @media print{.tabla{max-height:none;overflow:visible}#grid thead{position:static}}
 
 #grid td > span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:42px}
+#imprimir:disabled {opacity:.38;cursor:not-allowed}
+#informe {padding:0;width:min(920px,97vw);height:95vh;border:1px solid white;background:#384452}
+#informe[open] {display:flex;flex-direction:column}
+#informe::backdrop {background:#000a}
+#informe header {color:white;background:#153956;padding:7px 14px}
+#informe iframe {width:100%;border:none;flex:1;min-height:0}
+#cerrar-informe {background:#b4232e}
