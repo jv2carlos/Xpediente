@@ -1,4 +1,28 @@
 *{box-sizing:border-box}
+#acceso-modal {
+  width: min(850px, 94vw, 153dvh);
+  max-width: 96vw;
+  max-height: 96dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 12px 45px #0008;
+}
+#acceso-modal::backdrop { background: #08091099; }
+#acceso-modal iframe { display: block; width: 100%; aspect-ratio: 1671 / 941; border: 0; }
+#acceso-modal button {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 24px;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #acceso-modal iframe { height: min(78dvh, 530px); }
+}
 :root{color-scheme:dark;--fondo:#101013;--panel:#1b1b20;--borde:#38383f;--rojo:#ed2038;--texto:#f5f3f4;--suave:#c0bbc2}
 body{margin:0;min-height:100vh;background:var(--fondo);color:var(--texto);font:16px Arial,sans-serif;display:flex;flex-direction:column}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(5%,calc((100vw - 1200px)/2));background:#151518;border-bottom:2px solid var(--rojo)}

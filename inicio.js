@@ -3,10 +3,20 @@
   const estado=document.getElementById('inicio-estado');
   const db=conectarSupabase();
   const salir=()=>location.replace('./index.html');
-  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{
-    for(const id of ['fases','documentos','segmentacion']) document.getElementById(id).hidden=id!==b.dataset.panel;
-    document.querySelectorAll('[data-panel]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const acceso = document.getElementById('acceso-modal');
+  const marco = acceso.querySelector('iframe');
+  document.querySelectorAll('nav a').forEach(enlace => {
+    enlace.onclick = evento => {
+      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      evento.preventDefault();
+      marco.src = enlace.href;
+      acceso.showModal();
+    };
   });
+  acceso.onclose = () => {
+    if (!acceso.open) marco.removeAttribute('src');
+  };
+  window.addEventListener('pagehide', () => acceso.close());
   document.getElementById('inicio-salir').onclick=async()=>{
     try { if(token && db) await db.rpc('cerrar_sesion_directorio',{token}); }
     finally {sessionStorage.removeItem('xped-perfil');salir();}
@@ -17,6 +27,10 @@
   db.rpc('panel_procedimientos',{token}).then(({data,error})=>{
     if(error || !data) {sessionStorage.removeItem('xped-perfil');location.replace('./index.html');return;}
     document.getElementById('inicio-usuario').textContent=[data.nombre,data.iniciales,data.entidad].filter(Boolean).join(' · ');
+    if (location.hash === '#documentos') {
+      document.getElementById('fases').hidden = true;
+      document.getElementById('documentos').hidden = false;
+    }
     estado.hidden=true;
   }).catch(()=>{estado.textContent='No se pudo verificar la sesión. Recarga la página.';});
 })();

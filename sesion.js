@@ -26,7 +26,17 @@ function mostrarAcceso() {
 
 async function iniciar() {
   // Una navegación nueva recupera el HTML que referencia los recursos publicados.
-  const paginaPrincipal = () => (new URLSearchParams(location.search).get('destino') === 'procedimientos' ? './principal.html?v=' : new URLSearchParams(location.search).get('destino') === 'segmentacion' ? './segmentacion.html?v=' : './index.html?v=') + Date.now();
+  const seccion = new URLSearchParams(location.search).get('destino');
+  const compacto = window.frameElement?.closest('#acceso-modal');
+  const navegador = compacto ? window.parent : window;
+  if (compacto) document.body.classList.add('acceso-compacto');
+  function paginaPrincipal() {
+    const pagina = seccion === 'procedimientos' ? 'principal' : seccion === 'segmentacion' ? 'segmentacion' : 'index';
+    const url = new URL('./' + pagina + '.html', location.href);
+    url.searchParams.set('v', Date.now());
+    if (seccion === 'documentos') url.hash = 'documentos';
+    return url.href;
+  }
   const retorno = new URLSearchParams(location.hash.slice(1));
   const recuperando = retorno.get('type') === 'recovery' || new URLSearchParams(location.search).has('recuperacion');
   const cliente = conectarSupabase();
@@ -51,7 +61,11 @@ async function iniciar() {
     const clave = get('control-clave');
     clave.autocomplete = 'new-password';
     get('recuperar-control').hidden = true;
-    get('cancelar-control').onclick = async () => { await cliente.auth.signOut({scope:'local'}); location.replace('./index.html'); };
+    get('cancelar-control').onclick = async () => {
+      await cliente.auth.signOut({scope:'local'});
+      if (compacto) compacto.close();
+      else location.replace('./index.html');
+    };
     control.showModal();
     get('control-form').onsubmit = async event => {
       event.preventDefault();
@@ -102,7 +116,7 @@ async function iniciar() {
         await cliente.auth.signOut({scope:'local'});
         throw new Error();
       }
-      location.assign('./'+destino+'.html?v=111');
+      navegador.location.assign('./'+destino+'.html?v=111');
     } catch {
       get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
     } finally {
@@ -230,7 +244,7 @@ async function iniciar() {
   const abrirPrincipal = token => {
     sessionStorage.setItem('xped-perfil', token);
     volverABienvenida();
-    location.assign(paginaPrincipal());
+    navegador.location.assign(paginaPrincipal());
   };
   cambio.onclose = () => { pendiente = null; formCambio.reset(); };
   cambio.oncancel = evento => { if (get('guardar-cambio').disabled) evento.preventDefault(); };
@@ -298,7 +312,7 @@ async function iniciar() {
       if (error) {estado.textContent='No se pudo cerrar la sesión. Vuelva a intentar.';return;}
     }
     sessionStorage.removeItem('xped-perfil');
-    location.replace('./index.html');
+    navegador.location.replace('./index.html');
   });
   try {
     const previo = await cliente.auth.getSession();
