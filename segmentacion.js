@@ -5,20 +5,55 @@
  let registros=[], visible=[], elegido=null, modo='', ocupado=false;
  const normal=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const clase=v=>({'rutinario':'rutinario','operacional':'operacional','critico':'critico','estrategico':'estrategico'})[normal(v)] || '';
+ const interacciones = {
+   Rutinario: 'Indagación Básica al Mercado',
+   Operacional: 'Indagación Avanzada al Mercado',
+   Crítico: 'Consulta Básica al Mercado',
+   Estratégico: 'Consulta Avanzada al Mercado'
+ };
+ const centimos = valor => Math.round(Number(valor || 0) * 100);
+ let totalCentimos = 0;
+ function calcular(datos, total) {
+   const importe = centimos(datos.cuantia);
+   const alta = importe * 10 > total;
+   const bajo = [datos.desierto, datos.promedio_postores, datos.disponibilidad]
+     .every(respuesta => normal(respuesta).trim() === 'no');
+   const matriz = bajo ? (alta ? 'Operacional' : 'Rutinario') : (alta ? 'Estratégico' : 'Crítico');
+   return {
+     porcentaje: total ? importe * 100 / total : 0,
+     tipo_cuantia: alta ? 'Alta Cuantía' : 'Baja Cuantía',
+     nivel_riesgo: bajo ? 'Bajo Riesgo' : 'Alto Riesgo',
+     matriz_segmentacion: matriz,
+     tipo_interaccion: interacciones[matriz]
+   };
+ }
+ function recalcularFicha() {
+   const datos = Object.fromEntries(campos.map(c => [c, form.elements[c].value]));
+   const total = totalCentimos - centimos(elegido?.cuantia) + centimos(datos.cuantia);
+   const resultado = calcular(datos, total);
+   resultado.porcentaje = resultado.porcentaje.toFixed(4);
+   for (const [nombre, valor] of Object.entries(resultado)) form.elements[nombre].value = valor;
+ }
+ form.elements.cuantia.oninput = recalcularFicha;
+ for (const campo of form.querySelectorAll('.datos-celestes select')) campo.onchange = recalcularFicha;
  function pintar() {
-   const filtro=normal($('buscar').value), total=registros.reduce((s,r)=>s+Number(r.cuantia||0),0);
+   const filtro=normal($('buscar').value), total=totalCentimos / 100;
    visible=registros.filter(r=>normal(r.denominacion).includes(filtro));
    $('total').textContent=moneda.format(total); $('umbral').textContent=moneda.format(total*.1);
    const cuerpo=$('grid').tBodies[0]; cuerpo.replaceChildren();
    for(const [i,r] of visible.entries()) {
      const fila=cuerpo.insertRow(); fila.classList.toggle('seleccionada',elegido?.id===r.id);
-     const valores=[i+1,...campos.map(c=>c==='cuantia' && r[c]!=null?moneda.format(r[c]):c==='porcentaje' && r[c]==null && total?((Number(r.cuantia||0)/total)*100).toFixed(2)+'%':r[c])];
+     const valores=[i+1,...campos.map(c=>{
+       if (c === 'cuantia' && r.cuantia != null) return moneda.format(r.cuantia);
+       if (c === 'porcentaje') return Math.round(r.porcentaje) + '%';
+       return r[c];
+     })];
      for(const [j,v] of valores.entries()) {
        const celda=fila.insertCell(); const texto=document.createElement('span'); texto.textContent=v??''; celda.append(texto); celda.title=String(v??'');
        if(j>=1 && j<=4) celda.classList.add('dato');
        if(j===0) celda.classList.add('numero');
        if(j===1) celda.classList.add('denominacion');
-       if(j===8 || j===12) {const nombre=clase(v) || (j===12 ? (normal(v).includes('avanzada')?'estrategico':normal(v).includes('consulta')?'critico':normal(v).includes('basica')?'rutinario':'') : '');if(nombre) celda.classList.add(nombre);}
+       if(j===8 || j===12) celda.classList.add(clase(r.matriz_segmentacion));
      }
      fila.tabIndex=0; fila.onclick=()=>seleccionar(r); fila.onkeydown=e=>{if(e.key==='Enter') seleccionar(r);};
    }
@@ -35,6 +70,7 @@
      if(campo.tagName==='SELECT' && valor && ![...campo.options].some(o=>o.value===String(valor))) campo.add(new Option(valor,valor));
      campo.value=valor;
    }
+   if (r) recalcularFicha();
    pintar();
  }
  async function operar(accion='listar',datos={}) {
@@ -43,7 +79,9 @@
    try {
      const {data,error}=await db.rpc('gestion_segmentacion',{token,accion,registro:elegido?.id??null,version_leida:elegido?.version??null,datos});
      if(error) throw error;
-     registros=data.registros; $('entidad').textContent='RUC '+data.ruc;
+     totalCentimos = data.registros.reduce((s,r) => s + centimos(r.cuantia), 0);
+     registros = data.registros.map(r => ({...r, ...calcular(r, totalCentimos)}));
+     $('entidad').textContent='RUC '+data.ruc;
      modo=''; elegido=null; form.reset();
      if(accion!=='listar') $('mensaje').textContent='Operación guardada.';
    } catch(e) { $('mensaje').textContent='No se pudo completar la operación. Verifica la sesión o recarga los datos.'; }
@@ -51,11 +89,12 @@
  }
  $('buscar').oninput=pintar;
  $('nuevo').onclick=()=>{modo='agregar';elegido=null;form.reset();pintar();form.elements.denominacion.focus();};
- $('editar').onclick=()=>{if(!elegido)return;modo='editar';pintar();form.elements.denominacion.focus();};
+ $('editar').onclick=()=>{if(!elegido)return;modo='editar';recalcularFicha();pintar();form.elements.denominacion.focus();};
  $('cancelar').onclick=()=>{modo='';seleccionar(elegido);};
  form.onsubmit=async e=>{
    e.preventDefault(); if(!modo || !form.reportValidity()) return;
    if(!await preguntarRegistro('¿Está seguro de guardar la segmentación?')) return;
+   recalcularFicha();
    const datos=Object.fromEntries(campos.map(c=>[c,form.elements[c].value.trim() || null]));
    await operar(modo,datos);
  };
