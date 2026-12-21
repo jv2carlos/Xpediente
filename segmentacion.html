@@ -1,11 +1,42 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=3">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=4">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
 <script defer src="./conexion.js"></script><script defer src="./confirmar-guardado.js"></script><script defer src="./segmentacion.js?v=4"></script></head>
 <body><main><header><h1>MATRIZ DE SEGMENTACIÓN DE BIENES Y SERVICIOS</h1><div><a id="acceso-segmentacion" href="./bienvenida.html?destino=segmentacion" hidden>Iniciar sesión</a> <a href="./index.html">Inicio</a></div></header>
-<div class="resumen"><section><h2>Matriz de segmentación</h2><table class="matriz"><thead><tr><th>Riesgo / cuantía</th><th>Baja</th><th>Alta</th></tr></thead><tbody><tr><th>Bajo riesgo</th><td class="rutinario">Rutinario</td><td class="operacional">Operacional</td></tr><tr><th>Alto riesgo</th><td class="critico">Crítico</td><td class="estrategico">Estratégico</td></tr></tbody></table></section>
-<section class="leyenda"><h2>Interacción con el mercado</h2><p class="rutinario">Indagación básica al mercado · Mínimo 01 fuente</p><p class="operacional">Indagación avanzada al mercado · 02 o más fuentes</p><p class="critico">Consulta básica al mercado</p><p class="estrategico">Consulta avanzada al mercado</p></section>
-<section><h2>Monto total de contratación</h2><strong id="total">0.00</strong><h2>10% del monto total</h2><strong id="umbral">0.00</strong></section></div>
-<div class="buscar"><label for="buscar">Buscar por denominación</label><input id="buscar" type="search"><span id="entidad"></span></div>
+<div class="resumen">
+  <table class="clasificacion" aria-label="Clasificación por cuantía y riesgo">
+    <thead><tr><th>Matriz de segmentación</th><th>Cuantía<br>(Alta/Baja)</th><th>Riesgo<br>(Alto/Bajo)</th></tr></thead>
+    <tbody>
+      <tr><th class="rutinario">Rutinario</th><td>Baja</td><td>Bajo</td></tr>
+      <tr><th class="operacional">Operacional</th><td>Alta</td><td>Bajo</td></tr>
+      <tr><th class="critico">Crítico</th><td>Baja</td><td>Alto</td></tr>
+      <tr><th class="estrategico">Estratégico</th><td>Alta</td><td>Alto</td></tr>
+    </tbody>
+  </table>
+  <table class="matriz">
+    <caption>Matriz de segmentación</caption>
+    <tbody>
+      <tr><th class="alto"><span>Alta<br>cuantía</span></th><td class="operacional">Operacional</td><td class="estrategico">Estratégico</td></tr>
+      <tr><th class="bajo"><span>Baja<br>cuantía</span></th><td class="rutinario">Rutinario</td><td class="critico">Crítico</td></tr>
+    </tbody>
+    <tfoot><tr><td></td><th class="bajo">Bajo riesgo</th><th class="alto">Alto riesgo</th></tr></tfoot>
+  </table>
+  <table class="interaccion" aria-label="Interacción con el mercado">
+    <tbody>
+      <tr><th class="rutinario">Indagación básica al mercado.</th><td>Mínimo 01 fuente</td></tr>
+      <tr><th class="operacional">Indagación avanzada al mercado.</th><td>Utiliza ≥ 02 fuentes</td></tr>
+      <tr><th class="critico">Consulta básica al mercado.<br><span>Contratación básica (obra)</span></th>
+        <td>01 herramienta de interacción escrita o reunión<br><strong>(Difusión de requerimiento)</strong></td></tr>
+      <tr><th class="estrategico">Consulta básica al mercado.<br><span>Contratación avanzada (obra)</span></th>
+        <td>02 a más herramientas de la misma o distinta clasif.</td></tr>
+    </tbody>
+  </table>
+  <table class="montos">
+    <thead><tr><th>Monto total de la contratación de los bienes y servicios según PAC del CMN</th>
+      <th>10% (Art. 125.2 del Reglamento)</th></tr></thead>
+    <tbody><tr><td id="total">0.00</td><td id="umbral">0.00</td></tr></tbody>
+  </table>
+</div>
+<div class="buscar"><label for="buscar">Buscar por denominación:</label><input id="buscar" type="search"><span id="entidad"></span></div>
 <div class="tabla"><table id="grid"><thead><tr><th colspan="5">SEGMENTACIÓN DE LOS PROCEDIMIENTOS DE SELECCIÓN</th><th colspan="3">MEDICIÓN DE LA CUANTÍA</th><th colspan="4">MEDICIÓN DEL NIVEL DE RIESGO</th><th rowspan="2">TIPO DE INTERACCIÓN CON EL MERCADO</th></tr>
 <tr><th>N.º</th><th>Denominación del procedimiento de selección</th><th>Objeto contratación</th><th>Tipo de procedimiento</th><th>Cuantía de la contratación</th><th>%</th><th>Tipo de cuantía</th><th>Nivel de riesgo</th><th>Matriz de segmentación</th><th>¿Se declaró desierto?</th><th>Promedio de postores</th><th>¿Existe disponibilidad limitada?</th></tr></thead><tbody></tbody></table></div>
 <form id="editor"><fieldset disabled id="campos"><legend>Datos de segmentación</legend>
