@@ -39,8 +39,8 @@
       if(ccp) repeticiones.set(ccp,(repeticiones.get(ccp) || 0)+1);
     }
     const cab1=grupos.map(([t,n])=>'<th colspan="'+n+'" style="background:#1252a0;color:white;font-weight:700">'+t+'</th>').join('');
-    const colores=grupos.flatMap(([,n,color])=>Array(n).fill(color));
-    const cab2=titulos.map((t,i)=>'<th style="background:'+colores[i]+'">'+t+'</th>').join('');
+    const coloresCabecera=grupos.flatMap(([,n,color])=>Array(n).fill(color));
+    const cab2=titulos.map((t,i)=>'<th style="background:'+coloresCabecera[i]+'">'+t+'</th>').join('');
     const cuerpo=visibles.map(r=>{
       const lineas=filas(r);
       return lineas.map((linea,k)=>'<tr>'+linea.map((v,i)=>{
