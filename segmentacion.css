@@ -102,13 +102,15 @@
 }
 .datos-principales .den {grid-column:1;grid-row:span 2;margin-right:3px}
 .datos-principales textarea {height:77px;border:1px solid #2355bb;border-radius:14px;resize:none}
-.datos-principales input {height:25px;border:1px solid black}
-.datos-principales :is(input,textarea) {width:100%;background:white;color:black;opacity:1}
+.datos-principales :is(input,select) {height:25px;border:1px solid black;padding:2px;font-size:11px}
+.datos-principales :is(input,textarea,select) {width:100%;background:white;color:black;opacity:1}
+.datos-principales textarea {text-transform:uppercase}
+.datos-principales [name=cuantia] {text-align:right}
 .datos-principales .acciones {grid-column:2/-1;justify-content:center;align-items:center;gap:5px;margin:0}
 .datos-principales button {height:38px;border:0;border-radius:7px;font:bold 12px Calibri, sans-serif;box-shadow:0 2px 5px #0006}
 .datos-principales button:disabled {opacity:.8}
 .datos-principales #nuevo {background:#70ad47;width:72px;padding-inline:4px}
-.datos-principales #editar {background:#ffc000;padding-inline:11px}
+.datos-principales #editar {background:#ffc000;padding-inline:8px}
 .datos-principales label {display:grid;gap:4px;font-size:12px;align-content:start}
 .datos-adicionales {display:contents}
 .datos-adicionales :is(input,textarea), .datos-celestes select {
