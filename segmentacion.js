@@ -16,12 +16,19 @@
  function calcular(datos, total) {
    const importe = centimos(datos.cuantia);
    const alta = importe * 10 > total;
-   const bajo = [datos.desierto, datos.promedio_postores, datos.disponibilidad]
-     .every(respuesta => normal(respuesta).trim() === 'no');
+   const cuantia = {
+     porcentaje: total ? importe * 100 / total : 0,
+     tipo_cuantia: alta ? 'Alta Cuantía' : 'Baja Cuantía'
+   };
+   const respuestas = [datos.desierto, datos.promedio_postores, datos.disponibilidad]
+     .map(respuesta => normal(respuesta).trim());
+   if (respuestas.includes('')) {
+     return {...cuantia, nivel_riesgo: '', matriz_segmentacion: '', tipo_interaccion: ''};
+   }
+   const bajo = respuestas.every(respuesta => respuesta === 'no');
    const matriz = bajo ? (alta ? 'Operacional' : 'Rutinario') : (alta ? 'Estratégico' : 'Crítico');
    return {
-     porcentaje: total ? importe * 100 / total : 0,
-     tipo_cuantia: alta ? 'Alta Cuantía' : 'Baja Cuantía',
+     ...cuantia,
      nivel_riesgo: bajo ? 'Bajo Riesgo' : 'Alto Riesgo',
      matriz_segmentacion: matriz,
      tipo_interaccion: interacciones[matriz]
@@ -53,14 +60,15 @@
        if(j>=1 && j<=4) celda.classList.add('dato');
        if(j===0) celda.classList.add('numero');
        if(j===1) celda.classList.add('denominacion');
-       if(j===8 || j===12) celda.classList.add(clase(r.matriz_segmentacion));
+       if ((j===8 || j===12) && r.matriz_segmentacion) celda.classList.add(clase(r.matriz_segmentacion));
      }
      fila.tabIndex=0; fila.onclick=()=>seleccionar(r); fila.onkeydown=e=>{if(e.key==='Enter') seleccionar(r);};
    }
    $('nuevo').disabled=ocupado || !!modo;
    $('editar').disabled=$('eliminar').disabled=ocupado || !!modo || !elegido;
    $('guardar').disabled=ocupado || !modo; $('cancelar').hidden=!modo;
-   for (const control of form.querySelectorAll('fieldset, .datos-principales input, textarea')) control.disabled=ocupado || !modo;
+   for (const control of form.querySelectorAll('.datos-adicionales, .datos-principales input, textarea')) control.disabled=ocupado || !modo;
+   form.querySelector('.datos-celestes').disabled = ocupado || modo !== 'editar';
  }
  function seleccionar(r) {
    if(modo || ocupado) return;
