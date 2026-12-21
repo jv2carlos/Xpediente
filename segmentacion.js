@@ -171,6 +171,7 @@
  }
  async function operar(accion='listar',datos={}) {
    if(ocupado) return;
+   let creado;
    ocupado=true;pintar();
    try {
      const {data,error}=await db.rpc('gestion_segmentacion',{token,accion,registro:elegido?.id??null,version_leida:elegido?.version??null,datos});
@@ -183,9 +184,16 @@
      registros = data.registros.map(r => ({...r, ...calcular(r, totalCentimos)}));
      $('entidad').textContent='RUC '+data.ruc;
      modo=''; elegido=null; form.reset();
+     if (accion === 'agregar') creado = registros.find(r => r.id === data.id_creado);
      if(accion!=='listar') $('mensaje').textContent='Operación guardada.';
    } catch(e) { $('mensaje').textContent='No se pudo completar la operación. Verifica la sesión o recarga los datos.'; }
-   finally {ocupado=false;pintar();}
+   finally {ocupado=false;}
+   if (!creado) return pintar();
+   if (!normal(creado.denominacion).includes(normal($('buscar').value))) $('buscar').value = '';
+   seleccionar(creado);
+   const fila = $('grid').querySelector('tbody tr.seleccionada');
+   fila.focus({preventScroll:true});
+   fila.scrollIntoView({block:'center', inline:'nearest'});
  }
  $('buscar').oninput = () => {
    mayusculas($('buscar'));
