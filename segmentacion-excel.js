@@ -104,7 +104,7 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
       }
       validas.push(datos);
       const tr = cuerpo.insertRow();
-      for (const valor of [numero,datos.denominacion,datos.objeto,datos.tipo_procedimiento,moneda.format(datos.cuantia)]) {
+      for (const valor of [validas.length,datos.denominacion,datos.objeto,datos.tipo_procedimiento,moneda.format(datos.cuantia)]) {
         tr.insertCell().textContent = valor;
       }
     });
