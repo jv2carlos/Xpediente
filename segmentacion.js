@@ -44,9 +44,10 @@
    const datos = Object.fromEntries(campos.map(c => [c, form.elements[c].value]));
    const total = totalCentimos - centimos(elegido?.cuantia) + centimos(datos.cuantia);
    const resultado = calcular(datos, total);
-   resultado.porcentaje = resultado.porcentaje.toFixed(4);
    for (const [nombre, valor] of Object.entries(resultado)) form.elements[nombre].value = valor;
+   form.elements.porcentaje.value = Math.round(resultado.porcentaje) + '%';
    pintarResultado(resultado.matriz_segmentacion);
+   return resultado;
  }
  form.elements.cuantia.oninput = recalcularFicha;
  for (const campo of form.querySelectorAll('.datos-celestes select')) campo.onchange = recalcularFicha;
@@ -64,7 +65,7 @@
      })];
      for(const [j,v] of valores.entries()) {
        const celda=fila.insertCell(); const texto=document.createElement('span'); texto.textContent=v??''; celda.append(texto); celda.title=String(v??'');
-       if(j>=1 && j<=4) celda.classList.add('dato');
+       if((j>=1 && j<=4) || (j>=9 && j<=11)) celda.classList.add('dato');
        if(j===0) celda.classList.add('numero');
        if(j===1) celda.classList.add('denominacion');
        if ((j===8 || j===12) && r.matriz_segmentacion) celda.classList.add(clase(r.matriz_segmentacion));
@@ -75,7 +76,7 @@
    $('nuevo').disabled = ocupado || modo === 'agregar';
    $('editar').disabled=$('eliminar').disabled=ocupado || !!modo || !elegido;
    $('guardar').disabled=ocupado || !modo; $('cancelar').hidden=modo !== 'agregar';
-   for (const control of form.querySelectorAll('.datos-adicionales, .datos-principales input, textarea')) control.disabled=ocupado || !modo;
+   for (const control of form.querySelectorAll('.datos-principales input, .datos-principales textarea')) control.disabled=ocupado || !modo;
    form.querySelector('.datos-celestes').disabled = ocupado || modo !== 'editar';
  }
  function seleccionar(r) {
@@ -118,8 +119,9 @@
  form.onsubmit=async e=>{
    e.preventDefault(); if(!modo || !form.reportValidity()) return;
    if(!await preguntarRegistro('¿Está seguro de guardar la segmentación?')) return;
-   recalcularFicha();
+   const resultado = recalcularFicha();
    const datos=Object.fromEntries(campos.map(c=>[c,form.elements[c].value.trim() || null]));
+   datos.porcentaje = resultado.porcentaje.toFixed(4);
    await operar(modo,datos);
  };
  $('eliminar').onclick=async()=>{
