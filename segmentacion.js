@@ -71,9 +71,10 @@
      }
      fila.tabIndex=0; fila.onclick=()=>seleccionar(r); fila.onkeydown=e=>{if(e.key==='Enter') seleccionar(r);};
    }
-   $('nuevo').disabled=ocupado || !!modo;
+   $('nuevo').textContent = modo === 'editar' ? 'Cancelar' : 'Nuevo';
+   $('nuevo').disabled = ocupado || modo === 'agregar';
    $('editar').disabled=$('eliminar').disabled=ocupado || !!modo || !elegido;
-   $('guardar').disabled=ocupado || !modo; $('cancelar').hidden=!modo;
+   $('guardar').disabled=ocupado || !modo; $('cancelar').hidden=modo !== 'agregar';
    for (const control of form.querySelectorAll('.datos-adicionales, .datos-principales input, textarea')) control.disabled=ocupado || !modo;
    form.querySelector('.datos-celestes').disabled = ocupado || modo !== 'editar';
  }
@@ -104,9 +105,16 @@
    finally {ocupado=false;pintar();}
  }
  $('buscar').oninput=pintar;
- $('nuevo').onclick=()=>{modo='agregar';elegido=null;form.reset();pintar();form.elements.denominacion.focus();};
+ function cancelar() {
+   modo = '';
+   seleccionar(elegido);
+ }
+ $('nuevo').onclick=()=>{
+   if (modo === 'editar') return cancelar();
+   modo='agregar';elegido=null;form.reset();pintar();form.elements.denominacion.focus();
+ };
  $('editar').onclick=()=>{if(!elegido)return;modo='editar';recalcularFicha();pintar();form.elements.denominacion.focus();};
- $('cancelar').onclick=()=>{modo='';seleccionar(elegido);};
+ $('cancelar').onclick=cancelar;
  form.onsubmit=async e=>{
    e.preventDefault(); if(!modo || !form.reportValidity()) return;
    if(!await preguntarRegistro('¿Está seguro de guardar la segmentación?')) return;

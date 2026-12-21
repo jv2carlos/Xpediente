@@ -1,4 +1,13 @@
-*{box-sizing:border-box}body{margin:0;background:#000;color:white;font:14px Arial,sans-serif}main{padding:3px;max-width:2000px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;background:#920000;padding:8px 14px;border:1px solid white}h1{font-size:clamp(16px,1.5vw,23px);margin:0;text-align:center;flex:1}h2{font-size:13px;margin:0 0 7px;text-transform:uppercase}a,button{font:inherit;cursor:pointer}a{color:white}button,a{border-radius:5px;padding:8px 14px}button{border:1px solid #333;color:white;background:#1886b8}button:disabled{opacity:.5;cursor:default}input,select,textarea{font:inherit;padding:5px;border:1px solid #78848d;background:white;color:#111;min-width:0}.tabla{overflow:auto}#grid{width:100%;min-width:1350px;border-collapse:collapse;table-layout:fixed;font:8pt "Arial Narrow",Arial,sans-serif}#grid th,#grid td{border:1px solid #070707;padding:5px;text-align:center;overflow-wrap:anywhere}#grid th{background:#082765;color:white;border-color:#a4bdd7}#grid th:nth-child(2){width:28%}#grid td{background:#f5f5f5;color:#111}#grid td.dato{background:#86d8f0}#grid td.denominacion{text-align:left}#grid td.numero{background:#082765;color:white}#grid tr.seleccionada td{outline:2px solid #ed8e00;outline-offset:-2px}#grid tbody tr{cursor:pointer}#grid td.rutinario{background:#082765;color:white}#grid td.operacional{background:#ffc400}#grid td.critico{background:#00ade7}#grid td.estrategico{background:#ef0000}#editor{background:#faedcb;color:#17202b;border:2px solid #193966;border-radius:12px;padding:10px;margin-top:10px}fieldset{border:0;margin:0;padding:0}legend{font-weight:bold}.edicion{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:8px}.edicion label{display:grid;gap:3px;font-size:12px}.den{grid-column:span 2}textarea{min-height:52px;resize:vertical}.acciones{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}#nuevo{background:#65a332}#guardar{background:#00a8da}#editar{background:#cf9800}#eliminar{background:#c40000}#imprimir{background:#343434}[hidden]{display:none!important}@media(max-width:700px){.edicion{grid-template-columns:repeat(2,1fr)}}@media print{body{background:white;color:black}header a,.buscar,#editor,#mensaje{display:none}main{padding:0}.tabla{overflow:visible}#grid{min-width:0}*{print-color-adjust:exact}@page{size:A4 landscape;margin:6mm}}
+*{box-sizing:border-box}body{margin:0;background:#000;color:white;font:14px Arial,sans-serif}main{padding:3px;max-width:2000px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;background:#920000;padding:8px 14px;border:1px solid white}h1{font-size:clamp(16px,1.5vw,23px);margin:0;text-align:center;flex:1}h2{font-size:13px;margin:0 0 7px;text-transform:uppercase}a,button{font:inherit;cursor:pointer}a{color:white}button,a{border-radius:5px;padding:8px 14px}button{border:1px solid #333;color:white;background:#1886b8}button:disabled{opacity:.5;cursor:default}input,select,textarea{font:inherit;padding:5px;border:1px solid #78848d;background:white;color:#111;min-width:0}.tabla{overflow:auto}#grid{width:100%;min-width:1350px;border-collapse:collapse;table-layout:fixed;font:8pt "Arial Narrow",Arial,sans-serif}#grid th,#grid td{border:1px solid #070707;padding:5px;text-align:center;overflow-wrap:anywhere}#grid th{background:#082765;color:white;border-color:#a4bdd7}#grid td{background:#f5f5f5;color:#111}#grid td.dato{background:#86d8f0}#grid td.denominacion{text-align:left}#grid td.numero{background:#082765;color:white}#grid tr.seleccionada td{outline:2px solid #ed8e00;outline-offset:-2px}#grid tbody tr{cursor:pointer}#grid td.rutinario{background:#082765;color:white}#grid td.operacional{background:#ffc400}#grid td.critico{background:#00ade7}#grid td.estrategico{background:#ef0000}#editor{background:#faedcb;color:#17202b;border:2px solid #193966;border-radius:12px;padding:10px;margin-top:10px}fieldset{border:0;margin:0;padding:0}legend{font-weight:bold}.edicion{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:8px}.edicion label{display:grid;gap:3px;font-size:12px}.den{grid-column:span 2}textarea{min-height:52px;resize:vertical}.acciones{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}#nuevo{background:#65a332}#guardar{background:#00a8da}#editar{background:#cf9800}#eliminar{background:#c40000}#imprimir{background:#343434}[hidden]{display:none!important}@media(max-width:700px){.edicion{grid-template-columns:repeat(2,1fr)}}@media print{body{background:white;color:black}header a,.buscar,#editor,#mensaje{display:none}main{padding:0}.tabla{overflow:visible}#grid{min-width:0}*{print-color-adjust:exact}@page{size:A4 landscape;margin:6mm}}
+#grid .col-numero {width:3%}
+#grid .col-denominacion {width:10.75%}
+#grid .col-objeto {width:9%}
+#grid .col-procedimiento {width:12%}
+#grid .col-cuantia {width:8%}
+#grid .col-porcentaje {width:4%}
+#grid .col-tipo, #grid .col-riesgo, #grid .col-disponibilidad {width:7%}
+#grid .col-matriz {width:8%}
+#grid .col-respuesta {width:6%}
 @media screen and (min-width: 1121px) {
   header { display: grid; grid-template-columns: 1fr auto 1fr; }
   header h1 { grid-column: 2; }
@@ -69,7 +78,7 @@
   padding:7px 5px 5px;
   border:1px solid #314356;
   border-radius:18px;
-  background:#fff2cc;
+  background:#fce0ed;
   color:black;
 }
 .datos-principales .den {grid-column:1;grid-row:span 2;margin-right:3px}
@@ -79,7 +88,7 @@
 .datos-principales .acciones {grid-column:2/-1;justify-content:center;align-items:center;gap:5px;margin:0}
 .datos-principales button {height:38px;border:0;border-radius:7px;font:bold 12px Calibri, sans-serif;box-shadow:0 2px 5px #0006}
 .datos-principales button:disabled {opacity:.8}
-.datos-principales #nuevo {background:#70ad47;padding-inline:19px}
+.datos-principales #nuevo {background:#70ad47;width:72px;padding-inline:4px}
 .datos-principales #editar {background:#ffc000;padding-inline:11px}
 .datos-adicionales {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px}
 .datos-adicionales label:last-child {grid-column:span 2}
