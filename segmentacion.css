@@ -1,6 +1,6 @@
 *{box-sizing:border-box}body{margin:0;background:#000;color:white;font:14px Arial,sans-serif}main{padding:3px;max-width:2000px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;background:#920000;padding:8px 14px;border:1px solid white}h1{font-size:clamp(16px,1.5vw,23px);margin:0;text-align:center;flex:1}h2{font-size:13px;margin:0 0 7px;text-transform:uppercase}a,button{font:inherit;cursor:pointer}a{color:white}button,a{border-radius:5px;padding:8px 14px}button{border:1px solid #333;color:white;background:#1886b8}button:disabled{opacity:.5;cursor:default}input,select,textarea{font:inherit;padding:5px;border:1px solid #78848d;background:white;color:#111;min-width:0}.tabla{overflow:auto}#grid{width:100%;border-collapse:collapse;table-layout:fixed;font:8pt "Arial Narrow",Arial,sans-serif}#grid th,#grid td{border:1px solid #070707;padding:5px;text-align:center;overflow-wrap:anywhere}#grid th{background:#082765;color:white;border-color:#a4bdd7}#grid td{background:#f5f5f5;color:#111}#grid td.dato{background:#86d8f0}#grid td.denominacion{text-align:left}#grid td.numero{background:#082765;color:white}#grid tr.seleccionada td{outline:2px solid #ed8e00;outline-offset:-2px}#grid tbody tr{cursor:pointer}#grid td.rutinario{background:#082765;color:white}#grid td.operacional{background:#ffc400}#grid td.critico{background:#00ade7}#grid td.estrategico{background:#ef0000}#editor{background:#faedcb;color:#17202b;border:2px solid #193966;border-radius:12px;padding:10px;margin-top:10px}fieldset{border:0;margin:0;padding:0}legend{font-weight:bold}.edicion{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:8px}.edicion label{display:grid;gap:3px;font-size:12px}.den{grid-column:span 2}textarea{min-height:52px;resize:vertical}.acciones{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}#nuevo{background:#65a332}#guardar{background:#00a8da}#editar{background:#cf9800}#eliminar{background:#c40000}#imprimir{background:#343434}[hidden]{display:none!important}@media(max-width:700px){.edicion{grid-template-columns:repeat(2,1fr)}}@media print{body{background:white;color:black}header a,.buscar,#editor,#mensaje{display:none}main{padding:0}.tabla{overflow:visible}#grid{width:100%;min-width:0}*{print-color-adjust:exact}@page{size:A4 landscape;margin:6mm}}
 @media screen {
-  main {max-width:1516px}
+  main {max-width:1516px;box-shadow:inset 0 0 0 1px #e2f1ff}
   .en-ventana main {zoom:var(--escala,1)}
   .en-ventana header {padding-left:44px}
   #mensaje {margin:2px 0}
@@ -33,6 +33,7 @@
   header div { justify-self: end; }
 }
 .resumen {
+  position:relative;
   display: grid;
   grid-template-columns: 19fr 18fr 40fr 16fr;
   align-items: center;
@@ -70,6 +71,20 @@
 .interaccion td::before { position: absolute; left: 6px; }
 .interaccion span { color: white; text-shadow: 0 1px 2px #333; }
 .interaccion strong { color: #ce0000; }
+#ayuda-mercado {
+  display:none;
+  position:absolute;
+  z-index:5;
+  top:100%;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(836px,98%);
+  box-shadow:0 5px 18px #0009;
+  pointer-events:none;
+}
+@media screen {
+  .interaccion:is(:hover,:focus-visible) + #ayuda-mercado {display:block}
+}
 .montos { align-self: end; margin-bottom: 6px; table-layout: fixed; }
 .montos thead th { background: #c00000; border-color: black; padding: 5px; height: 78px; }
 .montos th:first-child { width: 56%; }
@@ -102,7 +117,7 @@
   grid-template-columns:minmax(0,1fr) 90px 124px 84px;
   gap:6px 2px;
   padding:7px 5px 5px;
-  border:1px solid #314356;
+  border:1px solid #e2f1ff;
   border-radius:18px;
   background:#fff2cc;
   color:black;
@@ -113,11 +128,11 @@
 .datos-principales :is(input,textarea,select) {width:100%;background:white;color:black;opacity:1}
 .datos-principales textarea {text-transform:uppercase}
 .datos-principales [name=cuantia] {text-align:right}
-.datos-principales .acciones {grid-column:2/-1;justify-content:center;align-items:center;gap:5px;margin:0}
-.datos-principales button {height:38px;border:0;border-radius:7px;font:bold 12px Calibri, sans-serif;box-shadow:0 2px 5px #0006}
+.datos-principales .acciones {grid-column:2/-1;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:6px;margin:0}
+.datos-principales button {height:38px;padding:0;border:0;border-radius:7px;font:bold 12px Calibri, sans-serif;box-shadow:0 2px 5px #0006}
 .datos-principales button:disabled {opacity:.8}
-.datos-principales #nuevo {background:#70ad47;width:72px;padding-inline:4px}
-.datos-principales #editar {background:#ffc000;padding-inline:8px}
+.datos-principales #nuevo {background:#70ad47}
+.datos-principales #editar {background:#ffc000}
 .datos-principales label {display:grid;gap:4px;font-size:12px;align-content:start}
 .datos-adicionales {display:contents}
 .datos-adicionales :is(input,textarea), .datos-celestes select {

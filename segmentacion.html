@@ -1,6 +1,6 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=12">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Segmentación · Xped-X</title><link rel="stylesheet" href="./segmentacion.css?v=14">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
-<script defer src="./conexion.js"></script><script defer src="./confirmar-guardado.js"></script><script defer src="./segmentacion.js?v=12"></script></head>
+<script defer src="./conexion.js"></script><script defer src="./confirmar-guardado.js"></script><script defer src="./segmentacion.js?v=13"></script></head>
 <body><main><header><h1>MATRIZ DE SEGMENTACIÓN DE BIENES Y SERVICIOS</h1><div><a id="acceso-segmentacion" href="./bienvenida.html?destino=segmentacion" hidden>Iniciar sesión</a> <a href="./index.html">Inicio</a></div></header>
 <div class="resumen">
   <table class="clasificacion" aria-label="Clasificación por cuantía y riesgo">
@@ -20,7 +20,7 @@
     </tbody>
     <tfoot><tr><td></td><th class="bajo">Bajo riesgo</th><th class="alto">Alto riesgo</th></tr></tfoot>
   </table>
-  <table class="interaccion" aria-label="Interacción con el mercado">
+  <table class="interaccion" aria-label="Interacción con el mercado" tabindex="0" aria-describedby="ayuda-mercado">
     <tbody>
       <tr><th class="rutinario">Indagación básica al mercado.</th><td>Mínimo 01 fuente</td></tr>
       <tr><th class="operacional">Indagación avanzada al mercado.</th><td>Utiliza ≥ 02 fuentes</td></tr>
@@ -30,6 +30,7 @@
         <td>02 a más herramientas de la misma o distinta clasif.</td></tr>
     </tbody>
   </table>
+  <img id="ayuda-mercado" src="./interaccion-mercado.png" alt="Herramientas de consulta al mercado. Consulta escrita para recibir información de proveedores. Reuniones de uno a muchos para comunicar aspectos clave o de uno a uno para obtener información detallada.">
   <table class="montos">
     <thead><tr><th>Monto total de la contratación de los bienes y servicios según PAC del CMN</th>
       <th>10% (Art. 125.2 del Reglamento)</th></tr></thead>

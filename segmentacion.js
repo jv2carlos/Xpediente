@@ -33,10 +33,13 @@
    cuantia.setCustomValidity(valida ? '' : 'Ingrese la cuantía, por ejemplo 66,000.00.');
    return valida;
  }
+ function mayusculas(campo) {
+   const {selectionStart, selectionEnd} = campo;
+   campo.value = campo.value.toLocaleUpperCase('es-PE');
+   campo.setSelectionRange(selectionStart, selectionEnd);
+ }
  denominacion.oninput = () => {
-   const {selectionStart, selectionEnd} = denominacion;
-   denominacion.value = denominacion.value.toLocaleUpperCase('es-PE');
-   denominacion.setSelectionRange(selectionStart, selectionEnd);
+   mayusculas(denominacion);
    denominacion.setCustomValidity(denominacion.value.trim() ? '' : 'Ingrese la denominación.');
  };
  cuantia.onfocus = () => {
@@ -52,7 +55,7 @@
    cuantia.focus();
    cuantia.reportValidity();
  }
- for (const campo of form.querySelectorAll('select')) {
+ for (const campo of form.querySelectorAll('.datos-celestes select')) {
    campo.onpointerdown = exigirCuantia;
    campo.onmousedown = exigirCuantia;
    campo.onkeydown = evento => {
@@ -184,7 +187,10 @@
    } catch(e) { $('mensaje').textContent='No se pudo completar la operación. Verifica la sesión o recarga los datos.'; }
    finally {ocupado=false;pintar();}
  }
- $('buscar').oninput=pintar;
+ $('buscar').oninput = () => {
+   mayusculas($('buscar'));
+   pintar();
+ };
  function cancelar() {
    modo = '';
    seleccionar(elegido);
