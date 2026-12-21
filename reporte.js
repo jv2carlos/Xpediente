@@ -40,7 +40,7 @@
     }
     const cab1=grupos.map(([t,n])=>'<th colspan="'+n+'" style="background:#1252a0;color:white;font-weight:700">'+t+'</th>').join('');
     const estilosCabecera=grupos.flatMap(([,n,color])=>{
-      const azul=['#ffcc48','#ffd46a','#dfb3dc','#dda3ce'].includes(color);
+      const azul=['#ffcc48','#dfb3dc','#dda3ce'].includes(color);
       return Array(n).fill(azul ? 'background:#1252a0;color:white' : 'background:'+color);
     });
     const cab2=titulos.map((t,i)=>'<th style="'+estilosCabecera[i]+'">'+t+'</th>').join('');
