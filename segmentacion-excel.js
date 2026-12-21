@@ -22,38 +22,20 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
     try {
       const libro = new ExcelJS.Workbook();
       const hoja = libro.addWorksheet('Segmentación', {views:[{state:'frozen', ySplit:1}]});
-      const listas = libro.addWorksheet('Catálogos');
-      const {objetos, tipos} = obtenerCatalogos();
       hoja.addRow(columnas);
-      listas.addRow(columnas.slice(1,3));
-      for (const pagina of [hoja,listas]) {
-        const titulo = pagina.getRow(1);
-        titulo.height = 26;
-        titulo.eachCell(celda => {
-          celda.font = {bold:true,color:{argb:'FFFFFFFF'}};
-          celda.fill = {type:'pattern',pattern:'solid',fgColor:{argb:'FF082765'}};
-          celda.alignment = {vertical:'middle',horizontal:'center'};
-        });
-      }
+      const titulo = hoja.getRow(1);
+      titulo.height = 26;
+      titulo.eachCell(celda => {
+        celda.font = {bold:true,color:{argb:'FFFFFFFF'}};
+        celda.fill = {type:'pattern',pattern:'solid',fgColor:{argb:'FF082765'}};
+        celda.alignment = {vertical:'middle',horizontal:'center'};
+      });
       [70,32,52,22].forEach((ancho,i) => hoja.getColumn(i+1).width = ancho);
       hoja.getColumn(4).numFmt = '#,##0.00';
       hoja.dataValidations.add('D2:D' + (limite+1), {
         type:'decimal',operator:'greaterThanOrEqual',formulae:[0],showErrorMessage:true,
         error:'Ingrese una cuantía numérica igual o mayor que cero.'
       });
-      for (const [indice, valores] of [objetos,tipos].entries()) {
-        const opciones = [...new Set(valores.filter(Boolean))];
-        if (!opciones.length) throw new Error('Catálogo vacío');
-        listas.getColumn(indice+1).width = indice ? 60 : 35;
-        opciones.forEach((valor,i) => listas.getCell(i+2,indice+1).value = valor);
-        const letra = indice ? 'B' : 'A';
-        const nombre = indice ? 'Procedimientos' : 'Objetos';
-        libro.definedNames.add("'Catálogos'!$" + letra + '$2:$' + letra + '$' + (opciones.length+1),nombre);
-        const destino = indice ? 'C' : 'B';
-        hoja.dataValidations.add(destino+'2:'+destino+(limite+1), {
-          type:'list',formulae:[nombre],showErrorMessage:true,error:'Seleccione una opción del catálogo.'
-        });
-      }
       const contenido = await libro.xlsx.writeBuffer();
       const enlace = document.createElement('a');
       enlace.href = URL.createObjectURL(new Blob([contenido], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -61,7 +43,7 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
       enlace.click();
       setTimeout(() => URL.revokeObjectURL(enlace.href), 30000);
     } catch {
-      porId('mensaje').textContent = 'No se pudo generar el formato. Verifique los catálogos de la entidad.';
+      porId('mensaje').textContent = 'No se pudo generar el formato Excel.';
     }
   };
 
@@ -93,8 +75,8 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
       const fallos = [];
       if (celdas.some(c => c.formula || c.value instanceof Date)) fallos.push('use valores sin fórmulas ni fechas');
       if (!nombre) fallos.push('falta denominación');
-      if (!datos.objeto) fallos.push('revise el objeto en Catálogos');
-      if (!datos.tipo_procedimiento) fallos.push('revise el tipo de procedimiento en Catálogos');
+      if (!datos.objeto) fallos.push('revise el objeto en Segmentación');
+      if (!datos.tipo_procedimiento) fallos.push('revise el tipo de procedimiento en Segmentación');
       if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(monto) || datos.cuantia.split('.')[0].length > 16) {
         fallos.push('cuantía inválida, por ejemplo 12500.50');
       }
