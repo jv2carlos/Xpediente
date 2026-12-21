@@ -14,7 +14,11 @@
     };
   });
   acceso.onclose = () => {
-    if (!acceso.open) marco.removeAttribute('src');
+    if (acceso.open) return;
+    marco.removeAttribute('src');
+    acceso.classList.remove('segmentacion');
+    acceso.setAttribute('aria-label','Bienvenido');
+    marco.title = 'Bienvenida y acceso de usuarios';
   };
   window.addEventListener('pagehide', () => acceso.close());
   document.getElementById('inicio-salir').onclick=async()=>{
@@ -27,6 +31,14 @@
   db.rpc('panel_procedimientos',{token}).then(({data,error})=>{
     if(error || !data) {sessionStorage.removeItem('xped-perfil');location.replace('./index.html');return;}
     document.getElementById('inicio-usuario').textContent=[data.nombre,data.iniciales,data.entidad].filter(Boolean).join(' · ');
+    if (location.hash === '#segmentacion') {
+      history.replaceState(null, '', location.pathname + location.search);
+      acceso.classList.add('segmentacion');
+      acceso.setAttribute('aria-label','Segmentación');
+      marco.title = 'Matriz de segmentación de bienes y servicios';
+      marco.src = './segmentacion.html?v=' + Date.now();
+      acceso.showModal();
+    }
     if (location.hash === '#documentos') {
       document.getElementById('fases').hidden = true;
       document.getElementById('documentos').hidden = false;

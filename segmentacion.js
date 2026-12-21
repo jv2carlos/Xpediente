@@ -3,6 +3,20 @@
  const campos=['denominacion','objeto','tipo_procedimiento','cuantia','porcentaje','tipo_cuantia','nivel_riesgo','matriz_segmentacion','desierto','promedio_postores','disponibilidad','tipo_interaccion'];
  const form=$('editor'), moneda=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
  let registros=[], visible=[], elegido=null, modo='', ocupado=false;
+ const ventana = window.frameElement?.closest('#acceso-modal');
+ if (ventana) {
+   document.body.classList.add('en-ventana');
+   const ajustar = () => {
+     const escala = Math.max(0.75, Math.min(1, innerWidth / 1516, innerHeight / 666));
+     document.body.style.setProperty('--escala', escala);
+   };
+   ajustar();
+   window.addEventListener('resize', ajustar);
+   document.querySelector('header a[href="./index.html"]').onclick = evento => {
+     evento.preventDefault();
+     ventana.close();
+   };
+ }
  const normal=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const clase=v=>({'rutinario':'rutinario','operacional':'operacional','critico':'critico','estrategico':'estrategico'})[normal(v)] || '';
  const interacciones = {
@@ -15,7 +29,7 @@
  const sinSeparadores = valor => String(valor ?? '').replaceAll(',', '').trim();
  const centimos = valor => Math.round(Number(sinSeparadores(valor)) * 100);
  function validarCuantia() {
-   const valida = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(cuantia.value.trim());
+   const valida = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?$/.test(cuantia.value.trim());
    cuantia.setCustomValidity(valida ? '' : 'Ingrese la cuantía, por ejemplo 66,000.00.');
    return valida;
  }
@@ -80,14 +94,21 @@
    limpiarValidacion();
    pintarResultado('');
  });
+ function mostrarTotales(total) {
+   $('total').textContent = moneda.format(total / 100);
+   $('umbral').textContent = moneda.format(total / 1000);
+ }
  function recalcularFicha() {
+   const base = totalCentimos - centimos(elegido?.cuantia);
    if (!validarCuantia()) {
+     mostrarTotales(base);
      for (const campo of form.querySelectorAll('.datos-adicionales [readonly]')) campo.value = '';
      pintarResultado('');
      return;
    }
    const datos = Object.fromEntries(campos.map(c => [c, form.elements[c].value]));
-   const total = totalCentimos - centimos(elegido?.cuantia) + centimos(datos.cuantia);
+   const total = base + centimos(datos.cuantia);
+   mostrarTotales(total);
    const resultado = calcular(datos, total);
    for (const [nombre, valor] of Object.entries(resultado)) form.elements[nombre].value = valor;
    form.elements.porcentaje.value = Math.round(resultado.porcentaje) + '%';
@@ -97,9 +118,10 @@
  form.elements.cuantia.oninput = recalcularFicha;
  for (const campo of form.querySelectorAll('.datos-celestes select')) campo.onchange = recalcularFicha;
  function pintar() {
-   const filtro=normal($('buscar').value), total=totalCentimos / 100;
+   const filtro=normal($('buscar').value);
    visible=registros.filter(r=>normal(r.denominacion).includes(filtro));
-   $('total').textContent=moneda.format(total); $('umbral').textContent=moneda.format(total*.1);
+   if (modo) recalcularFicha();
+   else mostrarTotales(totalCentimos);
    const cuerpo=$('grid').tBodies[0]; cuerpo.replaceChildren();
    for(const [i,r] of visible.entries()) {
      const fila=cuerpo.insertRow(); fila.classList.toggle('seleccionada',elegido?.id===r.id);
@@ -175,7 +197,7 @@
  $('editar').onclick=()=>{
    if (modo === 'agregar') return cancelar();
    if (!elegido) return;
-   modo='editar';recalcularFicha();pintar();denominacion.focus();
+   modo='editar';pintar();denominacion.focus();
  };
  form.onsubmit=async e=>{
    e.preventDefault();

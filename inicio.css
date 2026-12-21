@@ -10,6 +10,8 @@
   box-shadow: 0 12px 45px #0008;
 }
 #acceso-modal::backdrop { background: #08091099; }
+#acceso-modal.segmentacion { width: 1516px; background: black; }
+#acceso-modal.segmentacion iframe { height: min(666px, 94dvh); aspect-ratio: auto; }
 #acceso-modal iframe { display: block; width: 100%; aspect-ratio: 1671 / 941; border: 0; }
 #acceso-modal button {
   position: absolute;

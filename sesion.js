@@ -31,10 +31,10 @@ async function iniciar() {
   const navegador = compacto ? window.parent : window;
   if (compacto) document.body.classList.add('acceso-compacto');
   function paginaPrincipal() {
-    const pagina = seccion === 'procedimientos' ? 'principal' : seccion === 'segmentacion' ? 'segmentacion' : 'index';
+    const pagina = seccion === 'procedimientos' ? 'principal' : 'index';
     const url = new URL('./' + pagina + '.html', location.href);
     url.searchParams.set('v', Date.now());
-    if (seccion === 'documentos') url.hash = 'documentos';
+    if (seccion === 'documentos' || seccion === 'segmentacion') url.hash = seccion;
     return url.href;
   }
   const retorno = new URLSearchParams(location.hash.slice(1));
