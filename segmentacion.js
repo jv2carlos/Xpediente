@@ -34,12 +34,19 @@
      tipo_interaccion: interacciones[matriz]
    };
  }
+ function pintarResultado(matriz) {
+   const color = clase(matriz);
+   form.elements.matriz_segmentacion.className = color;
+   form.elements.tipo_interaccion.className = color;
+ }
+ form.addEventListener('reset', () => pintarResultado(''));
  function recalcularFicha() {
    const datos = Object.fromEntries(campos.map(c => [c, form.elements[c].value]));
    const total = totalCentimos - centimos(elegido?.cuantia) + centimos(datos.cuantia);
    const resultado = calcular(datos, total);
    resultado.porcentaje = resultado.porcentaje.toFixed(4);
    for (const [nombre, valor] of Object.entries(resultado)) form.elements[nombre].value = valor;
+   pintarResultado(resultado.matriz_segmentacion);
  }
  form.elements.cuantia.oninput = recalcularFicha;
  for (const campo of form.querySelectorAll('.datos-celestes select')) campo.onchange = recalcularFicha;
@@ -79,6 +86,7 @@
      campo.value=valor;
    }
    if (r) recalcularFicha();
+   else pintarResultado('');
    pintar();
  }
  async function operar(accion='listar',datos={}) {

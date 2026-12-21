@@ -19,10 +19,11 @@
 .resumen :is(th,td) { border: 1px solid #222; padding: 2px 3px; }
 .resumen thead th { color: white; background: #920000; border-color: white; }
 .resumen td { background: white; }
-.resumen .rutinario { background: #002060; color: white; }
-.resumen .operacional { background: #ffc000; }
-.resumen .critico { background: #00b0f0; }
-.resumen .estrategico { background: red; }
+:is(.resumen,.datos-adicionales) .rutinario { background: #002060; color: white; }
+:is(.resumen,.datos-adicionales) .operacional { background: #ffc000; }
+:is(.resumen,.datos-adicionales) .critico { background: #00b0f0; }
+:is(.resumen,.datos-adicionales) .estrategico { background: red; }
+.datos-adicionales input { opacity: 1; -webkit-text-fill-color: currentColor; }
 .clasificacion { table-layout: fixed; }
 .clasificacion tbody { text-transform: none; font: 13px Arial, sans-serif; }
 .clasificacion td { height: 26px; }
