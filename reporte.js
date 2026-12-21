@@ -38,8 +38,9 @@
       const ccp=limpiar(linea[5]);
       if(ccp) repeticiones.set(ccp,(repeticiones.get(ccp) || 0)+1);
     }
-    const cab1=grupos.map(([t,n,color])=>'<th colspan="'+n+'" style="background:'+color+'">'+t+'</th>').join('');
-    const cab2=titulos.map(t=>'<th>'+t+'</th>').join('');
+    const cab1=grupos.map(([t,n])=>'<th colspan="'+n+'" style="background:#1252a0;color:white;font-weight:700">'+t+'</th>').join('');
+    const colores=grupos.flatMap(([,n,color])=>Array(n).fill(color));
+    const cab2=titulos.map((t,i)=>'<th style="background:'+colores[i]+'">'+t+'</th>').join('');
     const cuerpo=visibles.map(r=>{
       const lineas=filas(r);
       return lineas.map((linea,k)=>'<tr>'+linea.map((v,i)=>{
@@ -51,7 +52,7 @@
       const base=n*100/totalAnchos+'%';
       const ancho=base;
       return '<col style="width:'+ancho+'">';
-    }).join('')+'</colgroup><thead><tr>'+cab1+'</tr><tr style="background:#e6eff5">'+cab2+'</tr></thead><tbody>'+cuerpo+'</tbody></table>';
+    }).join('')+'</colgroup><thead><tr>'+cab1+'</tr><tr>'+cab2+'</tr></thead><tbody>'+cuerpo+'</tbody></table>';
   }
   function filtrar() {
     const campo=$('rep-opciones').querySelector(':checked').value, texto=limpiar($('rep-buscar').value);
