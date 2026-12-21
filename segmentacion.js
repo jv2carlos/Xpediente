@@ -25,7 +25,7 @@
    $('nuevo').disabled=ocupado || !!modo;
    $('editar').disabled=$('eliminar').disabled=ocupado || !!modo || !elegido;
    $('guardar').disabled=ocupado || !modo; $('cancelar').hidden=!modo;
-   $('campos').disabled=ocupado || !modo;
+   for (const control of form.querySelectorAll('fieldset, .datos-principales input, textarea')) control.disabled=ocupado || !modo;
  }
  function seleccionar(r) {
    if(modo || ocupado) return;

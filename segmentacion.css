@@ -57,11 +57,32 @@
   .resumen { grid-template-columns: 1fr; }
   .buscar { flex-wrap: wrap; gap: 5px; margin: 6px 0; }
 }
-#editor {background:#080808;border:0;padding:5px 0;color:white}
-.editor-matriz {display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,1.2fr);gap:4px;align-items:stretch}
-.datos-rosados,.datos-celestes {border:1px solid #314356;border-radius:10px;padding:8px;color:#142132}
-.datos-rosados {background:#f0c8df;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.datos-rosados .den {grid-column:1 / -1}
+#editor {background:black;border:0;padding:3px 0;color:white;margin:0}
+.editor-matriz {display:grid;grid-template-columns: minmax(0,770px) minmax(0,1fr);gap:6px;align-items:start}
+.editor-matriz select {width:100%}
+.editor-matriz fieldset,.editor-matriz label {min-width:0}
+.datos-principales {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 90px 124px 84px;
+  gap:6px 2px;
+  padding:7px 5px 5px;
+  border:1px solid #314356;
+  border-radius:18px;
+  background:#fff2cc;
+  color:black;
+}
+.datos-principales .den {grid-column:1;grid-row:span 2;margin-right:3px}
+.datos-principales textarea {height:77px;border:1px solid #2355bb;border-radius:14px;resize:none}
+.datos-principales input {height:25px;border:1px solid black}
+.datos-principales :is(input,textarea) {width:100%;background:white;color:black;opacity:1}
+.datos-principales .acciones {grid-column:2/-1;justify-content:center;align-items:center;gap:5px;margin:0}
+.datos-principales button {height:38px;border:0;border-radius:7px;font:bold 12px Calibri, sans-serif;box-shadow:0 2px 5px #0006}
+.datos-principales button:disabled {opacity:.8}
+.datos-principales #nuevo {background:#70ad47;padding-inline:19px}
+.datos-principales #editar {background:#ffc000;padding-inline:11px}
+.datos-adicionales {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px}
+.datos-adicionales label:last-child {grid-column:span 2}
+.datos-celestes {grid-column:1/-1;border:1px solid #314356;border-radius:10px;padding:8px;color:#142132}
 .datos-celestes {background:#86d8f0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}
 .editor-matriz label {display:grid;gap:4px;font-size:12px;align-content:start}
 .datos-celestes label {border:1px solid #39778e;padding:5px;text-align:center}
@@ -70,7 +91,16 @@
 #grid thead {position:sticky;top:0;z-index:2}
 #grid tbody td {height:48px;max-height:48px;padding:3px;line-height:14px;overflow:hidden}
 #grid td.denominacion {font-size:10px;overflow-wrap:anywhere}
-@media(max-width:900px){.editor-matriz{grid-template-columns:1fr}.datos-rosados{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1200px){
+  .editor-matriz {grid-template-columns:1fr}
+  .datos-principales {width:min(100%,770px)}
+}
+@media(max-width:630px){
+  .datos-principales {grid-template-columns:1fr 1.4fr 1fr}
+  .datos-principales .den,.datos-principales .acciones {grid-column:1/-1;grid-row:auto}
+  .datos-adicionales {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .datos-celestes {grid-template-columns:1fr}
+}
 @media print{.tabla{max-height:none;overflow:visible}#grid thead{position:static}}
 
 #grid td > span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:42px}
