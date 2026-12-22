@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="./confirmar-guardado.css">
   <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js"></script>
-  <script defer src="./usuarios.js?v=70"></script>
+  <script defer src="./fechas-formato.js?v=1"></script>
+  <script defer src="./usuarios.js?v=71"></script>
 </head>
 <body>
   <main class="ventana usuarios-gestion">
@@ -23,7 +24,7 @@
           <select id="filtro"></select>
           <div class="grid-usuarios">
             <table>
-              <thead><tr><th scope="col">DNI</th><th scope="col">Nombre de usuario</th><th scope="col">Iniciales</th><th scope="col">Tipo de usuario</th></tr></thead>
+              <thead><tr><th scope="col">DNI</th><th scope="col">Nombre de usuario</th><th scope="col">Iniciales</th><th scope="col">Tipo de usuario</th><th scope="col">Caduca</th></tr></thead>
               <tbody id="usuarios-filas"></tbody>
             </table>
           </div>
@@ -39,6 +40,7 @@
             <div><label for="usuario-dni">DNI</label><input id="usuario-dni" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" required></div>
             <div><label for="usuario-nombre">Nombre de usuario</label><input id="usuario-nombre" maxlength="255" required></div>
             <div><label for="usuario-iniciales">Iniciales</label><input id="usuario-iniciales" maxlength="4" required></div>
+            <div><label for="usuario-caduca">Fecha de caducidad</label><input id="usuario-caduca" type="date" aria-describedby="ayuda-caduca"><small id="ayuda-caduca">Último día de acceso. En blanco, sin vencimiento.</small></div>
             <div><label for="usuario-clave">Contraseña</label><input id="usuario-clave" type="password" autocomplete="new-password" aria-describedby="ayuda-clave"><small id="ayuda-clave">Deje el campo vacío para conservar la clave actual.</small></div>
           </div>
           <div class="acciones acciones-usuarios">

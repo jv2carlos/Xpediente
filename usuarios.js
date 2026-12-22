@@ -10,7 +10,8 @@ const mensaje = qs('usuarios-mensaje');
 const dni = qs('usuario-dni');
 const nombre = qs('usuario-nombre');
 const iniciales = qs('usuario-iniciales');
-const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc,TipoUser';
+const caduca = qs('usuario-caduca');
+const campos = 'id,nro_dni,nombre_usuario,iniciales,ruc,TipoUser,FechaCaduca';
 const tokenAlta = null;
 let altaLimitada = false;
 let actual = null;
@@ -21,7 +22,7 @@ let revision = 0;
 
 function controles() {
   const bloqueado = ocupado || modo === 'consulta';
-  for (const campo of [dni,nombre,iniciales,entidad,tipoUsuario]) campo.disabled = bloqueado;
+  for (const campo of [dni,nombre,iniciales,entidad,tipoUsuario,caduca]) campo.disabled = bloqueado;
   qs('usuario-clave').disabled = bloqueado || (altaLimitada && modo === 'editar');
   qs('guardar-usuario').disabled = ocupado || modo !== 'nuevo';
   qs('actualizar-usuario').textContent = modo === 'editar' ? 'Actualizar' : 'Editar';
@@ -43,6 +44,7 @@ function seleccionar(usuario, nuevoModo = 'consulta') {
   nombre.value = usuario?.nombre_usuario ?? '';
   iniciales.value = usuario?.iniciales ?? '';
   entidad.value = usuario?.ruc ?? (nuevoModo === 'nuevo' ? filtro.value : '');
+  caduca.value = usuario?.FechaCaduca ?? '';
   tipoUsuario.value = usuario?.TipoUser ?? 'User';
   controles();
 }
@@ -104,6 +106,7 @@ async function listarUsuarios() {
     fila.insertCell().append(boton);
     fila.insertCell().textContent = usuario.iniciales ?? '';
     fila.insertCell().textContent = usuario.TipoUser ?? 'User';
+    fila.insertCell().textContent = fechaCorta(usuario.FechaCaduca) || '—';
   }
   qs('total-usuarios').textContent = usuarios.length + (usuarios.length === 1 ? ' usuario' : ' usuarios');
   controles();
@@ -113,7 +116,7 @@ async function modificar(eliminar = false) {
   if (ocupado || !autorizado) return;
   if (eliminar && (!actual || modo !== 'consulta')) return;
   if (!eliminar && modo === 'consulta') return;
-  const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim().toLocaleUpperCase('es'), iniciales:iniciales.value.trim().toLocaleUpperCase('es'), ruc:entidad.value, TipoUser:tipoUsuario.value};
+  const datos = {nro_dni:dni.value, nombre_usuario:nombre.value.trim().toLocaleUpperCase('es'), iniciales:iniciales.value.trim().toLocaleUpperCase('es'), ruc:entidad.value, TipoUser:tipoUsuario.value, FechaCaduca:caduca.value || null};
   if (!eliminar && (!form.reportValidity() || !datos.nombre_usuario || !datos.iniciales)) {
     mensaje.textContent = 'Complete los campos del usuario.';
     return;
@@ -142,8 +145,8 @@ async function modificar(eliminar = false) {
       return;
     }
     if (!actual && !eliminar) {
-      const {error}=await cliente.rpc('registrar_usuario_con_tipo',{
-        tipo_usuario:datos.TipoUser, documento:datos.nro_dni, nombre:datos.nombre_usuario,
+      const {error}=await cliente.rpc('registrar_usuario_con_caducidad',{
+        caducidad:datos.FechaCaduca, tipo_usuario:datos.TipoUser, documento:datos.nro_dni, nombre:datos.nombre_usuario,
         inicial:datos.iniciales, entidad:datos.ruc, clave
       });
       if (error) throw error;

@@ -240,8 +240,20 @@ async function iniciar() {
 
   const cambio = get('cambio-inicial');
   const formCambio = get('form-cambio');
+  function avisarCaducidad(error) {
+    if (error?.message !== 'USUARIO_CADUCADO') return false;
+    if (cambio.open) cambio.close();
+    const aviso = 'Su acceso ha caducado. Comuníquese con el administrador para renovar su acceso.';
+    estado.textContent = aviso;
+    window.alert(aviso);
+    return true;
+  }
   let pendiente = null;
-  const abrirPrincipal = token => {
+  const abrirPrincipal = ({token, dias, fecha}) => {
+    if ([0, 1, 2].includes(dias)) {
+      const plazo = ['hoy', 'mañana', 'en 2 días'][dias];
+      window.alert('Su acceso caduca ' + plazo + ' (' + fechaCorta(fecha) + '). Comuníquese con el administrador para renovarlo.');
+    }
     sessionStorage.setItem('xped-perfil', token);
     volverABienvenida();
     navegador.location.assign(paginaPrincipal());
@@ -260,8 +272,9 @@ async function iniciar() {
     if (nueva !== get('repetir-clave').value) { aviso.textContent = 'Las claves no coinciden.'; return; }
     guardar.disabled = get('cancelar-cambio').disabled = true;
     try {
-      const {data,error} = await cliente.rpc('cambiar_clave_inicial',{...pendiente,nueva});
-      if (error || !data || data === 'CAMBIO_REQUERIDO') throw new Error();
+      const {data,error} = await cliente.rpc('ingreso_con_vigencia',{...pendiente,nueva});
+      if (avisarCaducidad(error)) return;
+      if (error || !data?.token || data.token === 'CAMBIO_REQUERIDO') throw new Error();
       cambio.close();
       abrirPrincipal(data);
     } catch {
@@ -280,10 +293,12 @@ async function iniciar() {
         estado.textContent = 'Seleccione su nombre en la tabla.';
         return;
       }
-      const {data:token,error} = await cliente.rpc('abrir_sesion_directorio', {
+      const {data,error} = await cliente.rpc('ingreso_con_vigencia', {
         entidad:ruc, perfil:Number(filaActiva.dataset.perfil), clave:clave.value
       });
+      if (avisarCaducidad(error)) return;
       if (error) throw error;
+      const token = data?.token;
       if (!token) {
         estado.textContent = 'Revise su clave. Después de cinco intentos, espere 15 minutos.';
         return;
@@ -296,7 +311,7 @@ async function iniciar() {
         get('nueva-clave').focus();
         return;
       }
-      abrirPrincipal(token);
+      abrirPrincipal(data);
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
