@@ -17,6 +17,7 @@
     $('ht-acceso').hidden = false;
     $('ht-acceso').reset();
     $('ht-archivo').value = '';
+    $('ht-respaldo').value = '';
     if (pregunta.open) pregunta.close();
   }
   async function ejecutar(operacion) {
@@ -30,6 +31,12 @@
       } else if (error.message === 'DATOS_CAMBIARON') {
         copia = null;
         mensaje('Los datos cambiaron. Descargue un respaldo actualizado antes de continuar.');
+      } else if (error.message === 'DESTINO_OCUPADO') {
+        mensaje('Restauración cancelada. La base ya contiene datos operativos o contadores activos.');
+      } else if (error.message === 'CATALOGOS_DISTINTOS') {
+        mensaje('Los catálogos o las entidades actuales difieren del ZIP. No se reemplazaron.');
+      } else if (['RESPALDO_INVALIDO','ESQUEMA_DISTINTO'].includes(error.message) || /^(22|23)/.test(error.code)) {
+        mensaje('El respaldo está incompleto, alterado o es incompatible con esta base. No se restauró ningún registro.');
       } else mensaje('No se pudo confirmar el resultado. Verifique la conexión y vuelva a consultar los registros.');
     } finally { bloqueo(false); }
   }
@@ -108,7 +115,7 @@
       'Xpediente · Respaldo lógico de las tablas de la aplicación · '+fecha,
       'Contiene datos personales. No lo publique ni lo comparta con una IA.',
       'El historial de migraciones es de referencia. Puede contener cargas iniciales y no incluye cambios manuales.',
-      'Para restaurar, prepare una instancia aislada con la misma estructura y tablas vacías.',
+      'En Herramientas, seleccione Restaurar DB y elija este ZIP. La base debe tener la misma estructura y estar vacía o recién limpiada.',
       'Revise las migraciones y las referencias a cuentas de Supabase Auth antes de ejecutar restaurar_datos.sql como propietario.',
       'Se excluyen sesiones, claves de acceso, cuentas de Auth, configuración del servicio y archivos de Storage.',
       'Debe volver a asignar las contraseñas de los usuarios restaurados. Este archivo no reemplaza un respaldo completo de Supabase.'
@@ -122,21 +129,15 @@
     setTimeout(()=>URL.revokeObjectURL(enlace.href),60000);
     mensaje('Respaldo generado. Mantenga el ZIP privado y compruebe que se guardó antes de limpiar.');
   });
-  async function confirmarLimpieza() {
-    const info = await consultar('resumen');
-    cifras(info);
-    const t = info.tablas;
-    if (copia?.revision !== info.revision) throw Error('DATOS_CAMBIARON');
-    const palabra = 'LIMPIAR';
-    $('ht-alerta').textContent = 'Advertencia de eliminación permanente';
-    $('ht-detalle').textContent =
-      '¿Desea limpiar TODAS las entidades? Se borrarán '+t['public.datos']+' expedientes, '+t['public.usuarios']+' usuarios, sus claves y vínculos, '+(t['public.entidad']-info.conservar)+' entidades sin tipos y todos los registros de certificación, evaluadores, adjudicaciones, segmentaciones PAC, dependencias y nomenclaturas.\n\nSe conservarán '+info.conservar+' entidades vinculadas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ y objeto_conv. Los contadores quedarán en cero. No se puede deshacer.';
+  async function preguntar(palabra, titulo, detalle) {
+    $('ht-alerta').textContent = titulo;
+    $('ht-detalle').textContent = detalle;
     $('ht-instruccion').textContent = 'Escriba '+palabra+' y confirme con Sí.';
     const frase = $('ht-frase');
     frase.value = '';
     $('ht-si').disabled = true;
     frase.oninput = () => $('ht-si').disabled = frase.value !== palabra;
-    const acepta = await new Promise(resolve => {
+    return new Promise(resolve => {
       pregunta.onclose = () => { if (!pregunta.open) resolve(false); };
       pregunta.oncancel = () => resolve(false);
       $('ht-no').onclick = () => { pregunta.close(); resolve(false); };
@@ -146,6 +147,16 @@
       };
       pregunta.showModal();
     });
+  }
+  async function confirmarLimpieza() {
+    const info = await consultar('resumen');
+    cifras(info);
+    const t = info.tablas;
+    if (copia?.revision !== info.revision) throw Error('DATOS_CAMBIARON');
+    const palabra = 'LIMPIAR';
+    const detalle =
+      '¿Desea limpiar TODAS las entidades? Se borrarán '+t['public.datos']+' expedientes, '+t['public.usuarios']+' usuarios, sus claves y vínculos, '+(t['public.entidad']-info.conservar)+' entidades sin tipos y todos los registros de certificación, evaluadores, adjudicaciones, segmentaciones PAC, dependencias y nomenclaturas.\n\nSe conservarán '+info.conservar+' entidades vinculadas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ y objeto_conv. Los contadores quedarán en cero. No se puede deshacer.';
+    const acepta = await preguntar(palabra,'Advertencia de eliminación permanente',detalle);
     if (!acepta || !cliente) { mensaje('Operación cancelada.'); return; }
     mensaje('Procesando…');
     const res = await consultar('limpiar',info.revision,palabra);
@@ -155,6 +166,60 @@
     mensaje(resultado);
     try { cifras(await consultar('resumen')); } catch { mensaje(resultado+' Vuelva a abrir Herramientas para actualizar las cifras.'); }
   }
+  async function leerRespaldo(archivo, tablas) {
+    if (!/\.zip$/i.test(archivo.name) || archivo.size > 64*1024*1024) throw Error('RESPALDO_INVALIDO');
+    const zip = await JSZip.loadAsync(archivo);
+    let disponibles = 64*1024*1024;
+    async function leer(ruta) {
+      const entrada = zip.file(ruta);
+      if (!entrada || entrada._data.uncompressedSize > disponibles) throw Error('RESPALDO_INVALIDO');
+      const bytes = await entrada.async('uint8array');
+      disponibles -= bytes.length;
+      if (disponibles < 0) throw Error('RESPALDO_INVALIDO');
+      return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    }
+    const resumen = JSON.parse(await leer('resumen.json'));
+    if (!/^[a-f0-9]{64}$/.test(resumen.revision) ||
+        Object.keys(resumen.tablas).length !== tablas.length) throw Error('RESPALDO_INVALIDO');
+    const datos = {};
+    for (const tabla of tablas) {
+      const texto = await leer('datos/'+tabla.replaceAll('"','')+'.json');
+      const filas = JSON.parse(texto);
+      if (!Array.isArray(filas) || filas.length !== resumen.tablas[tabla]) throw Error('RESPALDO_INVALIDO');
+      // Conservar los números decimales y los identificadores tal como se exportaron.
+      datos[tabla] = texto;
+    }
+    return {datos,resumen};
+  }
+  $('ht-restaurar').onclick = () => {
+    $('ht-respaldo').value = '';
+    $('ht-respaldo').click();
+  };
+  $('ht-respaldo').onchange = () => ejecutar(async () => {
+    const archivo = $('ht-respaldo').files[0];
+    if (!archivo) return;
+    $('ht-respaldo').value = '';
+    mensaje('Comprobando el ZIP y la base de destino…');
+    const info = await consultar('resumen');
+    cifras(info);
+    let respaldo;
+    try { respaldo = await leerRespaldo(archivo,Object.keys(info.tablas)); }
+    catch { mensaje('Seleccione un ZIP válido de Xpediente, completo y de hasta 64 MB de datos.'); return; }
+    const {datos,resumen} = respaldo, t = resumen.tablas;
+    const detalle = archivo.name+'\n\nSe recuperarán los registros de todas las entidades, incluidos '+
+      t['public.usuarios']+' usuarios, '+t['public.usuario_entidad']+' vínculos y '+t['public.datos']+
+      ' expedientes. Se restablecerán los contadores del respaldo.\n\nLa base debe estar vacía o recién limpiada. Las claves y sesiones no están en el ZIP. Deberá asignar nuevas claves en Relación de usuarios.\n\n¿Desea restaurar la base de datos?';
+    const acepta = await preguntar('RESTAURAR','Advertencia de restauración',detalle);
+    if (!acepta || !cliente) { mensaje('Restauración cancelada.'); return; }
+    mensaje('Restaurando registros…');
+    const {data,error} = await cliente.rpc('restaurar_xped',{
+      datos, sello:resumen.revision, revision:info.revision, confirmacion:'RESTAURAR'
+    });
+    if (error) throw error;
+    copia = null;
+    cifras(data);
+    mensaje('Restauración completada. Asigne las claves de los usuarios antes de iniciar sesión.');
+  });
   $('ht-limpiar').onclick = () => {
     if (!copia) { window.alert('Advertencia. Esta operación elimina registros de todas las entidades. Descargue primero el ZIP de respaldo.'); return; }
     if (!window.confirm('Advertencia. La limpieza eliminará los registros operativos y usuarios de todas las entidades. ¿Desea continuar con la verificación del ZIP?')) return;
