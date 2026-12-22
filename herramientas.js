@@ -122,16 +122,15 @@
     setTimeout(()=>URL.revokeObjectURL(enlace.href),60000);
     mensaje('Respaldo generado. Mantenga el ZIP privado y compruebe que se guardó antes de limpiar.');
   });
-  async function preguntar(accion) {
+  async function confirmarLimpieza() {
     const info = await consultar('resumen');
     cifras(info);
-    const limpiar = accion === 'limpiar', t = info.tablas;
-    if (limpiar && copia?.revision !== info.revision) throw Error('DATOS_CAMBIARON');
-    const palabra = accion.toUpperCase();
-    $('ht-alerta').textContent = limpiar ? 'Advertencia de eliminación permanente' : 'Advertencia de reinicio';
-    $('ht-detalle').textContent = limpiar ?
-      '¿Desea limpiar TODAS las entidades? Se borrarán '+t['public.datos']+' expedientes, '+t['public.usuarios']+' usuarios, sus claves y vínculos, '+(t['public.entidad']-info.conservar)+' entidades sin tipos y todos los registros de certificación, evaluadores, adjudicaciones, segmentaciones PAC, dependencias y nomenclaturas.\n\nSe conservarán '+info.conservar+' entidades vinculadas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ y objeto_conv. Los contadores quedarán en cero. No se puede deshacer.' :
-      '¿Desea poner a cero los contadores de los '+t['public.tipo_procedimientos']+' tipos en todas las entidades? Los expedientes existentes conservarán su número.';
+    const t = info.tablas;
+    if (copia?.revision !== info.revision) throw Error('DATOS_CAMBIARON');
+    const palabra = 'LIMPIAR';
+    $('ht-alerta').textContent = 'Advertencia de eliminación permanente';
+    $('ht-detalle').textContent =
+      '¿Desea limpiar TODAS las entidades? Se borrarán '+t['public.datos']+' expedientes, '+t['public.usuarios']+' usuarios, sus claves y vínculos, '+(t['public.entidad']-info.conservar)+' entidades sin tipos y todos los registros de certificación, evaluadores, adjudicaciones, segmentaciones PAC, dependencias y nomenclaturas.\n\nSe conservarán '+info.conservar+' entidades vinculadas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ y objeto_conv. Los contadores quedarán en cero. No se puede deshacer.';
     $('ht-instruccion').textContent = 'Escriba '+palabra+' y confirme con Sí.';
     const frase = $('ht-frase');
     frase.value = '';
@@ -149,14 +148,13 @@
     });
     if (!acepta || !cliente) { mensaje('Operación cancelada.'); return; }
     mensaje('Procesando…');
-    const res = await consultar(accion,info.revision,palabra);
+    const res = await consultar('limpiar',info.revision,palabra);
     copia = null;
-    if (limpiar) sessionStorage.removeItem('xped-perfil');
-    const resultado = (limpiar ? 'Limpieza completada. ' : '')+'Contadores reiniciados: '+res.modificados+'.';
+    sessionStorage.removeItem('xped-perfil');
+    const resultado = 'Limpieza completada. Contadores reiniciados: '+res.modificados+'.';
     mensaje(resultado);
     try { cifras(await consultar('resumen')); } catch { mensaje(resultado+' Vuelva a abrir Herramientas para actualizar las cifras.'); }
   }
-  $('ht-contadores').onclick = () => ejecutar(()=>preguntar('contadores'));
   $('ht-limpiar').onclick = () => {
     if (!copia) { window.alert('Advertencia. Esta operación elimina registros de todas las entidades. Descargue primero el ZIP de respaldo.'); return; }
     if (!window.confirm('Advertencia. La limpieza eliminará los registros operativos y usuarios de todas las entidades. ¿Desea continuar con la verificación del ZIP?')) return;
@@ -170,6 +168,6 @@
     if (!copia || archivo.size !== copia.size || await huella(archivo) !== copia.hash) {
       mensaje('El archivo no coincide con el último respaldo. No se borró ningún registro.'); return;
     }
-    await preguntar('limpiar');
+    await confirmarLimpieza();
   });
 })();
