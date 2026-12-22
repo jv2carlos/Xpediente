@@ -244,10 +244,14 @@ async function iniciar() {
     const cuadro = get('aviso-vigencia');
     get('titulo-vigencia').textContent = titulo;
     get('texto-vigencia').textContent = texto;
+    // El cuadro debe cubrir también la ventana principal, incluido el cierre de bienvenida.
+    const externo = compacto && seccion === 'procedimientos';
+    if (externo) navegador.document.body.append(cuadro);
     return new Promise(resolve => {
       cuadro.oncancel = cuadro.querySelector('form').onsubmit = evento => {
         evento.preventDefault();
         cuadro.close();
+        if (externo) document.body.append(cuadro);
         resolve();
       };
       cuadro.showModal();
