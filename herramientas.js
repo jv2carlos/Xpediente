@@ -1,0 +1,175 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const ventana = $('herramientas'), pregunta = $('ht-pregunta');
+  const mensaje = texto => $('ht-estado').textContent = texto;
+  let cliente, copia, ocupado = false, reloj;
+  function bloqueo(valor) {
+    ocupado = valor;
+    for (const boton of ventana.querySelectorAll('button')) boton.disabled = valor;
+  }
+  function salir() {
+    clearTimeout(reloj);
+    copia = null;
+    const anterior = cliente;
+    cliente = null;
+    if (anterior) void anterior.auth.signOut({scope:'local'}).catch(() => {});
+    $('ht-panel').hidden = true;
+    $('ht-acceso').hidden = false;
+    $('ht-acceso').reset();
+    $('ht-archivo').value = '';
+    if (pregunta.open) pregunta.close();
+  }
+  async function ejecutar(operacion) {
+    if (ocupado) return;
+    bloqueo(true);
+    try { await operacion(); }
+    catch (error) {
+      if (error.code === '42501' || error.code === 'PGRST303') {
+        salir();
+        mensaje('Acceso denegado o vencido. Ingrese la contraseña del propietario.');
+      } else if (error.message === 'DATOS_CAMBIARON') {
+        copia = null;
+        mensaje('Los datos cambiaron. Descargue un respaldo actualizado antes de continuar.');
+      } else mensaje('No se pudo confirmar el resultado. Verifique la conexión y vuelva a consultar los registros.');
+    } finally { bloqueo(false); }
+  }
+  async function consultar(accion, revision='', confirmacion='') {
+    const {data,error} = await cliente.rpc('herramientas_xped',{accion,revision,confirmacion});
+    if (error) throw error;
+    return data;
+  }
+  function cifras(info) {
+    const t = info.tablas;
+    $('ht-cifras').textContent = t['public.entidad']+' entidades · '+t['public.usuarios']+' usuarios · '+t['public.datos']+' expedientes · '+info.contadores+' contadores por reiniciar';
+  }
+  $('abrir-herramientas').onclick = () => {
+    mensaje('');
+    ventana.showModal();
+    $('ht-clave').focus();
+  };
+  ventana.oncancel = e => { if (ocupado) e.preventDefault(); };
+  ventana.onclose = salir;
+  $('ht-cerrar').onclick = () => ventana.close();
+  $('ht-acceso').onsubmit = e => {
+    e.preventDefault();
+    ejecutar(async () => {
+      const clave = $('ht-clave').value;
+      salir();
+      mensaje('Verificando acceso…');
+      cliente = window.supabase.createClient('https://nctnqitbjxbxlufcltzn.supabase.co','sb_publishable_vXaf87WuzVPemRbwltMgBQ_SAo6Dv30',
+        {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'xped-herramientas'}});
+      const {error} = await cliente.auth.signInWithPassword({email:'jv2carlos@gmail.com',password:clave});
+      if (error) { salir(); mensaje('No se pudo validar la contraseña del propietario.'); return; }
+      cifras(await consultar('resumen'));
+      $('ht-acceso').hidden = true;
+      $('ht-panel').hidden = false;
+      mensaje('Acceso temporal de 10 minutos. Guarde el ZIP en un lugar privado.');
+      reloj = setTimeout(function expirar() {
+        if (pregunta.open) pregunta.close('no');
+        if (ocupado) { reloj = setTimeout(expirar,1000); return; }
+        salir();
+        mensaje('Sesión vencida. Vuelva a ingresar la contraseña.');
+      },600000);
+    });
+  };
+
+  function sqlRestauracion(datos,secuencias) {
+    const tablas = Object.keys(datos);
+    const sql = ['-- Ejecutar como propietario únicamente en una base vacía con el mismo esquema.',
+      'begin;', 'set local standard_conforming_strings = on;'];
+    for (const tabla of tablas) {
+      sql.push('lock table '+tabla+' in access exclusive mode;',
+        'do $$ begin if exists(select from '+tabla+') then raise exception \'Destino con datos\'; end if; end $$;',
+        'alter table '+tabla+' disable trigger user;');
+    }
+    for (const tabla of tablas) {
+      if (datos[tabla] === '[]') continue;
+      sql.push('insert into '+tabla+' overriding system value select * from jsonb_populate_recordset(null::'+tabla+", '"+datos[tabla].replaceAll("'","''")+"'::jsonb);");
+    }
+    for (const tabla of tablas) sql.push('alter table '+tabla+' enable trigger user;');
+    sql.push(secuencias || '', 'commit;');
+    return sql.join('\n');
+  }
+  async function huella(archivo) {
+    const bytes = await crypto.subtle.digest('SHA-256',await archivo.arrayBuffer());
+    return Array.from(new Uint8Array(bytes)).join('-');
+  }
+  $('ht-backup').onclick = () => ejecutar(async () => {
+    mensaje('Preparando respaldo…');
+    const {datos,migraciones,secuencias,...info} = await consultar('respaldo');
+    cifras(info);
+    const zip = new JSZip();
+    const fecha = new Date().toISOString();
+    zip.file('resumen.json',JSON.stringify({fecha,...info},null,2));
+    for (const [tabla,contenido] of Object.entries(datos)) zip.file('datos/'+tabla.replaceAll('"','')+'.json',contenido);
+    for (const m of migraciones) zip.file('migraciones/'+m.version+'_'+m.nombre.replace(/[^a-z0-9_-]/gi,'_')+'.sql',m.sql+';\n');
+    zip.file('restaurar_datos.sql',sqlRestauracion(datos,secuencias));
+    zip.file('LEEME.txt',[
+      'Xpediente · Respaldo lógico de las tablas de la aplicación · '+fecha,
+      'Contiene datos personales. No lo publique ni lo comparta con una IA.',
+      'El historial de migraciones es de referencia. Puede contener cargas iniciales y no incluye cambios manuales.',
+      'Para restaurar, prepare una instancia aislada con la misma estructura y tablas vacías.',
+      'Revise las migraciones y las referencias a cuentas de Supabase Auth antes de ejecutar restaurar_datos.sql como propietario.',
+      'Se excluyen sesiones, claves de acceso, cuentas de Auth, configuración del servicio y archivos de Storage.',
+      'Debe volver a asignar las contraseñas de los usuarios restaurados. Este archivo no reemplaza un respaldo completo de Supabase.'
+    ].join('\n'));
+    const blob = await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    copia = {revision:info.revision,hash:await huella(blob),size:blob.size};
+    const enlace = document.createElement('a');
+    enlace.download = 'Xpediente_'+fecha.replace(/[:.]/g,'-')+'.zip';
+    enlace.href = URL.createObjectURL(blob);
+    enlace.click();
+    setTimeout(()=>URL.revokeObjectURL(enlace.href),60000);
+    mensaje('Respaldo generado. Mantenga el ZIP privado y compruebe que se guardó antes de limpiar.');
+  });
+  async function preguntar(accion) {
+    const info = await consultar('resumen');
+    cifras(info);
+    const limpiar = accion === 'limpiar', t = info.tablas;
+    if (limpiar && copia?.revision !== info.revision) throw Error('DATOS_CAMBIARON');
+    const palabra = accion.toUpperCase();
+    $('ht-alerta').textContent = limpiar ? 'Advertencia de eliminación permanente' : 'Advertencia de reinicio';
+    $('ht-detalle').textContent = limpiar ?
+      '¿Desea limpiar TODAS las entidades? Se borrarán '+t['public.datos']+' expedientes, '+t['public.usuarios']+' usuarios, sus claves y vínculos, '+(t['public.entidad']-info.conservar)+' entidades sin tipos y todos los registros de certificación, evaluadores, adjudicaciones, segmentaciones PAC, dependencias y nomenclaturas.\n\nSe conservarán '+info.conservar+' entidades vinculadas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ y objeto_conv. Los contadores quedarán en cero. No se puede deshacer.' :
+      '¿Desea poner a cero los contadores de los '+t['public.tipo_procedimientos']+' tipos en todas las entidades? Los expedientes existentes conservarán su número.';
+    $('ht-instruccion').textContent = 'Escriba '+palabra+' y confirme con Sí.';
+    const frase = $('ht-frase');
+    frase.value = '';
+    $('ht-si').disabled = true;
+    frase.oninput = () => $('ht-si').disabled = frase.value !== palabra;
+    const acepta = await new Promise(resolve => {
+      pregunta.onclose = () => { if (!pregunta.open) resolve(false); };
+      pregunta.oncancel = () => resolve(false);
+      $('ht-no').onclick = () => { pregunta.close(); resolve(false); };
+      $('ht-confirmar').onsubmit = e => {
+        e.preventDefault();
+        if (frase.value === palabra) { pregunta.close(); resolve(true); }
+      };
+      pregunta.showModal();
+    });
+    if (!acepta || !cliente) { mensaje('Operación cancelada.'); return; }
+    mensaje('Procesando…');
+    const res = await consultar(accion,info.revision,palabra);
+    copia = null;
+    if (limpiar) sessionStorage.removeItem('xped-perfil');
+    const resultado = (limpiar ? 'Limpieza completada. ' : '')+'Contadores reiniciados: '+res.modificados+'.';
+    mensaje(resultado);
+    try { cifras(await consultar('resumen')); } catch { mensaje(resultado+' Vuelva a abrir Herramientas para actualizar las cifras.'); }
+  }
+  $('ht-contadores').onclick = () => ejecutar(()=>preguntar('contadores'));
+  $('ht-limpiar').onclick = () => {
+    if (!copia) { window.alert('Advertencia. Esta operación elimina registros de todas las entidades. Descargue primero el ZIP de respaldo.'); return; }
+    if (!window.confirm('Advertencia. La limpieza eliminará los registros operativos y usuarios de todas las entidades. ¿Desea continuar con la verificación del ZIP?')) return;
+    $('ht-archivo').value = '';
+    mensaje('Seleccione el último ZIP descargado para verificarlo antes de borrar.');
+    $('ht-archivo').click();
+  };
+  $('ht-archivo').onchange = () => ejecutar(async () => {
+    const archivo = $('ht-archivo').files[0];
+    if (!archivo) return;
+    if (!copia || archivo.size !== copia.size || await huella(archivo) !== copia.hash) {
+      mensaje('El archivo no coincide con el último respaldo. No se borró ningún registro.'); return;
+    }
+    await preguntar('limpiar');
+  });
+})();

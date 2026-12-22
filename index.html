@@ -3,8 +3,9 @@
 <link rel="stylesheet" href="./inicio.css?v=7">
 <link rel="stylesheet" href="./aviso-vigencia.css">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
-<script defer src="./conexion.js"></script><script defer src="./inicio.js?v=4"></script></head>
-<body><header><div class="marca" aria-label="Xpediente"><span>X</span>pediente <small>GESTIÓN DE PROCEDIMIENTOS</small></div><div class="identidad"><span id="inicio-usuario"></span><a id="inicio-acceso" href="./bienvenida.html">Consultas</a><button id="inicio-salir" hidden>Cerrar sesión</button></div></header>
+<script defer src="./conexion.js"></script><script defer src="./inicio.js?v=4"></script><link rel="stylesheet" href="./herramientas.css">
+<script defer src="./vendor/jszip.min.js"></script><script defer src="./herramientas.js"></script></head>
+<body><header><div class="marca" aria-label="Xpediente"><span>X</span>pediente <small>GESTIÓN DE PROCEDIMIENTOS</small></div><div class="identidad"><span id="inicio-usuario"></span><button type="button" id="abrir-herramientas">Herramientas</button><a id="inicio-acceso" href="./bienvenida.html">Consultas</a><button id="inicio-salir" hidden>Cerrar sesión</button></div></header>
 <nav aria-label="Secciones principales">
   <a href="./bienvenida.html?destino=procedimientos&amp;v=121">Procedimientos de Selección</a>
   <a href="./bienvenida.html?destino=documentos">Otros documentos en diseño</a>
@@ -56,4 +57,29 @@
 </section>
 <section id="documentos" hidden><h1>Otros documentos en diseño</h1><p>Este espacio está reservado para los próximos formularios y documentos de Xped-X.</p></section>
 <section id="segmentacion" hidden><h1>Segmentación</h1><p>Consulta la clasificación de la segmentación y los datos asociados desde la Solicitud de aprobación de expediente.</p><a class="entrar" href="./principal.html">Ir a procedimientos →</a></section></main>
-<footer>Xpediente · Gestión del proceso de contratación pública</footer></body></html>
+<footer>Xpediente · Gestión del proceso de contratación pública</footer><dialog id="herramientas" aria-labelledby="ht-titulo" lang="es">
+  <div class="ht-barra"><h2 id="ht-titulo">Herramientas</h2><button id="ht-cerrar" type="button">Cerrar</button></div>
+  <form id="ht-acceso">
+    <label for="ht-clave">Contraseña del propietario de Supabase Auth</label>
+    <input id="ht-clave" type="password" autocomplete="current-password" required>
+    <button>Ingresar</button>
+  </form>
+  <div id="ht-panel" hidden>
+    <p id="ht-cifras"></p>
+    <div class="ht-fila"><div><b>Respaldo de la base de datos</b><p>ZIP con datos de Xpediente, historial de migraciones y SQL de restauración. Excluye claves, sesiones y cuentas de Supabase Auth.</p></div><button id="ht-backup">Descargar ZIP</button></div>
+    <div class="ht-fila"><div><b>Reiniciar contadores</b><p>Pone en cero el contador de todos los tipos de procedimiento. Conserva los expedientes y su numeración.</p></div><button id="ht-contadores">Poner a cero</button></div>
+    <div class="ht-fila"><div><b>Limpiar la base de datos</b><p>Elimina expedientes, usuarios, vínculos y registros operativos de todas las entidades. Conserva los cinco catálogos y las entidades necesarias. Requiere verificar el ZIP recién descargado.</p></div><button id="ht-limpiar">Limpiar DB</button></div>
+    <input type="file" id="ht-archivo" accept=".zip" hidden>
+  </div>
+  <p id="ht-estado" role="status"></p>
+</dialog>
+<dialog id="ht-pregunta" role="alertdialog" aria-labelledby="ht-alerta" aria-describedby="ht-detalle">
+  <h2 id="ht-alerta">Advertencia</h2>
+  <p id="ht-detalle"></p>
+  <form id="ht-confirmar">
+    <label id="ht-instruccion" for="ht-frase"></label>
+    <input id="ht-frase" autocomplete="off" required>
+    <div><button type="submit" id="ht-si" disabled>Sí</button> <button type="button" id="ht-no" autofocus>No</button></div>
+  </form>
+</dialog>
+</body></html>

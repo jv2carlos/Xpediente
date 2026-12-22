@@ -1,0 +1,18 @@
+#herramientas,#ht-pregunta {width:min(630px,94vw);padding:0;background:#e8f4fa;color:#132f43;border:1px solid #7895aa;border-radius:10px;font:15px/1.4 Arial,sans-serif}
+#herramientas::backdrop,#ht-pregunta::backdrop {background:#081928a8}
+.ht-barra {display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#173d5c;color:white}
+#herramientas h2,#ht-pregunta h2 {font-size:21px;margin:0}
+#herramientas button,#ht-pregunta button {background:#126793;border:0;color:white;padding:10px 16px;border-radius:5px}
+#herramientas #ht-limpiar,#herramientas #ht-cerrar,#ht-pregunta #ht-si {background:#ac2033}
+#herramientas button:disabled,#ht-pregunta button:disabled {opacity:.5;cursor:default}
+#ht-acceso,#ht-panel,#ht-estado {margin:18px 20px}
+#ht-acceso label,#ht-instruccion,#ht-estado,#ht-cifras {display:block;font-weight:bold}
+#ht-clave,#ht-frase {box-sizing:border-box;width:100%;padding:10px;margin:8px 0 14px;font:inherit;background:white;color:#142939;border:1px solid #7b9ab1;border-radius:4px}
+.ht-fila {display:grid;grid-template-columns:1fr 150px;align-items:center;gap:14px;padding:16px 0;border-top:1px solid #b5cdda}
+.ht-fila p {margin:4px 0 0;font-size:14px}
+#ht-pregunta {padding:22px;width:min(470px,94vw);background:white}
+#ht-pregunta h2 {color:#aa1429}
+#ht-detalle {white-space:pre-line}
+#ht-confirmar div {display:flex;gap:12px;justify-content:center}
+#ht-confirmar button {min-width:85px}
+@media(max-width:530px){.ht-fila{grid-template-columns:1fr}.identidad{flex-wrap:wrap}}
