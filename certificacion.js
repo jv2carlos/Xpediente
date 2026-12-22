@@ -167,10 +167,11 @@
   function mostrarImpresion(designacion) {
     if (!datos?.solicitud || editando || esperando || actual?.id !== registro) return;
     const formato = oficial ? formatoOficial(datos.solicitud, designacion) : formatoCertificacion(actual, datos.solicitud, panel);
-    abrirPrevia(designacion ? 'Designación de Oficial de Compras' : $('cert-titulo').textContent, formato, oficial ? 'Carta' : 'A4');
+    abrirPrevia(designacion ? 'Designación de Oficial de Compras' : $('cert-titulo').textContent, formato, oficial ? 'Carta' : 'A4', !oficial);
   }
   previa.addEventListener('acta-bases', evento => abrirPrevia(evento.detail.titulo, evento.detail, 'A4'));
-  function abrirPrevia(titulo, formato, papel) {
+  function abrirPrevia(titulo, formato, papel, certificacion = false) {
+    previa.classList.toggle('solo-botones', certificacion);
     $('previa-titulo').textContent = 'Vista previa · ' + titulo;
     $('previa-informe').nextElementSibling.textContent = 'Revisa el formato y presiona Imprimir / Guardar PDF. Usa papel ' + papel + ' en orientación vertical.';
     hoja.title = titulo;
