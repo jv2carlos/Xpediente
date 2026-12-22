@@ -45,3 +45,10 @@ body.inicio {padding:0;}
 @media(max-width:640px) and (orientation:portrait) {
   #bienvenida .contorno-bienvenida { height:56.31vw; bottom:auto; }
 }
+#aviso-vigencia {width:min(360px,90vw);padding:0;border:1px solid #315677;border-radius:6px;background:#f4f7fa;color:#152e42;box-shadow:0 8px 32px #0004;font:14px/1.45 Arial,sans-serif}
+#aviso-vigencia::backdrop {background:#10283f66}
+#aviso-vigencia h2 {margin:0;padding:9px 14px;background:#173d5c;color:white;font:bold 15px Arial,sans-serif}
+#aviso-vigencia p {display:flex;align-items:center;gap:14px;margin:18px 16px}
+#aviso-vigencia p::before {content:"!";flex:none;width:30px;border-radius:50%;text-align:center;background:#ffcb49;color:#392500;font:bold 22px/30px Arial,sans-serif}
+#aviso-vigencia form {display:flex;justify-content:center;margin:0 0 14px;padding:0}
+#aviso-vigencia button {padding:6px 22px;background:#146693;color:white;border:1px solid #135176;border-radius:4px;cursor:pointer}

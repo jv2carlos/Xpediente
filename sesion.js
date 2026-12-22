@@ -240,19 +240,32 @@ async function iniciar() {
 
   const cambio = get('cambio-inicial');
   const formCambio = get('form-cambio');
-  function avisarCaducidad(error) {
+  function mostrarVigencia(titulo, texto) {
+    const cuadro = get('aviso-vigencia');
+    get('titulo-vigencia').textContent = titulo;
+    get('texto-vigencia').textContent = texto;
+    return new Promise(resolve => {
+      cuadro.oncancel = cuadro.querySelector('form').onsubmit = evento => {
+        evento.preventDefault();
+        cuadro.close();
+        resolve();
+      };
+      cuadro.showModal();
+    });
+  }
+  async function avisarCaducidad(error) {
     if (error?.message !== 'USUARIO_CADUCADO') return false;
     if (cambio.open) cambio.close();
     const aviso = 'Su acceso ha caducado. Comuníquese con el administrador para renovar su acceso.';
     estado.textContent = aviso;
-    window.alert(aviso);
+    await mostrarVigencia('Acceso vencido', aviso);
     return true;
   }
   let pendiente = null;
-  const abrirPrincipal = ({token, dias, fecha}) => {
+  const abrirPrincipal = async ({token, dias, fecha}) => {
     if ([0, 1, 2].includes(dias)) {
       const plazo = ['hoy', 'mañana', 'en 2 días'][dias];
-      window.alert('Su acceso caduca ' + plazo + ' (' + fechaCorta(fecha) + '). Comuníquese con el administrador para renovarlo.');
+      await mostrarVigencia('Advertencia de caducidad', 'Su acceso caduca ' + plazo + ' (' + fechaCorta(fecha) + '). Comuníquese con el administrador para renovarlo.');
     }
     sessionStorage.setItem('xped-perfil', token);
     volverABienvenida();
@@ -273,10 +286,10 @@ async function iniciar() {
     guardar.disabled = get('cancelar-cambio').disabled = true;
     try {
       const {data,error} = await cliente.rpc('ingreso_con_vigencia',{...pendiente,nueva});
-      if (avisarCaducidad(error)) return;
+      if (await avisarCaducidad(error)) return;
       if (error || !data?.token || data.token === 'CAMBIO_REQUERIDO') throw new Error();
       cambio.close();
-      abrirPrincipal(data);
+      await abrirPrincipal(data);
     } catch {
       aviso.textContent = 'No se pudo confirmar el cambio. Cancela y vuelve a iniciar sesión.';
     } finally { guardar.disabled = get('cancelar-cambio').disabled = false; }
@@ -296,7 +309,7 @@ async function iniciar() {
       const {data,error} = await cliente.rpc('ingreso_con_vigencia', {
         entidad:ruc, perfil:Number(filaActiva.dataset.perfil), clave:clave.value
       });
-      if (avisarCaducidad(error)) return;
+      if (await avisarCaducidad(error)) return;
       if (error) throw error;
       const token = data?.token;
       if (!token) {
@@ -311,7 +324,7 @@ async function iniciar() {
         get('nueva-clave').focus();
         return;
       }
-      abrirPrincipal(data);
+      await abrirPrincipal(data);
     } catch {
       estado.textContent = 'No se pudo completar la solicitud. Inténtelo de nuevo.';
     } finally {
