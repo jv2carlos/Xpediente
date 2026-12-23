@@ -16,3 +16,7 @@
 #ht-confirmar div {display:flex;gap:12px;justify-content:center}
 #ht-confirmar button {min-width:85px}
 @media(max-width:530px){.ht-fila{grid-template-columns:1fr}.identidad{flex-wrap:wrap}}
+
+.ht-acciones {display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#ht-descarga {grid-column:1 / -1;color:#126793;font-weight:bold;margin-top:2px}
+#ht-descarga[hidden] {display:none}

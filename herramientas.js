@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const ventana = $('herramientas'), pregunta = $('ht-pregunta');
   const mensaje = texto => $('ht-estado').textContent = texto;
-  let cliente, copia, ocupado = false, reloj;
+  let cliente, copia, ocupado = false, reloj, urlRespaldo;
   function bloqueo(valor) {
     ocupado = valor;
     for (const boton of ventana.querySelectorAll('button')) boton.disabled = valor;
@@ -10,6 +10,10 @@
   function salir() {
     clearTimeout(reloj);
     copia = null;
+    if (urlRespaldo) URL.revokeObjectURL(urlRespaldo);
+    urlRespaldo = null;
+    $('ht-descarga').hidden = true;
+    $('ht-descarga').removeAttribute('href');
     const anterior = cliente;
     cliente = null;
     if (anterior) void anterior.auth.signOut({scope:'local'}).catch(() => {});
@@ -103,7 +107,10 @@
   }
   $('ht-backup').onclick = () => ejecutar(async () => {
     mensaje('Preparando respaldo…');
+    let etapa = 'consultar la base';
+    try {
     const {datos,migraciones,secuencias,...info} = await consultar('respaldo');
+    etapa = 'crear el archivo ZIP';
     cifras(info);
     const zip = new JSZip();
     const fecha = new Date().toISOString();
@@ -120,17 +127,25 @@
       'Se excluyen sesiones, claves de acceso, cuentas de Auth, configuración del servicio y archivos de Storage.',
       'Debe volver a asignar las contraseñas de los usuarios restaurados. Este archivo no reemplaza un respaldo completo de Supabase.'
     ].join('\n'));
+    etapa = 'comprimir el archivo ZIP';
     const blob = await zip.generateAsync({type:'blob',compression:'DEFLATE'});
     // Comprueba la integridad y el número de registros antes de iniciar la descarga.
-    await JSZip.loadAsync(blob,{checkCRC32:true});
-    await leerRespaldo(blob,Object.keys(info.tablas));
+    etapa = 'comprobar el archivo ZIP';
+    await JSZip.loadAsync(await blob.arrayBuffer(),{checkCRC32:true});
+    await leerRespaldo(blob,Object.keys(info.tablas),true);
     copia = {revision:info.revision,hash:await huella(blob),size:blob.size};
-    const enlace = document.createElement('a');
+    if (urlRespaldo) URL.revokeObjectURL(urlRespaldo);
+    urlRespaldo = URL.createObjectURL(blob);
+    const enlace = $('ht-descarga');
     enlace.download = 'Xpediente_'+fecha.replace(/[:.]/g,'-')+'.zip';
-    enlace.href = URL.createObjectURL(blob);
+    enlace.href = urlRespaldo;
+    enlace.hidden = false;
+    mensaje('ZIP generado y comprobado. Si la descarga no inicia, pulse Guardar ZIP manualmente.');
     enlace.click();
-    setTimeout(()=>URL.revokeObjectURL(enlace.href),60000);
-    mensaje('ZIP generado y comprobado. Para verificar el archivo guardado, pulse Verificar ZIP.');
+    } catch (error) {
+      if (error.code === '42501' || error.code === 'PGRST303') throw error;
+      mensaje('No se pudo '+etapa+'. '+(error.code ? 'Código: '+error.code+'. ' : '')+'Intente nuevamente.');
+    }
   });
   async function preguntar(palabra, titulo, detalle) {
     $('ht-alerta').textContent = titulo;
@@ -168,9 +183,9 @@
     mensaje(resultado);
     try { cifras(await consultar('resumen')); } catch { mensaje(resultado+' Vuelva a abrir Herramientas para actualizar las cifras.'); }
   }
-  async function leerRespaldo(archivo, tablas) {
-    if (!/\.zip$/i.test(archivo.name) || archivo.size > 64*1024*1024) throw Error('RESPALDO_INVALIDO');
-    const zip = await JSZip.loadAsync(archivo);
+  async function leerRespaldo(archivo, tablas, generado=false) {
+    if ((!generado && !/\.zip$/i.test(archivo.name)) || archivo.size > 64*1024*1024) throw Error('RESPALDO_INVALIDO');
+    const zip = await JSZip.loadAsync(await archivo.arrayBuffer(),{checkCRC32:true});
     let disponibles = 64*1024*1024;
     async function leer(ruta) {
       const entrada = zip.file(ruta);
@@ -236,7 +251,7 @@
       if (!copia || archivo.size !== copia.size || await huella(archivo) !== copia.hash) {
         mensaje('El archivo no coincide con el último ZIP generado en esta sesión.'); return;
       }
-      await JSZip.loadAsync(archivo,{checkCRC32:true});
+      await JSZip.loadAsync(await archivo.arrayBuffer(),{checkCRC32:true});
       mensaje('ZIP descargado verificado correctamente.');
     } catch { mensaje('No se pudo verificar el ZIP descargado.'); }
   });
