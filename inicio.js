@@ -28,7 +28,7 @@
   if(!token || !db) {estado.hidden=true;return;}
   document.getElementById('inicio-acceso').hidden=true;
   document.getElementById('inicio-salir').hidden=false;
-  db.rpc('panel_procedimientos',{token}).then(({data,error})=>{
+  db.rpc(location.hash === '#documentos' ? 'identidad_documentos' : 'panel_procedimientos',{token}).then(({data,error})=>{
     if(error || !data) {sessionStorage.removeItem('xped-perfil');location.replace('./index.html');return;}
     document.getElementById('inicio-usuario').textContent=[data.nombre,data.iniciales,data.entidad].filter(Boolean).join(' · ');
     if (location.hash === '#segmentacion') {

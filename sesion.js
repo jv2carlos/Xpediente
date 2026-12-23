@@ -116,7 +116,7 @@ async function iniciar() {
         await cliente.auth.signOut({scope:'local'});
         throw new Error();
       }
-      navegador.location.assign('./'+destino+'.html?v=111');
+      navegador.location.assign('./'+destino+'.html?v=122');
     } catch {
       get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
     } finally {
@@ -202,7 +202,7 @@ async function iniciar() {
     estadoUsuarios.textContent = ruc ? 'Consultando usuarios…' : 'Seleccione una entidad para ver sus usuarios.';
     if (!ruc) return;
     try {
-      const {data,error} = await cliente.rpc('perfiles_para_ingreso', {entidad:ruc});
+      const {data,error} = await cliente.rpc(seccion === 'documentos' ? 'perfiles_documentos' : 'perfiles_para_ingreso', {entidad:ruc});
       if (solicitud !== revision) return;
       if (error) throw error;
       for (const usuario of data) {
