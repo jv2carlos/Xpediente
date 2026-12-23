@@ -39,6 +39,8 @@
         mensaje('La limpieza fue rechazada por registros vinculados. No se completó la operación.');
       } else if (error.code === '55P03' || error.code === '57014') {
         mensaje('La base está ocupada. La operación fue cancelada; vuelva a consultar antes de intentar de nuevo.');
+      } else if (error.code === '21000') {
+        mensaje('Supabase rechazó la operación por una condición de borrado. Actualice la página y vuelva a intentar.');
       } else if (error.message === 'DESTINO_OCUPADO') {
         mensaje('Restauración cancelada. La base ya contiene datos operativos o contadores activos.');
       } else if (error.message === 'CATALOGOS_DISTINTOS') {
