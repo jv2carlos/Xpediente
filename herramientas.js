@@ -35,13 +35,17 @@
       } else if (error.message === 'DATOS_CAMBIARON') {
         copia = null;
         mensaje('Los datos cambiaron. Descargue un respaldo actualizado antes de continuar.');
+      } else if (error.message === 'USUARIO_CON_DATOS' || error.message === 'ENTIDAD_CON_DATOS') {
+        mensaje('La limpieza fue rechazada por registros vinculados. No se completó la operación.');
+      } else if (error.code === '55P03' || error.code === '57014') {
+        mensaje('La base está ocupada. La operación fue cancelada; vuelva a consultar antes de intentar de nuevo.');
       } else if (error.message === 'DESTINO_OCUPADO') {
         mensaje('Restauración cancelada. La base ya contiene datos operativos o contadores activos.');
       } else if (error.message === 'CATALOGOS_DISTINTOS') {
         mensaje('Los catálogos o las entidades actuales difieren del ZIP. No se reemplazaron.');
       } else if (['RESPALDO_INVALIDO','ESQUEMA_DISTINTO'].includes(error.message) || /^(22|23)/.test(error.code)) {
         mensaje('El respaldo está incompleto, alterado o es incompatible con esta base. No se restauró ningún registro.');
-      } else mensaje('No se pudo confirmar el resultado. Verifique la conexión y vuelva a consultar los registros.');
+      } else mensaje('No se pudo confirmar el resultado. Vuelva a consultar los registros.'+(error.code ? ' Código: '+error.code : ''));
     } finally { bloqueo(false); }
   }
   async function consultar(accion, revision='', confirmacion='') {
