@@ -66,8 +66,8 @@
   </form>
   <div id="ht-panel" hidden>
     <p id="ht-cifras"></p>
-    <div class="ht-fila"><div><b>Respaldo de la base de datos</b><p>ZIP con datos de Xpediente, historial de migraciones y SQL de restauración. Excluye claves, sesiones y cuentas de Supabase Auth.</p></div><button id="ht-backup">Descargar ZIP</button></div>
-    <div class="ht-fila"><div><b>Limpiar la base de datos</b><p>Elimina expedientes, usuarios, vínculos y registros operativos de todas las entidades. Pone en cero todos los contadores de procesos. Conserva los cinco catálogos y las entidades necesarias. Requiere verificar el ZIP recién descargado.</p></div><button id="ht-limpiar">Limpiar DB</button></div>
+    <div class="ht-fila"><div><b>Respaldo de la base de datos</b><p>ZIP con datos de Xpediente, historial de migraciones y SQL de restauración. Excluye claves, sesiones y cuentas de Supabase Auth.</p></div><div><button id="ht-backup">Descargar ZIP</button> <button id="ht-verificar" type="button">Verificar ZIP</button></div></div>
+    <div class="ht-fila"><div><b>Limpiar la base de datos</b><p>Elimina expedientes, usuarios, vínculos y registros operativos de todas las entidades. Pone en cero todos los contadores de procesos. Conserva los cinco catálogos y las entidades necesarias. Solicita confirmación antes de eliminar.</p></div><button id="ht-limpiar">Limpiar DB</button></div>
     <div class="ht-fila"><div><b>Restaurar desde un respaldo</b><p>Recupera usuarios, vínculos y expedientes en una base vacía o recién limpiada. Deberá reasignar las contraseñas.</p></div><button id="ht-restaurar">Restaurar DB</button></div>
     <input type="file" id="ht-respaldo" accept=".zip" hidden>
     <input type="file" id="ht-archivo" accept=".zip" hidden>

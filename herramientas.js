@@ -121,13 +121,16 @@
       'Debe volver a asignar las contraseñas de los usuarios restaurados. Este archivo no reemplaza un respaldo completo de Supabase.'
     ].join('\n'));
     const blob = await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    // Comprueba la integridad y el número de registros antes de iniciar la descarga.
+    await JSZip.loadAsync(blob,{checkCRC32:true});
+    await leerRespaldo(blob,Object.keys(info.tablas));
     copia = {revision:info.revision,hash:await huella(blob),size:blob.size};
     const enlace = document.createElement('a');
     enlace.download = 'Xpediente_'+fecha.replace(/[:.]/g,'-')+'.zip';
     enlace.href = URL.createObjectURL(blob);
     enlace.click();
     setTimeout(()=>URL.revokeObjectURL(enlace.href),60000);
-    mensaje('Respaldo generado. Mantenga el ZIP privado y compruebe que se guardó antes de limpiar.');
+    mensaje('ZIP generado y comprobado. Para verificar el archivo guardado, pulse Verificar ZIP.');
   });
   async function preguntar(palabra, titulo, detalle) {
     $('ht-alerta').textContent = titulo;
@@ -152,7 +155,6 @@
     const info = await consultar('resumen');
     cifras(info);
     const t = info.tablas;
-    if (copia?.revision !== info.revision) throw Error('DATOS_CAMBIARON');
     const palabra = 'LIMPIAR';
     const detalle =
       '¿Desea limpiar TODAS las entidades? Se borrarán '+t['public.datos']+' expedientes, '+t['public.usuarios']+' usuarios, sus claves y vínculos, '+(t['public.entidad']-info.conservar)+' entidades sin tipos y todos los registros de certificación, evaluadores, adjudicaciones, segmentaciones PAC, dependencias y nomenclaturas.\n\nSe conservarán '+info.conservar+' entidades vinculadas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ y objeto_conv. Los contadores quedarán en cero. No se puede deshacer.';
@@ -221,18 +223,21 @@
     mensaje('Restauración completada. Asigne las claves de los usuarios antes de iniciar sesión.');
   });
   $('ht-limpiar').onclick = () => {
-    if (!copia) { window.alert('Advertencia. Esta operación elimina registros de todas las entidades. Descargue primero el ZIP de respaldo.'); return; }
-    if (!window.confirm('Advertencia. La limpieza eliminará los registros operativos y usuarios de todas las entidades. ¿Desea continuar con la verificación del ZIP?')) return;
+    ejecutar(confirmarLimpieza);
+  };
+  $('ht-verificar').onclick = () => {
     $('ht-archivo').value = '';
-    mensaje('Seleccione el último ZIP descargado para verificarlo antes de borrar.');
     $('ht-archivo').click();
   };
   $('ht-archivo').onchange = () => ejecutar(async () => {
     const archivo = $('ht-archivo').files[0];
     if (!archivo) return;
-    if (!copia || archivo.size !== copia.size || await huella(archivo) !== copia.hash) {
-      mensaje('El archivo no coincide con el último respaldo. No se borró ningún registro.'); return;
-    }
-    await confirmarLimpieza();
+    try {
+      if (!copia || archivo.size !== copia.size || await huella(archivo) !== copia.hash) {
+        mensaje('El archivo no coincide con el último ZIP generado en esta sesión.'); return;
+      }
+      await JSZip.loadAsync(archivo,{checkCRC32:true});
+      mensaje('ZIP descargado verificado correctamente.');
+    } catch { mensaje('No se pudo verificar el ZIP descargado.'); }
   });
 })();
