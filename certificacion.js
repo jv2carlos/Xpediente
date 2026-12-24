@@ -126,7 +126,7 @@
     const ficha = (rotulo,filas) => '<div class="ficha"><b>'+rotulo+'</b><div>'+filas+'</div></div>';
     const firma = cargo => '<div class="firma"></div><h3 class="pie">'+cargo+'</h3>';
     const documento = seccion(1,ficha('DATOS DEL DOCUMENTO',fila(designacion?'N°':'DOCUMENTO N°',e(informe))+
-      (designacion?'':fila('REFERENCIA:','EXPED. N° '+e(actual.nro_rq)))+
+      (designacion?'':fila('REFERENCIA:',e(actual.nro_rq)))+
       fila('Fecha',designacion ? fechaCortaHoy() : fecha(sol.fecha))));
     const base = n => seccion(n,banda('BASE LEGAL')+'<p class="legal">'+legal+'</p>');
     const obs = n => seccion(n,banda('OBSERVACIONES')+'<div class="observaciones"></div>');

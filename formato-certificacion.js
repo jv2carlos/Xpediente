@@ -37,7 +37,8 @@ function formatoCertificacion(expediente, solicitud, panel) {
 <colgroup>${[3.5,29,8.5,10.5,9.5,9,8,8,7,7].map(w=>'<col style="width:'+w+'%">').join('')}</colgroup>
 <thead><tr><th colspan="10" class="titulo">SOLICITUD DE CERTIFICACIÓN DE CRÉDITO PRESUPUESTARIO.<span class="autor">${escapar(String(panel.iniciales ?? '').trim())}</span></th></tr>
 <tr><th colspan="10" class="subtitulo">${tipo} N° ${escapar(codigo)}</th></tr></thead><tbody>
-<tr><th rowspan="2" class="num">${++numeral}</th><th rowspan="2" class="rotulo">DATOS DEL DOCUMENTO</th><th colspan="4" class="lila derecha">Documento N°</th><td colspan="4" class="valor"><b>${escapar(informe)}</b></td></tr>
+<tr><th rowspan="3" class="num">${++numeral}</th><th rowspan="3" class="rotulo">DATOS DEL DOCUMENTO</th><th colspan="4" class="lila derecha">Documento N°</th><td colspan="4" class="valor"><b>${escapar(informe)}</b></td></tr>
+<tr><td colspan="4" class="lila derecha">Referencia</td><td colspan="4" class="valor"><b>${escapar(expediente.nro_rq)}</b></td></tr>
 <tr><td colspan="4" class="lila derecha">Fecha</td><td colspan="4" class="valor centro"><b>${escapar(fecha)}</b></td></tr>
 ${fila('DEPENDENCIA A LA QUE SE DIRIGE LA SOLICITUD',escapar(solicitud.destino),'valor')}
 ${fila('DEPENDENCIA QUE SOLICITA',escapar(solicitud.solicitante),'valor')}
