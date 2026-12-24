@@ -116,6 +116,7 @@ async function iniciar() {
         await cliente.auth.signOut({scope:'local'});
         throw new Error();
       }
+      sessionStorage.setItem('xped-ultima-actividad', String(Date.now()));
       navegador.location.assign('./'+destino+'.html?v=122');
     } catch {
       get('control-estado').textContent = 'No se pudo validar la clave del administrador.';
@@ -271,6 +272,7 @@ async function iniciar() {
       const plazo = ['hoy', 'mañana', 'en 2 días'][dias];
       await mostrarVigencia('Advertencia de caducidad', 'Su acceso caduca ' + plazo + ' (' + fechaCorta(fecha) + '). Comuníquese con el administrador para renovarlo.');
     }
+    sessionStorage.setItem('xped-ultima-actividad', String(Date.now()));
     sessionStorage.setItem('xped-perfil', token);
     volverABienvenida();
     navegador.location.assign(paginaPrincipal());
