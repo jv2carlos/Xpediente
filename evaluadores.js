@@ -79,7 +79,11 @@
     }
     for (const campo of formularios[clave].querySelectorAll('input')) {
       const valor = guardados[clave]?.ficha[campo.name] ?? (clave === 'propuesta' ? guardados.miembros?.[campo.name] : '') ?? '';
-      campo.value = campo.name === 'nomenclatura' ? nomenclaturaFormulario(valor) : valor;
+      if (campo.name === 'referencia') {
+        campo.value = String(valor || actual.nro_rq || '').replace(/\D/g, '');
+      } else {
+        campo.value = campo.name === 'nomenclatura' ? nomenclaturaFormulario(valor) : valor;
+      }
     }
   }
   async function consultar(extra = {}) {
@@ -225,9 +229,6 @@
   $('ev-cerrar').onclick = cerrar;
   dialog.oncancel = e => { e.preventDefault(); cerrar(); };
   function iniciar(clave) {
-    if (clave === 'propuesta' && !guardados.propuesta && actual.nro_rq) {
-      formularios.propuesta.elements.referencia.value = 'REQ/PEDIDO/EXPED: ' + actual.nro_rq;
-    }
     edicion = clave; aviso.textContent = ''; controles(); formularios[clave].elements.oficio.focus();
   }
   const comboComite = formularios.propuesta.elements.conformacion;
