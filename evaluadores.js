@@ -495,7 +495,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
       firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
   } else {
     paginas=[encabezado+'<h3>SOLICITUD DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</aside>'+tabla(
-      banda(1,'DATOS DEL DOCUMENTO',4)+fila(null,'Documento N°',oficio)+fila(null,'REFERENCIA',propuesta.referencia)+fila(null,'Fecha',fecha(propuesta.fecha))+
+      banda(1,'DATOS DEL DOCUMENTO',4)+fila(null,'Documento N°',oficio)+fila(null,'REFERENCIA',expediente.nro_rq)+fila(null,'Fecha',fecha(propuesta.fecha))+
       fila(2,'DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA',propuesta.destino)+fila(3,'DEPENDENCIA QUE SOLICITA LA PROPUESTA',propuesta.solicitante)+
       fila(4,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',codigo)+
       banda(5,'PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD',4)+miembros([0,1],['Presidente Titular','Presidente Suplente'])+
