@@ -200,3 +200,8 @@
 #informe header {color:white;background:#153956;padding:7px 14px}
 #informe iframe {width:100%;border:none;flex:1;min-height:0}
 #cerrar-informe {background:#b4232e}
+
+.tabla-excel th:nth-child(4) {width:29%}
+.tabla-excel td select {display:block;width:100%;max-width:270px;margin-top:4px;color:#12344a;background:white;font:inherit;padding:4px}
+.tabla-excel tr.invalida {background:#ffe5e5}
+.tabla-excel td.pendiente {background:#fff1b7}

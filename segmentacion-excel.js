@@ -47,7 +47,7 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
     }
   };
 
-  function leer(hoja) {
+  function leer(hoja, fichero) {
     if (!hoja) throw new Error('El archivo debe incluir una hoja con los datos.');
     const esperadas = columnas.map(normalizar);
     const posiciones = esperadas.map(nombre => hoja.getRow(1).values.findIndex(valor =>
@@ -58,13 +58,13 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
     const porObjeto = catalogo(objetos);
     const porTipo = catalogo(tipos);
     const errores = [];
-    const validas = [];
+    const registros = [];
     hoja.eachRow((fila, numero) => {
       if (numero === 1) return;
       const celdas = posiciones.map(i => fila.getCell(i));
       const valores = celdas.map(c => c.text.trim());
       if (valores.every(v => !v)) return;
-      if (validas.length + errores.length >= limite) throw new Error('El máximo es de 5,000 registros por archivo.');
+      if (registros.length >= limite) throw new Error('El máximo es de 5,000 registros por archivo.');
       const [nombre, objeto, procedimiento, monto] = valores;
       const datos = {
         denominacion:nombre.toLocaleUpperCase('es-PE'),
@@ -76,23 +76,56 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
       if (celdas.some(c => c.formula || c.value instanceof Date)) fallos.push('use valores sin fórmulas ni fechas');
       if (!nombre) fallos.push('falta denominación');
       if (!datos.objeto) fallos.push('revise el objeto en Segmentación');
-      if (!datos.tipo_procedimiento) fallos.push('revise el tipo de procedimiento en Segmentación');
+
       if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(monto) || datos.cuantia.split('.')[0].length > 16) {
         fallos.push('cuantía inválida, por ejemplo 12500.50');
       }
-      if (fallos.length) {
-        errores.push('Fila ' + numero + ' — ' + fallos.join(', '));
-        return;
-      }
-      validas.push(datos);
       const tr = cuerpo.insertRow();
-      for (const valor of [validas.length,datos.denominacion,datos.objeto,datos.tipo_procedimiento,moneda.format(datos.cuantia)]) {
-        tr.insertCell().textContent = valor;
+      registros.push(datos);
+      tr.insertCell().textContent = registros.length;
+      tr.insertCell().textContent = datos.denominacion;
+      tr.insertCell().textContent = datos.objeto || objeto;
+      const celdaTipo = tr.insertCell();
+      celdaTipo.textContent = datos.tipo_procedimiento || procedimiento || '(vacío)';
+      tr.insertCell().textContent = fallos.length ? monto : moneda.format(datos.cuantia);
+      if (fallos.length || !datos.tipo_procedimiento) {
+        errores.push({numero, fallos, datos});
+        tr.classList.toggle('invalida', !!fallos.length);
+      }
+      if (!datos.tipo_procedimiento) {
+        const opciones = document.createElement('select');
+        opciones.setAttribute('aria-label', 'Tipo de procedimiento de la fila ' + numero + ' de Excel');
+        opciones.add(new Option('Seleccione el tipo correcto…',''));
+        for (const tipo of porTipo.values()) opciones.add(new Option(tipo,tipo));
+        opciones.onchange = () => {
+          datos.tipo_procedimiento = opciones.value;
+          celdaTipo.classList.toggle('pendiente', !opciones.value);
+          validar();
+        };
+        celdaTipo.classList.add('pendiente');
+        celdaTipo.append(opciones);
       }
     });
-    if (errores.length) throw new Error('Filas por corregir: ' + errores.length + '\n' + errores.slice(0,10).join('\n'));
-    if (!validas.length) throw new Error('Complete el formato a partir de la segunda fila.');
-    return validas;
+    if (!registros.length) throw new Error('Complete el formato a partir de la segunda fila.');
+    function validar() {
+      const pendientes = errores.filter(e => e.fallos.length || !e.datos.tipo_procedimiento);
+      confirmar.disabled = pendientes.length > 0;
+      filas = pendientes.length ? [] : registros;
+      if (pendientes.length) {
+        const mensajes = pendientes.slice(0,10).map(({numero,fallos,datos}) => {
+          const avisos = [...fallos];
+          if (!datos.tipo_procedimiento) avisos.push(porTipo.size
+            ? 'seleccione el tipo de procedimiento en la tabla'
+            : 'no hay tipos de procedimiento disponibles para esta entidad');
+          return 'Fila ' + numero + ' de Excel — ' + avisos.join(', ');
+        });
+        detalle.textContent = 'Filas por corregir: ' + pendientes.length + '\n' + mensajes.join('\n');
+      } else {
+        detalle.textContent = fichero.name + ' · ' + filas.length + ' registros · ' + porId('entidad').textContent +
+          '\nSe agregarán los registros nuevos y se omitirán los duplicados exactos. Complete el riesgo con Edita.';
+      }
+    }
+    validar();
   }
 
   porId('adjuntar').onclick = () => {
@@ -120,10 +153,7 @@ function configurarExcelSegmentacion(obtenerCatalogos, importar) {
         throw new Error('No se pudo leer el archivo. Guárdelo en formato .xlsx sin contraseña.');
       }
       if (turno !== lectura || !vista.open) return;
-      filas = leer(libro.getWorksheet('Segmentación') || libro.worksheets[0]);
-      detalle.textContent = fichero.name + ' · ' + filas.length + ' registros · ' + porId('entidad').textContent +
-        '\nSe agregarán los registros nuevos y se omitirán los duplicados exactos. Complete el riesgo con Edita.';
-      confirmar.disabled = false;
+      leer(libro.getWorksheet('Segmentación') || libro.worksheets[0], fichero);
     } catch (error) {
       if (turno !== lectura) return;
       cuerpo.replaceChildren();
