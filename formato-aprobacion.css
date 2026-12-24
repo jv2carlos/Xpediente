@@ -62,3 +62,20 @@
 
 /* Borde inferior de la celda Fecha del documento en la solicitud. */
 #ap-papel[data-modelo=sol]::after{content:"";position:absolute;left:56.21%;right:4.65%;top:19.51%;border-top:1pt solid black;pointer-events:none}
+
+/* Sustituye el rótulo impreso en la plantilla de la solicitud. */
+#ap-papel[data-modelo="sol"]::before {
+  content: "DOCUMENTO Nº";
+  position: absolute;
+  top: calc(100 / 820 * 100%);
+  right: calc(255 / 580 * 100%);
+  width: 32mm; z-index: 1;
+  height: calc(15 / 820 * 100%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: #c9ecfa;
+  color: black;
+  font: bold 8.5pt Arial, sans-serif;
+  print-color-adjust: exact;
+}
