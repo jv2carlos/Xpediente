@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizaciones · Xpediente</title>
+<link rel="stylesheet" href="./compras-diseno.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=1"></script><script defer src="./cotizaciones.js?v=1"></script>
+</head><body><main class="pagina">
+<header class="titulo"><h1>COTIZACIONES (CTZ)</h1><a href="./menu-documentos.html">Volver</a></header>
+<p class="nota">Diseño · Los datos de prueba se conservan en esta pestaña.</p>
+<section class="zona-busqueda ctz-busqueda">
+<div class="busqueda"><strong>BUSCAR:</strong><input id="buscar" aria-label="Buscar">
+<label><input name="criterio" type="radio" value="expediente" checked> EXP</label>
+<label><input name="criterio" type="radio" value="denominacion"> DENOM</label>
+<label><input name="criterio" type="radio" value="ctz"> CTZ</label></div>
+<div class="scroll"><table class="grilla ctz-grid"><thead><tr><th>EXP</th><th>DENOM</th><th>Objeto</th><th>FECHA</th><th>CTZ</th><th>FECHA_CTZ</th><th>CC</th><th>FECHA_CC</th><th>ESTADO</th><th>FECHA_ESTADO</th></tr></thead><tbody id="filas"></tbody></table></div>
+</section>
+<form id="ficha" class="ctz-ficha">
+<div class="ident"><label>Expediente <select id="expediente" required disabled><option value="">Seleccione</option></select></label>
+<label>Objeto <input id="objeto" readonly></label></div>
+<label class="descripcion">Denominación <textarea id="denominacion" readonly></textarea></label>
+<div class="fechas"><label>Fecha Publicación <input id="publicacion" placeholder="dd-mm-aaaa" maxlength="10" disabled required></label>
+<label>Fecha Fin <input id="fin" placeholder="dd-mm-aaaa" maxlength="10" disabled required></label>
+<label>Hora Fin <input id="hora" type="time" disabled required></label></div>
+<div class="contactos">
+<label>Correos Destinos <span><input id="correos" disabled><button type="button" data-campo="correos" class="puntos" disabled>…</button></span></label>
+<label>Números Contacto <span><input id="telefonos" disabled><button type="button" data-campo="telefonos" class="puntos" disabled>…</button></span></label>
+<label>Nombre Contacto <span><input id="contacto" disabled><button type="button" data-campo="contacto" class="puntos" disabled>…</button></span></label>
+</div>
+<div class="botones"><button type="button" disabled id="nuevo" class="azul">Nuevo</button><button type="button" disabled id="editar" class="verde">Editar</button><button type="button" disabled id="eliminar" class="rojo">Eliminar</button><button type="button" disabled id="imprimir" class="negro">Imprimir</button></div>
+</form>
+<section class="detalle-ctz"><div class="barra-detalle"><strong>Detalles del Requerimiento:</strong>
+<button disabled id="formato" class="naranja">Descargar Formato</button><button disabled id="excel" class="verde">Excel</button>
+<button disabled id="agregar-item" class="azul">+ Ítem</button></div>
+<div class="scroll"><table class="grilla items"><thead><tr><th>DENOMI</th><th>UNIDAD MEDIDA</th><th>CANTIDAD</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
+<button disabled id="comparativo" class="morado">Cuadro<br>Comparativo</button></section>
+<p id="estado" role="status" aria-live="polite">Verificando acceso…</p>
+</main>
+<dialog id="contacto-dialogo"><form method="dialog"><h2 id="contacto-titulo"></h2><label>Valor <input id="contacto-valor"></label><div><button value="cancelar">Cancelar</button><button value="guardar">Aceptar</button></div></form></dialog>
+<dialog id="confirmar"><form method="dialog"><p>¿Está seguro de eliminar esta cotización?</p><div><button value="no">Cancelar</button><button value="si">Eliminar</button></div></form></dialog>
+</body></html>

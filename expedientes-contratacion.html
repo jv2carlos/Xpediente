@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expedientes de contratación · Xpediente</title>
+  <link rel="stylesheet" href="./expedientes-contratacion.css?v=1">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <script defer src="./conexion.js?v=30"></script>
+  <script defer src="./documentos-diseno.js?v=1"></script>
+  <script defer src="./expedientes-contratacion.js?v=1"></script>
+</head>
+<body>
+  <main class="pagina">
+    <header class="titulo"><h1>EXPEDIENTES DE CONTRATACIÓN</h1><a href="./menu-documentos.html">Volver</a></header>
+    <p class="nota">Diseño · Los datos de prueba se conservan en esta pestaña.</p>
+    <section class="busqueda" aria-label="Buscar expedientes">
+      <strong>BUSCAR:</strong>
+      <input id="buscar" type="search" aria-label="Texto de búsqueda" autocomplete="off">
+      <div class="criterios">
+        <label><input type="radio" name="criterio" value="expediente" checked> EXPED</label>
+        <label><input type="radio" name="criterio" value="denominacion"> DENOM</label>
+        <label><input type="radio" name="criterio" value="objeto"> Objeto:</label>
+        <select id="filtro-objeto" aria-label="Filtrar por objeto"><option value="">Todos</option></select>
+      </div>
+    </section>
+    <section class="marco-grid" aria-label="Listado de expedientes">
+      <div class="desplazamiento">
+        <table>
+          <colgroup>
+            <col style="width:7%"><col style="width:16%"><col style="width:7%"><col style="width:5%">
+            <col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:8%">
+            <col style="width:12%"><col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:5%">
+          </colgroup>
+          <thead><tr>
+            <th>EXP</th><th>DENOMINACIÓN</th><th>FECHA</th><th>CTZ</th><th>FECHA</th>
+            <th>CUADRO C.</th><th>FECHA</th><th>RUC</th><th>RAZÓN SOCIAL</th>
+            <th>MONTO</th><th>ESTADO</th><th>FECHA</th><th>USER</th>
+          </tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+    </section>
+    <form id="ficha" class="ficha">
+      <div class="datos">
+        <label for="expediente">Expediente:</label>
+        <input id="expediente" maxlength="80" required disabled autocomplete="off">
+        <label for="objeto">Objeto:</label>
+        <select id="objeto" required disabled><option value="">Seleccione</option></select>
+        <label for="fecha">Fecha:</label>
+        <input id="fecha" placeholder="dd-mm-aaaa" maxlength="10" required disabled autocomplete="off">
+      </div>
+      <div class="denominacion">
+        <label for="denominacion">Denominación:</label>
+        <textarea id="denominacion" maxlength="5000" required disabled></textarea>
+      </div>
+      <div class="acciones">
+        <button id="nuevo" type="button" disabled>Nuevo</button>
+        <button id="editar" type="button" disabled>Editar</button>
+        <button id="eliminar" type="button" disabled>Eliminar</button>
+      </div>
+    </form>
+    <p id="estado" role="status" aria-live="polite">Cargando expedientes…</p>
+    <button id="reintentar" type="button" hidden>Reintentar</button>
+  </main>
+  <dialog id="confirmar" aria-labelledby="pregunta">
+    <p id="pregunta">¿Está seguro de eliminar el expediente seleccionado?</p>
+    <form method="dialog"><button value="no" autofocus>Cancelar</button><button value="si">Eliminar</button></form>
+  </dialog>
+</body>
+</html>
