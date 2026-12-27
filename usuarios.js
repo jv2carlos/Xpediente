@@ -45,7 +45,7 @@ function seleccionar(usuario, nuevoModo = 'consulta') {
   iniciales.value = usuario?.iniciales ?? '';
   entidad.value = usuario?.ruc ?? (nuevoModo === 'nuevo' ? filtro.value : '');
   caduca.value = usuario?.FechaCaduca ?? '';
-  tipoUsuario.value = usuario?.TipoUser === 'Invitado' ? 'Invitado1' : (usuario?.TipoUser ?? 'User');
+  tipoUsuario.value = usuario?.TipoUser === 'Invitado' ? 'Invitado1' : (!usuario?.TipoUser || usuario.TipoUser === 'User' ? 'User1' : usuario.TipoUser);
   controles();
 }
 
@@ -105,7 +105,7 @@ async function listarUsuarios() {
     });
     fila.insertCell().append(boton);
     fila.insertCell().textContent = usuario.iniciales ?? '';
-    fila.insertCell().textContent = usuario.TipoUser === 'Invitado' ? 'Invitado1' : (usuario.TipoUser ?? 'User');
+    fila.insertCell().textContent = usuario.TipoUser === 'Invitado' ? 'Invitado1' : (!usuario.TipoUser || usuario.TipoUser === 'User' ? 'User1' : usuario.TipoUser);
     fila.insertCell().textContent = fechaCorta(usuario.FechaCaduca) || '—';
   }
   qs('total-usuarios').textContent = usuarios.length + (usuarios.length === 1 ? ' usuario' : ' usuarios');
