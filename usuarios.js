@@ -279,3 +279,46 @@ document.querySelector('header a').addEventListener('click',async event=>{
   finally {location.assign('./index.html');}
 });
 iniciarUsuarios();
+
+(() => {
+  const grid = document.getElementById('grid-usuarios');
+  const ayuda = document.getElementById('ayuda-tipos-usuarios');
+  if (!grid || !ayuda) return;
+  let puntero = false, teclado = false;
+  function colocar() {
+    if (ayuda.hidden) return;
+    const g = grid.getBoundingClientRect(), a = ayuda.getBoundingClientRect();
+    const margen = 12, espacio = 10;
+    const ancho = document.documentElement.clientWidth;
+    const alto = document.documentElement.clientHeight;
+    let x = g.left, y = g.bottom + espacio;
+    if (g.right + espacio + a.width <= ancho - margen) {
+      x = g.right + espacio; y = g.top;
+    } else if (y + a.height > alto - margen && g.top - espacio - a.height >= margen) {
+      y = g.top - espacio - a.height;
+    }
+    ayuda.style.left = Math.max(margen, Math.min(x, ancho - a.width - margen)) + 'px';
+    ayuda.style.top = Math.max(margen, Math.min(y, alto - a.height - margen)) + 'px';
+  }
+  function mostrar() { ayuda.hidden = false; colocar(); }
+  function ocultar() { ayuda.hidden = true; }
+  grid.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse') return;
+    puntero = true; mostrar();
+  });
+  grid.addEventListener('pointerleave', () => { puntero = false; if (!teclado) ocultar(); });
+  grid.addEventListener('pointerdown', () => { puntero = false; teclado = false; ocultar(); });
+  grid.addEventListener('focusin', e => {
+    teclado = e.target.matches(':focus-visible');
+    if (teclado) mostrar();
+  });
+  grid.addEventListener('focusout', e => {
+    if (!grid.contains(e.relatedTarget)) { teclado = false; if (!puntero) ocultar(); }
+  });
+  grid.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { puntero = false; teclado = false; ocultar(); }
+  });
+  window.addEventListener('resize', colocar);
+  window.addEventListener('scroll', colocar, true);
+  ayuda.querySelector('img').addEventListener('load', colocar);
+})();

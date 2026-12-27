@@ -121,3 +121,27 @@ td { background: #fff; overflow-wrap: anywhere; }
   padding: .65rem;
 }
 .usuarios-gestion .grid-usuarios th:last-child { white-space: nowrap; }
+
+/* Ayuda visual de tipos de usuario al pasar por el grid. */
+#ayuda-tipos-usuarios {
+  position: fixed;
+  z-index: 1000;
+  width: min(490px, calc(100vw - 24px));
+  padding: 0;
+  background: white;
+  border: 1px solid #647989;
+  border-radius: 4px;
+  box-shadow: 0 5px 18px #142c4160;
+  pointer-events: none;
+  overflow: hidden;
+}
+#ayuda-tipos-usuarios[hidden] { display: none; }
+#ayuda-tipos-usuarios img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 24px);
+  object-fit: contain;
+  background: white;
+}
+#grid-usuarios:focus-visible { outline: 2px solid #ffd148; outline-offset: 3px; }

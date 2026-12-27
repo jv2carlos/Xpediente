@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="./vista-pantalla.js?v=1"></script>
   <title>Relación de usuarios · Xped-X</title>
-  <link rel="stylesheet" href="./estilos.css?v=20">
+  <link rel="stylesheet" href="./estilos.css?v=21">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="./confirmar-guardado.css">
   <script defer src="./confirmar-guardado.js"></script>
   <script defer src="./conexion.js?v=30"></script>
   <script defer src="./fechas-formato.js?v=1"></script>
-  <script defer src="./usuarios.js?v=73"></script>
+  <script defer src="./usuarios.js?v=74"></script>
 </head>
 <body>
   <main class="ventana usuarios-gestion">
@@ -23,11 +23,14 @@
         <section aria-labelledby="titulo-lista">
           <label id="titulo-lista" for="filtro">Filtrar por entidad</label>
           <select id="filtro"></select>
-          <div class="grid-usuarios">
+          <div class="grid-usuarios" id="grid-usuarios" tabindex="0" role="region" aria-label="Lista de usuarios" aria-describedby="ayuda-tipos-usuarios">
             <table>
               <thead><tr><th scope="col">DNI</th><th scope="col">Nombre de usuario</th><th scope="col">Iniciales</th><th scope="col">Tipo de usuario</th><th scope="col">Caduca</th></tr></thead>
               <tbody id="usuarios-filas"></tbody>
             </table>
+          </div>
+          <div id="ayuda-tipos-usuarios" role="tooltip" hidden>
+            <img src="./ayuda-tipos-usuarios.png" alt="Usuarios. Admin: todas las opciones con todos los objetos. User1: las dos últimas opciones con todos los objetos. User2: las dos últimas opciones solo para objetos diferentes a bienes. User3: las dos últimas opciones solo para bienes. Invitado1: última opción con todos los objetos. Invitado2: última opción solo para objetos diferentes a bienes. Invitado3: última opción solo para bienes.">
           </div>
           <div class="pie-usuarios">
             <span id="total-usuarios"></span>
