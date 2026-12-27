@@ -76,3 +76,9 @@ tr.seleccionada td{background:#21466b;color:white}
 #abrir-fecha{border:0;background:transparent;color:#183247;display:grid;place-items:center;width:22px;height:20px;padding:0;flex:none}
 #fecha-calendario{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:650px){.ficha{grid-template-columns:122px minmax(120px,1fr)}}
+
+/* Fechas y montos alineados al borde derecho del grid. */
+table,th,td,td:nth-child(12),td:nth-child(13){font-size:10pt}
+th:nth-child(4),td:nth-child(4),th:nth-child(6),td:nth-child(6),
+th:nth-child(8),td:nth-child(8),th:nth-child(11),td:nth-child(11),
+th:nth-child(13),td:nth-child(13){text-align:right}

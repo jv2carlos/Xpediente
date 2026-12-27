@@ -36,8 +36,16 @@ const DisenoDocumentos=(()=>{
     try{estado=JSON.parse(sessionStorage.getItem(clave)||'null');}catch{}
     if(!estado||!Array.isArray(estado.expedientes))estado={expedientes:[],cotizaciones:[],cuadros:[]};
     estado.cotizaciones=estado.cotizaciones||[];estado.cuadros=estado.cuadros||[];
+    const borradoresExpedientes=estado.expedientes;
+    if(opcion==='cotizaciones'){
+      const lista=await db.rpc('listar_expedientes_cotizaciones',{token});
+      if(lista.error)throw Error('No se pudieron cargar los expedientes de Supabase.');
+      estado.expedientes=(lista.data||[]).map(r=>({id:'db:'+r.Id,expediente:String(r.EXP),
+        denominacion:r.DENOMINACION,objeto:r.OBJETO,fecha:r.FECHA_EXP}));
+    }
     const permite=obj=>data.alcance==='todos'||(data.alcance==='bienes'?normal(obj)==='BIEN':normal(obj)!=='BIEN'&&!!obj);
-    return {datos:estado,perfil:data,permite,guardar:()=>sessionStorage.setItem(clave,JSON.stringify(estado))};
+    return {datos:estado,perfil:data,permite,guardar:()=>sessionStorage.setItem(clave,JSON.stringify(
+      opcion==='cotizaciones'?{...estado,expedientes:borradoresExpedientes}:estado))};
   }
   return {$,objetos,hoy,corta,iso,normal,dinero,uid,escapar,excel,abrir};
 })();

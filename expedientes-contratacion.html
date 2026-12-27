@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Expedientes de contratación · Xpediente</title>
-  <link rel="stylesheet" href="./expedientes-contratacion.css?v=2">
+  <link rel="stylesheet" href="./expedientes-contratacion.css?v=3">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js?v=30"></script>
   <script defer src="./documentos-diseno.js?v=1"></script>
-  <script defer src="./expedientes-contratacion.js?v=2"></script>
+  <script defer src="./expedientes-contratacion.js?v=3"></script>
 </head>
 <body>
   <main class="pagina">
     <header class="titulo"><h1>EXPEDIENTES DE CONTRATACIÓN</h1><a href="./menu-documentos.html">Volver</a></header>
-    <p class="nota">Diseño · Los datos de prueba se conservan en esta pestaña.</p>
+    <p class="nota">Datos de la entidad de tu sesión · Supabase</p>
     <section class="busqueda" aria-label="Buscar expedientes">
       <strong>BUSCAR:</strong>
       <input id="buscar" type="search" autocapitalize="characters" aria-label="Texto de búsqueda" autocomplete="off">
@@ -45,7 +45,7 @@
     <form id="ficha" class="ficha">
       <div class="datos">
         <label for="expediente">Expediente:</label>
-        <input id="expediente" autocapitalize="characters" maxlength="80" required disabled autocomplete="off">
+        <input id="expediente" inputmode="numeric" pattern="[0-9]+" maxlength="10" required disabled autocomplete="off">
         <label for="objeto">Objeto:</label>
         <select id="objeto" required disabled><option value="">Seleccione</option></select>
         <label for="fecha">Fecha:</label>

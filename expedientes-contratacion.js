@@ -1,46 +1,59 @@
 (async()=>{
- const {$,objetos,hoy,corta,iso,normal,uid,abrir}=DisenoDocumentos;
- let ctx,actual=null,modo='consulta';
+ const {$,hoy,corta,iso,normal,dinero}=DisenoDocumentos;
+ const db=conectarSupabase(),token=sessionStorage.getItem('xped-perfil');
  const grid=$('contenedor-grid'),body=$('filas');
+ let registros=[],actual=null,modo='consulta',listo=false,ocupado=false;
  const msg=t=>$('estado').textContent=t;
- const ficha=r=>{
+ async function operar(accion,registro_id=null,datos={}){
+   const {data,error}=await db.rpc('operar_expedientes_contratacion',{token,accion,registro_id,datos});
+   if(error)throw error;return data;
+ }
+ function errorTexto(e){
+   if(e?.code==='42501')return 'Acceso denegado o sesión vencida. Vuelva a iniciar sesión.';
+   if(e?.code==='23505')return 'Ya existe ese número de expediente en la entidad.';
+   if(e?.code==='23503')return 'El expediente tiene registros vinculados y no se puede eliminar o renumerar.';
+   if(e?.code==='P0002')return 'El expediente ya no existe o no pertenece a la entidad.';
+   return e?.message||'No se pudo completar la operación. Intente nuevamente.';
+ }
+ const map=r=>({id:r.Id,expediente:String(r.EXP),denominacion:r.DENOMINACION,objeto:r.OBJETO,
+   fecha:r.FECHA_EXP,ctz:r.CTZ,fechaCtz:r.FECHA_CTZ,cuadro:r.CUADRO_C,fechaCuadro:r.FECHA_CC,
+   ruc:r.RUC,razon:r.RAZON_SOCIAL,monto:r.MONTO_BP,estado:r.ESTADO,fechaEstado:r.FECHA_ESTADO,usuario:r.USER});
+ function ficha(r){
    for(const k of ['expediente','objeto','denominacion'])$(k).value=r?.[k]||'';
-   $('fecha').value=corta(r?.fecha);$('fecha-calendario').value=r?.fecha?.slice(0,10)||'';$('fecha').setCustomValidity('');
- };
+   $('fecha').value=corta(r?.fecha);$('fecha-calendario').value=r?.fecha||'';$('fecha').setCustomValidity('');
+ }
  function pintar(){
    const activo=modo!=='consulta';
-   ['expediente','objeto','fecha','fecha-calendario','abrir-fecha','denominacion'].forEach(k=>$(k).disabled=!activo);
-   $('nuevo').disabled=!ctx;$('nuevo').textContent=activo?'Guardar':'Nuevo';
+   ['expediente','objeto','fecha','fecha-calendario','abrir-fecha','denominacion'].forEach(k=>$(k).disabled=!activo||ocupado);
+   $('nuevo').disabled=!listo||ocupado;$('nuevo').textContent=activo?'Guardar':'Nuevo';
    $('nuevo').classList.toggle('guardando',activo);
-   $('editar').disabled=!ctx||(!activo&&!actual);$('editar').textContent=activo?'Cancelar':'Editar';
-   $('eliminar').disabled=!ctx||activo||!actual;
+   $('editar').disabled=!listo||ocupado||(!activo&&!actual);$('editar').textContent=activo?'Cancelar':'Editar';
+   $('eliminar').disabled=!listo||ocupado||activo||!actual;
  }
  function seleccionar(r,tr){
-   if(modo!=='consulta')return;
+   if(modo!=='consulta'||ocupado)return;
    actual=r;ficha(r);
    body.querySelectorAll('tr[data-id]').forEach(x=>{
      const sel=x===tr;x.classList.toggle('seleccionada',sel);x.setAttribute('aria-selected',String(sel));
-   });
-   pintar();
+   });pintar();
  }
  function grilla(){
    const criterio=document.querySelector('[name=criterio]:checked').value,txt=normal($('buscar').value);
    if(criterio!=='objeto')$('filtro-objeto').value='';
    $('buscar').disabled=criterio==='objeto';
-   const lista=ctx.datos.expedientes.filter(r=>criterio==='objeto'
+   const lista=registros.filter(r=>criterio==='objeto'
      ?(!$('filtro-objeto').value||r.objeto===$('filtro-objeto').value)
-     :normal(r[criterio]).includes(txt))
-     .sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
+     :normal(r[criterio]).includes(txt)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||b.id-a.id);
    if(actual&&!lista.some(r=>r.id===actual.id)&&modo==='consulta'){actual=null;ficha(null);}
    body.replaceChildren();
    for(const r of lista){
      const tr=document.createElement('tr');tr.tabIndex=-1;tr.dataset.id=r.id;
      const sel=actual?.id===r.id;tr.classList.toggle('seleccionada',sel);tr.setAttribute('aria-selected',String(sel));
-     [r.expediente,r.denominacion,r.objeto,corta(r.fecha),'','','','','','','',
-       r.estado||'REGISTRADO',corta(r.fecha_estado),r.usuario].forEach(v=>{
+     [r.expediente,r.denominacion,r.objeto,corta(r.fecha),r.ctz,corta(r.fechaCtz),r.cuadro,corta(r.fechaCuadro),
+       r.ruc,r.razon,dinero(r.monto),r.estado,corta(r.fechaEstado),r.usuario].forEach(v=>{
        const td=document.createElement('td');td.textContent=v??'';td.title=String(v??'');tr.append(td);
      });
-     tr.onclick=()=>seleccionar(r,tr);tr._registro=r;body.append(tr);
+     tr.onclick=()=>seleccionar(r,tr);body.append(tr);
    }
    for(let i=lista.length;i<10;i++){
      const tr=document.createElement('tr');tr.className='vacia';tr.setAttribute('aria-hidden','true');
@@ -51,66 +64,73 @@
    if(modo!=='consulta')return;
    const filas=[...body.querySelectorAll('tr[data-id]')];
    const fila=filas.find(x=>x.classList.contains('seleccionada'))||filas[0];
-   if(fila){fila.click();fila.focus({preventScroll:true});}
+   if(fila){fila.click();fila.focus({preventScroll:true});fila.scrollIntoView({block:'nearest'});}
    else grid.focus({preventScroll:true});
  }
- function refrescar(enfocar=false){
-   ficha(actual);grilla();pintar();msg(ctx.datos.expedientes.length+' expedientes de prueba.');
-   if(enfocar)enfocarGrid();
+ async function cargar(id=null,enfocar=true){
+   const data=await operar('listar');
+   registros=(data.registros||[]).map(map);
+   for(const k of ['objeto','filtro-objeto']){
+     $(k).replaceChildren(new Option(k==='objeto'?'Seleccione':'Todos',''),...(data.objetos||[]).map(x=>new Option(x,x)));
+   }
+   actual=registros.find(r=>r.id===id)||null;modo='consulta';listo=true;
+   ficha(actual);grilla();pintar();msg(registros.length+' expedientes de la entidad.');
+   $('reintentar').hidden=true;if(enfocar)enfocarGrid();
  }
  grid.addEventListener('keydown',e=>{
-   if(modo!=='consulta')return;
+   if(modo!=='consulta'||ocupado)return;
    const filas=[...body.querySelectorAll('tr[data-id]')];if(!filas.length)return;
    const i=filas.indexOf(document.activeElement);
-   if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Enter'||e.key===' '){
-     e.preventDefault();
-     const n=i<0?0:e.key==='ArrowDown'?Math.min(i+1,filas.length-1):e.key==='ArrowUp'?Math.max(i-1,0):i;
+   if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){
+     e.preventDefault();const n=i<0?0:e.key==='ArrowDown'?Math.min(i+1,filas.length-1):e.key==='ArrowUp'?Math.max(i-1,0):i;
      filas[n].click();filas[n].focus();filas[n].scrollIntoView({block:'nearest'});
    }
  });
- $('nuevo').onclick=()=>{
-   if(!ctx)return;
+ $('nuevo').onclick=async()=>{
+   if(!listo||ocupado)return;
    if(modo==='consulta'){modo='nuevo';ficha(null);$('fecha').value=corta(hoy());$('fecha-calendario').value=hoy();pintar();$('expediente').focus();return;}
    if(!$('ficha').reportValidity())return;
-   const fecha=iso($('fecha').value),expediente=$('expediente').value.trim().toUpperCase(),
+   const fecha=iso($('fecha').value),expediente=$('expediente').value.trim(),
      denominacion=$('denominacion').value.trim().toUpperCase(),objeto=$('objeto').value.toUpperCase();
    if(!fecha){$('fecha').setCustomValidity('Ingrese una fecha válida en formato dd-mm-aaaa.');$('fecha').reportValidity();return;}
-   if(!expediente||!denominacion||!objeto){msg('Complete los campos.');return;}
-   const excluir=modo==='editar'?actual?.id:null;
-   if(ctx.datos.expedientes.some(r=>r.expediente===expediente&&r.id!==excluir)){msg('Ya existe ese expediente en el diseño.');return;}
-   if(modo==='editar'){
-     if(objeto!==actual.objeto&&ctx.datos.cotizaciones.some(c=>c.expediente_id===actual.id)){msg('El expediente tiene cotizaciones de prueba.');return;}
-     Object.assign(actual,{expediente,denominacion,objeto,fecha});
-   }else{
-     actual={id:uid(),expediente,denominacion,objeto,fecha,estado:'REGISTRADO',fecha_estado:hoy(),usuario:ctx.perfil.iniciales||ctx.perfil.nombre};
-     ctx.datos.expedientes.push(actual);
+   if(!/^\d{1,10}$/.test(expediente)||Number(expediente)<1||Number(expediente)>2147483647||!denominacion||!objeto){
+     msg('Complete los campos con un número de expediente válido.');return;
    }
-   ctx.guardar();modo='consulta';$('buscar').value='';$('filtro-objeto').value='';
-   document.querySelector('[name=criterio][value=expediente]').checked=true;
-   refrescar(true);msg('Expediente guardado en esta pestaña.');
+   ocupado=true;pintar();
+   try{
+     const r=await operar(modo==='nuevo'?'crear':'editar',modo==='editar'?actual.id:null,{expediente,denominacion,objeto,fecha});
+     $('buscar').value='';$('filtro-objeto').value='';document.querySelector('[name=criterio][value=expediente]').checked=true;
+     try{await cargar(r.Id,false);ocupado=false;pintar();enfocarGrid();msg('Expediente guardado en Supabase.');}
+     catch(e){modo='consulta';listo=false;msg('Se guardó el expediente, pero no se pudo recargar el grid. Use Reintentar.');$('reintentar').hidden=false;}
+   }catch(e){msg(errorTexto(e));}
+   finally{ocupado=false;pintar();}
  };
  $('editar').onclick=()=>{
-   if(modo!=='consulta'){modo='consulta';refrescar(true);return;}
+   if(ocupado)return;
+   if(modo!=='consulta'){modo='consulta';ficha(actual);grilla();pintar();enfocarGrid();return;}
    if(actual){modo='editar';pintar();$('expediente').focus();}
  };
  $('eliminar').onclick=()=>{if(actual&&modo==='consulta'){$('confirmar').returnValue='';$('confirmar').showModal();}};
- $('confirmar').onclose=()=>{
+ $('confirmar').onclose=async()=>{
    if($('confirmar').returnValue!=='si'||!actual){enfocarGrid();return;}
-   if(ctx.datos.cotizaciones.some(c=>c.expediente_id===actual.id)||ctx.datos.cuadros.some(c=>c.expediente_id===actual.id)){
-     msg('El expediente tiene información de prueba vinculada.');enfocarGrid();return;
-   }
-   ctx.datos.expedientes=ctx.datos.expedientes.filter(r=>r.id!==actual.id);actual=null;ctx.guardar();
-   refrescar(true);msg('Expediente eliminado.');
+   ocupado=true;pintar();
+   try{
+     await operar('eliminar',actual.id);
+     try{await cargar(null,false);ocupado=false;pintar();enfocarGrid();msg('Expediente eliminado de Supabase.');}
+     catch(e){listo=false;msg('Se eliminó el expediente, pero no se pudo recargar el grid. Use Reintentar.');$('reintentar').hidden=false;}
+   }catch(e){msg(errorTexto(e));}
+   finally{ocupado=false;pintar();}
  };
  $('ficha').onsubmit=e=>e.preventDefault();
- for(const id of ['buscar','expediente','denominacion']){
+ for(const id of ['buscar','denominacion']){
    $(id).addEventListener('input',e=>{
      const el=e.currentTarget,inicio=el.selectionStart,fin=el.selectionEnd,valor=el.value.toUpperCase();
      if(el.value!==valor){el.value=valor;try{el.setSelectionRange(inicio,fin);}catch{}}
-     if(id==='buscar'&&ctx)grilla();
+     if(id==='buscar'&&listo)grilla();
    });
  }
- $('fecha').addEventListener('input',()=>$('fecha').setCustomValidity(''));
+ $('expediente').oninput=()=>$('expediente').value=$('expediente').value.replace(/\D/g,'').slice(0,10);
+ $('fecha').oninput=()=>$('fecha').setCustomValidity('');
  $('abrir-fecha').onclick=()=>{
    const calendario=$('fecha-calendario');calendario.value=iso($('fecha').value)||hoy();
    try{calendario.showPicker();}catch{calendario.style.cssText='position:static;opacity:1;pointer-events:auto;width:auto;height:auto';calendario.focus();}
@@ -119,14 +139,11 @@
    $('fecha').value=corta($('fecha-calendario').value);$('fecha').setCustomValidity('');
    $('fecha-calendario').removeAttribute('style');$('fecha').focus();
  };
- $('filtro-objeto').onchange=()=>{
-   document.querySelector('[name=criterio][value=objeto]').checked=true;if(ctx)grilla();
- };
- document.querySelectorAll('[name=criterio]').forEach(x=>x.onchange=()=>{if(ctx)grilla();});
- window.addEventListener('pageshow',e=>{if(e.persisted&&ctx&&modo==='consulta')enfocarGrid();});
- try{
-   ctx=await abrir('expedientes');if(!ctx)return;
-   const agregar=(id,lista)=>lista.forEach(x=>$(id).add(new Option(x,x)));
-   agregar('objeto',objetos);agregar('filtro-objeto',objetos);refrescar(true);
- }catch(e){msg(e.message);}
+ $('filtro-objeto').onchange=()=>{document.querySelector('[name=criterio][value=objeto]').checked=true;if(listo)grilla();};
+ document.querySelectorAll('[name=criterio]').forEach(x=>x.onchange=()=>{if(listo)grilla();});
+ $('reintentar').onclick=async()=>{try{await cargar();}catch(e){msg(errorTexto(e));}};
+ window.addEventListener('pageshow',e=>{if(e.persisted&&listo&&modo==='consulta')enfocarGrid();});
+ if(!token){location.replace('./index.html');return;}
+ if(!db){msg('No se pudo conectar con Supabase.');$('reintentar').hidden=false;return;}
+ try{await cargar();}catch(e){msg(errorTexto(e));$('reintentar').hidden=false;pintar();}
 })();
