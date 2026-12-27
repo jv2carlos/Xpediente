@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f0edf4;color:#183451;font-family:Arial,sans-serif}
+.pagina{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.menu{width:min(100%,390px)}
+h1{margin:0 0 9px;padding:12px 15px;background:#183859;color:#fff;font:700 16px Georgia,serif;border-radius:4px;box-shadow:0 2px 4px #0003}
+.tarjeta{display:grid;gap:10px;padding:18px 24px 22px;background:linear-gradient(#cbb4ef,#a385cf 72%,#805bb0);border:1px solid #795aa3;border-radius:22px;box-shadow:0 3px 5px #0003}
+.identidad{margin:0 0 3px;text-align:center;font-size:13px;font-weight:700}
+.opcion{min-height:60px;border:2px solid #243b4b;border-radius:12px;color:white;font:700 19px Georgia,serif;cursor:pointer;padding:8px}
+.expedientes{background:#bd4b4e;border-color:#642b29}
+.areas{background:#00a851;border-color:#28653a}
+.cotizaciones{background:#43a7be;border-color:#235a67}
+.opcion:disabled{opacity:.47;cursor:not-allowed;filter:grayscale(.35)}
+button:focus-visible{outline:3px solid #162f4c;outline-offset:3px}
+#alcance,#estado{font-size:13px;text-align:center;margin:10px 0}
+.acciones{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.acciones button,dialog button{border:1px solid #183859;border-radius:6px;background:#183859;color:#fff;padding:8px 16px;cursor:pointer}
+dialog{max-width:min(90vw,400px);border:1px solid #795aa3;border-radius:12px;padding:22px;color:#183451}
+dialog::backdrop{background:#17263888}
+dialog h2{margin-top:0;font-size:20px}
+[hidden]{display:none!important}

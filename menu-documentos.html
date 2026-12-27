@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otros documentos · Xpediente</title>
+  <link rel="stylesheet" href="./menu-documentos.css?v=1">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+  <script defer src="./conexion.js?v=30"></script>
+  <script defer src="./menu-documentos.js?v=1"></script>
+</head>
+<body>
+  <main class="pagina">
+    <div class="menu">
+      <h1>SELECCIONE</h1>
+      <section class="tarjeta" aria-label="Otros documentos">
+        <p id="identidad" class="identidad" hidden></p>
+        <button type="button" class="opcion expedientes" data-opcion="expedientes" disabled>Expedientes</button>
+        <button type="button" class="opcion areas" data-opcion="areas" disabled>Expedientes x Áreas</button>
+        <button type="button" class="opcion cotizaciones" data-opcion="cotizaciones" disabled>Cotizaciones</button>
+      </section>
+      <p id="alcance" hidden></p>
+      <p id="estado" role="status" aria-live="polite">Verificando acceso…</p>
+      <div class="acciones">
+        <button id="reintentar" type="button" hidden>Reintentar</button>
+        <button id="salir" type="button">Salir</button>
+      </div>
+    </div>
+  </main>
+  <dialog id="detalle" aria-labelledby="detalle-titulo">
+    <h2 id="detalle-titulo"></h2>
+    <p>El formulario de esta opción se diseñará cuando se incorpore su modelo.</p>
+    <form method="dialog"><button>Cerrar</button></form>
+  </dialog>
+</body>
+</html>
