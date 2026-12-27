@@ -20,23 +20,21 @@
    $('hora').value=h;
  }
  function botones(){
-   const activo=modo!=='consulta',guardada=!!actual,editable=guardada&&!activo&&detalleListo&&!detalleBloqueado&&!ocupado;
-   ['publicacion','fin','hora',...contactos].forEach(k=>$(k).disabled=!activo||ocupado||detalleSucio);
-   document.querySelectorAll('[data-campo]').forEach(b=>b.disabled=!activo||ocupado||detalleSucio);
-   $('nuevo').textContent=activo?'Guardar':'Nuevo';$('nuevo').disabled=ocupado||calculando||detalleSucio||!ctx||!seleccionado||(!activo&&!!actual)||(!activo&&!!seleccionado?.ctz&&!actual);
-   $('editar').textContent=activo?'Cancelar':'Editar';$('editar').disabled=ocupado||detalleSucio||!ctx||(!activo&&!actual);
-   ['eliminar','imprimir'].forEach(k=>$(k).disabled=!guardada||activo||ocupado||detalleSucio);
-   $('detalle-ctz').setAttribute('aria-disabled',String(!guardada||ocupado));
-   $('detalle-ctz').classList.toggle('ctz-inactivo',!guardada||ocupado);
-   $('detalle-ctz').inert=!guardada||ocupado;
+   const activo=modo!=='consulta',guardada=!!actual,editable=activo&&!detalleBloqueado&&!ocupado;
+   ['publicacion','fin','hora',...contactos].forEach(k=>$(k).disabled=!activo||ocupado);
+   document.querySelectorAll('[data-campo]').forEach(b=>b.disabled=!activo||ocupado);
+   $('nuevo').textContent=activo?'Guardar':'Nuevo';$('nuevo').disabled=ocupado||calculando||!ctx||!seleccionado||(!activo&&!!actual)||(!activo&&!!seleccionado?.ctz&&!actual);
+   $('editar').textContent=activo?'Cancelar':'Editar';$('editar').disabled=ocupado||!ctx||(!activo&&(!actual||!detalleListo));
+   ['eliminar','imprimir'].forEach(k=>$(k).disabled=!guardada||activo||ocupado);
+   $('detalle-ctz').setAttribute('aria-disabled',String((!guardada&&!activo)||ocupado));
+   $('detalle-ctz').classList.toggle('ctz-inactivo',(!guardada&&!activo)||ocupado);
+   $('detalle-ctz').inert=(!guardada&&!activo)||ocupado;
    $('agregar-item').disabled=!editable;
    $('ayuda-detalle').textContent=detalleBloqueado?'El detalle está protegido porque el expediente tiene buena pro.':tieneOfertas?'Los cambios de cantidad actualizarán los subtotales de las ofertas vinculadas.':'';
-   ['formato','excel'].forEach(k=>$(k).disabled=!guardada||ocupado||detalleSucio);
-   $('guardar-detalle').disabled=!editable||!detalleSucio;
-   $('cancelar-detalle').disabled=!detalleSucio||ocupado;
-   $('comparativo').disabled=activo||ocupado||!guardada||detalleSucio;
-   $('buscar').disabled=detalleSucio||ocupado;
-   document.querySelectorAll('[name=criterio]').forEach(x=>x.disabled=detalleSucio||ocupado);
+   ['formato','excel'].forEach(k=>$(k).disabled=(!guardada&&!activo)||ocupado);
+   $('comparativo').disabled=activo||ocupado||!guardada;
+   $('buscar').disabled=activo||ocupado;
+   document.querySelectorAll('[name=criterio]').forEach(x=>x.disabled=activo||ocupado);
    $('expediente').disabled=true;
  }
  function mostrar(q=null,nuevo=false){
@@ -67,7 +65,7 @@
  function marcarDetalle(){detalleSucio=true;botones();}
  function dibujarItems(){
    const b=$('items');b.replaceChildren();
-   const editable=!!actual&&detalleListo&&!detalleBloqueado&&modo==='consulta'&&!ocupado;
+   const editable=modo!=='consulta'&&!detalleBloqueado&&!ocupado;
    filasDetalle.forEach((it,i)=>{
      const tr=document.createElement('tr');
      ['item','descripcion','unidad','cantidad'].forEach(k=>{
@@ -85,7 +83,7 @@
    for(let i=filasDetalle.length;i<3;i++){const tr=document.createElement('tr');for(let j=0;j<5;j++)tr.append(document.createElement('td'));b.append(tr);}
  }
  async function seleccionar(e,tr){
-   if(modo!=='consulta'||ocupado)return;
+   if(modo!=='consulta'||ocupado){if(modo!=='consulta')msg('Guarde o cancele los cambios antes de cambiar de expediente.');return;}
    if(detalleSucio){msg('Guarde o cancele los cambios del detalle antes de cambiar de expediente.');return;}
    const seq=++carga;seleccionado=e||null;actual=null;filasDetalle=[];respaldoDetalle=[];detalleListo=false;detalleBloqueado=false;tieneOfertas=false;mostrar();botones();
    $('filas').querySelectorAll('tr[tabindex]').forEach(r=>{r.classList.toggle('seleccionada',r===tr);r.setAttribute('aria-selected',String(r===tr));});
@@ -101,14 +99,14 @@
    rows.forEach(e=>{
      const tr=document.createElement('tr');tr.tabIndex=0;
      const corta=v=>v?String(v).slice(0,10).split('-').reverse().join('-'):'';
-     [e.expediente,e.denominacion,e.objeto,corta(e.fecha),e.ctz,corta(e.fechaCtz),e.cuadro,corta(e.fechaCuadro),e.estado,corta(e.fechaEstado),e.usuario].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td);});
+     [e.expediente,e.denominacion,e.objeto,corta(e.fecha),e.ctz,corta(e.fechaCtz),corta(e.publicacion),corta(e.fin),String(e.hora||'').slice(0,5),e.cuadro,corta(e.fechaCuadro),e.estado,corta(e.fechaEstado),e.usuario].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td);});
      tr.onclick=()=>seleccionar(e,tr);
      tr.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tr.click();}else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();const n=ev.key==='ArrowDown'?tr.nextElementSibling:tr.previousElementSibling;if(n?.tabIndex===0){n.focus();n.click();}}};
      b.append(tr);if(e.id===seleccionado?.id)elegida=tr;
    });
    if(!elegida&&rows.length)elegida=b.firstElementChild;
    if(modo==='consulta')seleccionar(elegida?rows[Array.from(b.children).indexOf(elegida)]:null,elegida);
-   for(let i=rows.length;i<4;i++){const tr=document.createElement('tr');for(let j=0;j<11;j++)tr.append(document.createElement('td'));b.append(tr);}
+   for(let i=rows.length;i<4;i++){const tr=document.createElement('tr');for(let j=0;j<14;j++)tr.append(document.createElement('td'));b.append(tr);}
    if(enfocar&&elegida)elegida.focus({preventScroll:true});
  }
  function confirmarGuardar(){
@@ -118,50 +116,43 @@
  $('fin').onchange=()=>{finAutomatico=false;++calculo;calculando=false;botones();};
  $('nuevo').onclick=async()=>{
    if(ocupado||!seleccionado)return;
-   if(modo==='consulta'){if(actual)return;modo='nuevo';++carga;mostrar(null,true);botones();calcularFin();$('publicacion').focus();return;}
-   if(items.some(i=>!String(i.descripcion||'').trim()||!String(i.unidad||'').trim()||!Number.isInteger(Number(i.cantidad))||Number(i.cantidad)<1)){msg('Complete cada ítem con descripción, unidad y cantidad entera positiva.');return;}
+   if(modo==='consulta'){
+     if(actual)return;modo='nuevo';++carga;filasDetalle=[];respaldoDetalle=[];versionDetalle='';detalleListo=true;detalleSucio=false;detalleBloqueado=false;tieneOfertas=false;
+     mostrar(null,true);botones();calcularFin();$('publicacion').focus();return;
+   }
+   if(filasDetalle.some(f=>!/^[A-Za-z0-9_-]{1,20}$/.test(String(f.item||''))||!String(f.descripcion||'').trim()||!String(f.unidad||'').trim()||!Number.isInteger(Number(f.cantidad))||Number(f.cantidad)<1)){
+     msg('Complete Ítem, denominación, unidad y cantidad entera positiva.');return;}
+   if(new Set(filasDetalle.map(f=>String(f.item).toUpperCase())).size!==filasDetalle.length){msg('Los números de ítem no deben repetirse.');return;}
    if(!$('ficha').reportValidity()||$('fin').value<$('publicacion').value){msg('Revise las fechas de publicación y fin.');return;}
+   $('pregunta-guardar').textContent=modo==='editar'&&detalleSucio&&tieneOfertas?'Los cambios de cantidad actualizarán los subtotales de las ofertas vinculadas. ¿Desea guardar la cotización?':'¿Desea guardar la cotización generada?';
    if(!await confirmarGuardar())return;
-   ocupado=true;botones();
+   ocupado=true;botones();dibujarItems();
    try{
      const nueva=!actual;
-     const q=await rpc('guardar_cotizacion',{expediente_id:idDb(seleccionado),datos:{publicacion:$('publicacion').value,fin:$('fin').value,hora:$('hora').value,
-       correos:$('correos').value.trim(),telefonos:$('telefonos').value.trim(),contacto:$('contacto').value.trim(),items}});
+     const q=await rpc('guardar_cotizacion_con_detalle',{expediente_id:idDb(seleccionado),datos:{publicacion:$('publicacion').value,fin:$('fin').value,hora:$('hora').value,
+       correos:$('correos').value.trim(),telefonos:$('telefonos').value.trim(),contacto:$('contacto').value.trim()},
+       p_filas:filasDetalle,p_version:versionDetalle||null,p_cambio:detalleSucio});
      actual=q;seleccionado.ctz=q.ctz;seleccionado.fechaCtz=q.fecha_ctz;seleccionado.publicacion=q.publicacion;seleccionado.fin=q.fin;seleccionado.hora=q.hora;
      if(nueva){seleccionado.estado='COTIZADO';seleccionado.fechaEstado=q.fecha_ctz;}
-     modo='consulta';ocupado=false;grilla(true);msg('Cotización guardada.'); 
-   }catch(err){msg(err.message);}finally{ocupado=false;botones();}
+     modo='consulta';detalleSucio=false;ocupado=false;grilla(true);msg('Cotización guardada.');
+   }catch(err){msg(err.message);}finally{ocupado=false;botones();dibujarItems();}
  };
- $('editar').onclick=()=>{if(modo!=='consulta'){modo='consulta';++calculo;calculando=false;mostrar(actual);botones();msg('Cambios cancelados.');}else if(actual){modo='editar';mostrar(actual);botones();$('publicacion').focus();}};
+ $('editar').onclick=()=>{
+   if(modo!=='consulta'){modo='consulta';++calculo;calculando=false;detalleSucio=false;filasDetalle=structuredClone(respaldoDetalle);
+     if(!actual){filasDetalle=[];detalleListo=false;}mostrar(actual);botones();msg('Cambios cancelados.');}
+   else if(actual&&detalleListo){modo='editar';mostrar(actual);botones();$('publicacion').focus();}
+ };
  $('eliminar').onclick=()=>{$('confirmar').returnValue='';$('confirmar').showModal();};
  $('confirmar').onclose=async()=>{if($('confirmar').returnValue!=='si'||!actual)return;ocupado=true;botones();
    try{await rpc('eliminar_cotizacion',{expediente_id:idDb(seleccionado)});Object.assign(seleccionado,{ctz:null,fechaCtz:null,publicacion:null,fin:null,hora:null,estado:'REGISTRADO'});actual=null;ocupado=false;grilla(true);msg('Cotización eliminada.');}
    catch(err){msg(err.message);}finally{ocupado=false;botones();}
  };
  $('agregar-item').onclick=()=>{
-   if(!actual||!detalleListo||detalleBloqueado||modo!=='consulta')return;
+   if(modo==='consulta'||detalleBloqueado||ocupado)return;
    const usados=new Set(filasDetalle.map(f=>String(f.item).toUpperCase()));let n=1;
    while(usados.has(String(n).padStart(2,'0')))n++;
    filasDetalle.push({id:null,item:String(n).padStart(2,'0'),descripcion:'',unidad:'',cantidad:'',con_ofertas:false});
-   marcarDetalle();dibujarItems();$('items').querySelector('tr:nth-child('+filasDetalle.length+') input:nth-child(1)')?.focus();
- };
- $('cancelar-detalle').onclick=async()=>{
-   detalleSucio=false;filasDetalle=structuredClone(respaldoDetalle);dibujarItems();botones();
-   if(seleccionado)await cargarDetalle(seleccionado,carga);msg('Cambios del detalle cancelados.');
- };
- $('guardar-detalle').onclick=async()=>{
-   if(!detalleSucio||!seleccionado||ocupado)return;
-   if(filasDetalle.some(f=>!/^[A-Za-z0-9_-]{1,20}$/.test(String(f.item||''))||!String(f.descripcion||'').trim()||!String(f.unidad||'').trim()||!Number.isInteger(Number(f.cantidad))||Number(f.cantidad)<1)){
-     msg('Complete Ítem, denominación, unidad y cantidad entera positiva.');return;
-   }
-   const d=$('confirmar-detalle');$('pregunta-detalle').textContent=tieneOfertas?'Este cambio actualizará los ítems vinculados a ofertas y sus subtotales. ¿Desea guardar?':'¿Desea guardar los cambios del detalle?';
-   const aceptar=await new Promise(resolve=>{d.returnValue='';d.addEventListener('close',()=>resolve(d.returnValue==='si'),{once:true});d.showModal();});
-   if(!aceptar)return;
-   ocupado=true;botones();
-   try{
-     const res=await rpc('guardar_detalle_cotizacion',{expediente_id:idDb(seleccionado),p_filas:filasDetalle,p_version:versionDetalle});
-     aplicarDetalle(res);msg('Detalle guardado en ExpedienteDetalle.');
-   }catch(err){msg(err.message);}finally{ocupado=false;botones();dibujarItems();}
+   marcarDetalle();dibujarItems();$('items').querySelector('tr:nth-child('+filasDetalle.length+') input')?.focus();
  };
  $('formato').onclick=()=>excel('Formato-requerimiento','Requerimiento',[['ÍTEM','DENOMINACIÓN','UNIDAD MEDIDA','CANTIDAD'],['','','','']]);
  $('excel').onclick=()=>excel('Requerimiento','Requerimiento',[['ÍTEM','DENOMINACIÓN','UNIDAD MEDIDA','CANTIDAD'],...filasDetalle.map(i=>[i.item,i.descripcion,i.unidad,Number(i.cantidad)])]);

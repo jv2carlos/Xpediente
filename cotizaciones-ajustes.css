@@ -6,7 +6,8 @@
  font-family:"Arial Narrow",Arial,sans-serif;font-size:10pt
 }
 .ctz-pagina .ctz-grid th:nth-child(5),.ctz-pagina .ctz-grid th:nth-child(6){background:#087f5b;color:#fff}
-.ctz-pagina .ctz-grid th:nth-child(7),.ctz-pagina .ctz-grid th:nth-child(8){background:#74213e;color:#fff}
+.ctz-pagina .ctz-grid th:nth-child(7),.ctz-pagina .ctz-grid th:nth-child(8),.ctz-pagina .ctz-grid th:nth-child(9){background:#087f5b;color:#fff}
+.ctz-pagina .ctz-grid th:nth-child(10),.ctz-pagina .ctz-grid th:nth-child(11){background:#74213e;color:#fff}
 .ctz-pagina .ctz-grid{min-width:890px}
 .ctz-pagina .ctz-grid th:nth-child(2){width:26%}
 .ctz-pagina .ctz-grid tr.seleccionada td{background:#24466b;color:#fff}
@@ -30,3 +31,19 @@
 .ctz-pagina .items td:nth-child(1),.ctz-pagina .items td:nth-child(4){text-align:center}
 .ctz-pagina .items button:disabled{opacity:.3}
 @media print{.ctz-pagina #guardar-detalle,.ctz-pagina #cancelar-detalle{display:none!important}.ctz-pagina .items input{border:0!important;background:transparent!important;color:#000!important}}
+
+/* Fechas a la derecha y valores numéricos centrados. */
+.ctz-pagina .ctz-grid{min-width:1190px}
+.ctz-pagina .ctz-grid th:nth-child(4),.ctz-pagina .ctz-grid td:nth-child(4),
+.ctz-pagina .ctz-grid th:nth-child(6),.ctz-pagina .ctz-grid td:nth-child(6),
+.ctz-pagina .ctz-grid th:nth-child(7),.ctz-pagina .ctz-grid td:nth-child(7),
+.ctz-pagina .ctz-grid th:nth-child(8),.ctz-pagina .ctz-grid td:nth-child(8),
+.ctz-pagina .ctz-grid th:nth-child(11),.ctz-pagina .ctz-grid td:nth-child(11),
+.ctz-pagina .ctz-grid th:nth-child(13),.ctz-pagina .ctz-grid td:nth-child(13){text-align:right;white-space:nowrap}
+.ctz-pagina .ctz-grid th:nth-child(1),.ctz-pagina .ctz-grid td:nth-child(1),
+.ctz-pagina .ctz-grid th:nth-child(5),.ctz-pagina .ctz-grid td:nth-child(5),
+.ctz-pagina .ctz-grid th:nth-child(9),.ctz-pagina .ctz-grid td:nth-child(9),
+.ctz-pagina .ctz-grid th:nth-child(10),.ctz-pagina .ctz-grid td:nth-child(10){text-align:center}
+.ctz-pagina .ctz-grid tr:not(.seleccionada) td:nth-child(7),
+.ctz-pagina .ctz-grid tr:not(.seleccionada) td:nth-child(8),
+.ctz-pagina .ctz-grid tr:not(.seleccionada) td:nth-child(9){background:#d4eee1}

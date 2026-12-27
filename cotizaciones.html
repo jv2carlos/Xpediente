@@ -2,9 +2,9 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cotizaciones · Xpediente</title>
 <link rel="stylesheet" href="./compras-diseno.css?v=1">
-<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=3">
+<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=4">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
-<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./cotizaciones.js?v=4"></script>
+<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./cotizaciones.js?v=5"></script>
 </head><body class="ctz-pagina"><main class="pagina">
 <header class="titulo"><h1>COTIZACIONES (CTZ)</h1><a href="./menu-documentos.html">Volver</a></header>
 <p class="nota">Seleccione un expediente para consultar o guardar su cotización.</p>
@@ -13,7 +13,7 @@
 <label><input name="criterio" type="radio" value="expediente" checked> EXP</label>
 <label><input name="criterio" type="radio" value="denominacion"> DENOM</label>
 <label><input name="criterio" type="radio" value="ctz"> CTZ</label></div>
-<div class="scroll"><table class="grilla ctz-grid"><thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA</th><th>CTZ</th><th>FECHA_CTZ</th><th>CC</th><th>FECHA_CC</th><th>ESTADO</th><th>FECHA_ESTADO</th><th>USER</th></tr></thead><tbody id="filas"></tbody></table></div>
+<div class="scroll"><table class="grilla ctz-grid"><thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA</th><th>CTZ</th><th>FECHA_CTZ</th><th>FechaPublic</th><th>Fecha_Fin</th><th>HoraFin</th><th>CC</th><th>FECHA_CC</th><th>ESTADO</th><th>FECHA_ESTADO</th><th>USER</th></tr></thead><tbody id="filas"></tbody></table></div>
 </section>
 <form id="ficha" class="ctz-ficha">
 <div class="ident"><label>Expediente <select id="expediente" required disabled><option value="">Seleccione</option></select></label>
@@ -31,8 +31,7 @@
 </form>
 <section class="detalle-ctz" id="detalle-ctz" aria-disabled="true"><div class="barra-detalle"><strong>Detalles del Requerimiento:</strong>
 <button disabled id="formato" class="naranja">Descargar Formato</button><button disabled id="excel" class="verde">Excel</button>
-<button disabled id="agregar-item" class="azul">+ Ítem</button>
-<button type="button" disabled id="guardar-detalle" class="verde">Guardar detalle</button><button type="button" disabled id="cancelar-detalle">Cancelar cambios</button></div>
+<button disabled id="agregar-item" class="azul">+ Ítem</button></div>
 <p id="ayuda-detalle" role="status"></p>
 <div class="scroll"><table class="grilla items"><thead><tr><th>ÍTEM</th><th>DENOMINACIÓN</th><th>UNIDAD MEDIDA</th><th>CANTIDAD</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
 <button disabled id="comparativo" class="morado">Cuadro<br>Comparativo</button></section>
@@ -40,6 +39,5 @@
 </main>
 <dialog id="contacto-dialogo"><form method="dialog"><h2 id="contacto-titulo"></h2><label>Valor <input id="contacto-valor"></label><div><button value="cancelar">Cancelar</button><button value="guardar">Aceptar</button></div></form></dialog>
 <dialog id="confirmar"><form method="dialog"><p>¿Está seguro de eliminar esta cotización?</p><div><button value="no">Cancelar</button><button value="si">Eliminar</button></div></form></dialog>
-<dialog id="confirmar-guardar"><form method="dialog"><p>¿Desea guardar la cotización generada?</p><div><button value="no">No</button><button value="si">Sí</button></div></form></dialog>
-<dialog id="confirmar-detalle"><form method="dialog"><p id="pregunta-detalle"></p><div><button value="no">No</button><button value="si">Sí</button></div></form></dialog>
+<dialog id="confirmar-guardar"><form method="dialog"><p id="pregunta-guardar">¿Desea guardar la cotización generada?</p><div><button value="no">No</button><button value="si">Sí</button></div></form></dialog>
 </body></html>
