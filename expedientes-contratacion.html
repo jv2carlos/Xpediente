@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Expedientes de contratación · Xpediente</title>
-  <link rel="stylesheet" href="./expedientes-contratacion.css?v=1">
+  <link rel="stylesheet" href="./expedientes-contratacion.css?v=2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
   <script defer src="./conexion.js?v=30"></script>
   <script defer src="./documentos-diseno.js?v=1"></script>
-  <script defer src="./expedientes-contratacion.js?v=1"></script>
+  <script defer src="./expedientes-contratacion.js?v=2"></script>
 </head>
 <body>
   <main class="pagina">
@@ -16,7 +16,7 @@
     <p class="nota">Diseño · Los datos de prueba se conservan en esta pestaña.</p>
     <section class="busqueda" aria-label="Buscar expedientes">
       <strong>BUSCAR:</strong>
-      <input id="buscar" type="search" aria-label="Texto de búsqueda" autocomplete="off">
+      <input id="buscar" type="search" autocapitalize="characters" aria-label="Texto de búsqueda" autocomplete="off">
       <div class="criterios">
         <label><input type="radio" name="criterio" value="expediente" checked> EXPED</label>
         <label><input type="radio" name="criterio" value="denominacion"> DENOM</label>
@@ -25,15 +25,16 @@
       </div>
     </section>
     <section class="marco-grid" aria-label="Listado de expedientes">
-      <div class="desplazamiento">
-        <table>
+      <div class="desplazamiento" id="contenedor-grid" tabindex="0" aria-label="Grid de expedientes">
+        <table role="grid" aria-label="Expedientes por fecha">
           <colgroup>
-            <col style="width:7%"><col style="width:16%"><col style="width:7%"><col style="width:5%">
-            <col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:8%">
-            <col style="width:12%"><col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:5%">
+            <col style="width:6%"><col style="width:17%"><col style="width:10%"><col style="width:7%">
+            <col style="width:4%"><col style="width:7%"><col style="width:6%"><col style="width:6%">
+            <col style="width:8%"><col style="width:10%"><col style="width:6%"><col style="width:7%">
+            <col style="width:7%"><col style="width:4%">
           </colgroup>
           <thead><tr>
-            <th>EXP</th><th>DENOMINACIÓN</th><th>FECHA</th><th>CTZ</th><th>FECHA</th>
+            <th>EXP</th><th>DENOMINACIÓN</th><th>OBJETO</th><th>FECHA</th><th>CTZ</th><th>FECHA</th>
             <th>CUADRO C.</th><th>FECHA</th><th>RUC</th><th>RAZÓN SOCIAL</th>
             <th>MONTO</th><th>ESTADO</th><th>FECHA</th><th>USER</th>
           </tr></thead>
@@ -44,15 +45,19 @@
     <form id="ficha" class="ficha">
       <div class="datos">
         <label for="expediente">Expediente:</label>
-        <input id="expediente" maxlength="80" required disabled autocomplete="off">
+        <input id="expediente" autocapitalize="characters" maxlength="80" required disabled autocomplete="off">
         <label for="objeto">Objeto:</label>
         <select id="objeto" required disabled><option value="">Seleccione</option></select>
         <label for="fecha">Fecha:</label>
-        <input id="fecha" placeholder="dd-mm-aaaa" maxlength="10" required disabled autocomplete="off">
+        <div class="fecha-control">
+          <input id="fecha" type="text" placeholder="dd-mm-aaaa" maxlength="10" required disabled autocomplete="off">
+          <button id="abrir-fecha" type="button" aria-label="Abrir calendario" disabled><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M7 2h2v3h6V2h2v3h3a2 2 0 0 1 2 2v13H2V7a2 2 0 0 1 2-2h3V2zm13 9H4v7h16v-7zM4 9h16V7H4v2z"/></svg></button>
+          <input id="fecha-calendario" type="date" lang="es-PE" tabindex="-1" aria-label="Seleccionar fecha del calendario" disabled>
+        </div>
       </div>
       <div class="denominacion">
         <label for="denominacion">Denominación:</label>
-        <textarea id="denominacion" maxlength="5000" required disabled></textarea>
+        <textarea id="denominacion" autocapitalize="characters" maxlength="5000" required disabled></textarea>
       </div>
       <div class="acciones">
         <button id="nuevo" type="button" disabled>Nuevo</button>

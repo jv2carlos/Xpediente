@@ -19,9 +19,6 @@ input,select,textarea{border:1px solid #718597;background:#fff;color:#142b42;pad
 table{border-collapse:collapse;width:100%;min-width:850px;table-layout:fixed;font-size:11px}
 th,td{border:1px solid #8b9fb5;overflow-wrap:anywhere}
 th{height:22px;background:#1d3d60;color:white;font-size:9px;text-align:center;padding:3px 2px}
-th:nth-child(n+4):nth-child(-n+5),th:nth-child(n+11){background:#08766f}
-th:nth-child(6),th:nth-child(7){background:#604878}
-th:nth-child(n+8):nth-child(-n+10){background:#913934}
 td{height:29px;padding:4px;background:#fafafa;vertical-align:middle}
 tr:nth-child(odd) td{background:#eaf6f3}
 tr[tabindex]{cursor:pointer}
@@ -55,4 +52,27 @@ dialog button,#reintentar{padding:7px 15px;cursor:pointer}
 }
 .nota{font:11px Arial,sans-serif;color:#536779;margin:4px 2px}
 
-td:nth-child(11),td:nth-child(12){font-size:10px;overflow-wrap:normal}td:nth-child(12){white-space:nowrap}
+
+
+/* Grid: diez filas visibles y desplazamiento para los demás registros. */
+body,input,select,textarea,table{text-transform:uppercase}
+.desplazamiento{max-height:310px;overflow:auto}
+.desplazamiento:focus-visible{outline:2px solid #203b89;outline-offset:1px}
+table{font-family:"Arial Narrow",Arial,sans-serif;font-size:8pt;min-width:960px}
+th,td{font-family:"Arial Narrow",Arial,sans-serif;font-size:8pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+th{position:sticky;top:0;z-index:1;height:28px}
+td{height:28px;padding:3px 4px}
+th:nth-child(5),th:nth-child(6),th:nth-child(12),th:nth-child(13),th:nth-child(14){background:#08766f}
+th:nth-child(7),th:nth-child(8){background:#604878}
+th:nth-child(9),th:nth-child(10),th:nth-child(11){background:#913934}
+td:nth-child(12),td:nth-child(13){font-size:8pt;overflow-wrap:normal;white-space:nowrap}
+tr.seleccionada td{background:#21466b;color:white}
+#nuevo.guardando{background:#239447;border-color:#176332;color:white}
+#fecha{font-size:11px;padding:1px;min-width:0}
+
+.ficha{grid-template-columns:122px minmax(160px,1fr) 126px;width:min(100%,690px)}
+.fecha-control{position:relative;display:flex;align-items:center;border:2px solid #183247;background:white;height:24px;min-width:0}
+.fecha-control #fecha{border:0;width:calc(100% - 22px);height:20px;padding:1px 2px;font:11px Arial,sans-serif}
+#abrir-fecha{border:0;background:transparent;color:#183247;display:grid;place-items:center;width:22px;height:20px;padding:0;flex:none}
+#fecha-calendario{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:650px){.ficha{grid-template-columns:122px minmax(120px,1fr)}}
