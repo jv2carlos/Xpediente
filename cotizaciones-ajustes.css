@@ -18,3 +18,15 @@
 .ctz-pagina .fechas input,.ctz-pagina .fechas select{width:100%;min-height:30px}
 .ctz-pagina .detalle-ctz[aria-disabled="true"]{cursor:not-allowed}
 .ctz-pagina .items input{width:100%;border:1px solid #708396;background:white}
+
+.ctz-pagina .items{min-width:540px;table-layout:fixed}
+.ctz-pagina .items th:nth-child(1){width:12%}
+.ctz-pagina .items th:nth-child(2){width:49%}
+.ctz-pagina .items th:nth-child(3){width:22%}
+.ctz-pagina .items th:nth-child(4){width:12%}
+.ctz-pagina .items th:nth-child(5){width:5%}
+.ctz-pagina .items input{width:100%;min-width:0;padding:3px;border:1px solid #a2b2c5;background:white;color:#17283c}
+.ctz-pagina .items input:disabled{background:#f3f6f8;color:#34495e}
+.ctz-pagina .items td:nth-child(1),.ctz-pagina .items td:nth-child(4){text-align:center}
+.ctz-pagina .items button:disabled{opacity:.3}
+@media print{.ctz-pagina #guardar-detalle,.ctz-pagina #cancelar-detalle{display:none!important}.ctz-pagina .items input{border:0!important;background:transparent!important;color:#000!important}}
