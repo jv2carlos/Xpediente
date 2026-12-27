@@ -41,9 +41,12 @@ const DisenoDocumentos=(()=>{
       const lista=await db.rpc('listar_expedientes_cotizaciones',{token});
       if(lista.error)throw Error('No se pudieron cargar los expedientes de Supabase.');
       estado.expedientes=(lista.data||[]).map(r=>({id:'db:'+r.Id,expediente:String(r.EXP),
-        denominacion:r.DENOMINACION,objeto:r.OBJETO,fecha:r.FECHA_EXP}));
+        denominacion:r.DENOMINACION,objeto:r.OBJETO,fecha:r.FECHA_EXP,
+        ctz:r.CTZ,fechaCtz:r.FECHA_CTZ,cuadro:r.CUADRO_C,fechaCuadro:r.FECHA_CC,
+        estado:r.ESTADO,fechaEstado:r.FECHA_ESTADO,publicacion:r.FECHA_PUBLIC,
+        fin:r.FECHA_FIN,hora:r.HORA_FIN}));
     }
-    const permite=obj=>data.alcance==='todos'||(data.alcance==='bienes'?normal(obj)==='BIEN':normal(obj)!=='BIEN'&&!!obj);
+    const permite=obj=>data.alcance==='todos'||(data.alcance==='bienes'?['BIEN','BIENES'].includes(normal(obj)):!['BIEN','BIENES'].includes(normal(obj))&&!!obj);
     return {datos:estado,perfil:data,permite,guardar:()=>sessionStorage.setItem(clave,JSON.stringify(
       opcion==='cotizaciones'?{...estado,expedientes:borradoresExpedientes}:estado))};
   }

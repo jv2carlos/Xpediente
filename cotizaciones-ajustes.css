@@ -1,0 +1,14 @@
+/* Cotizaciones */
+.ctz-pagina,.ctz-pagina input,.ctz-pagina select,.ctz-pagina textarea,.ctz-pagina button,
+.ctz-pagina .grilla,.ctz-pagina .grilla th,.ctz-pagina .busqueda,.ctz-pagina .nota,
+.ctz-pagina .fechas label,.ctz-pagina .contactos label,.ctz-pagina #estado,
+.ctz-pagina .barra-detalle strong,.ctz-pagina .barra-detalle button,.ctz-pagina .items input{
+ font-family:"Arial Narrow",Arial,sans-serif;font-size:10pt
+}
+.ctz-pagina .ctz-grid th:nth-child(5),.ctz-pagina .ctz-grid th:nth-child(6){background:#087f5b;color:#fff}
+.ctz-pagina .ctz-grid th:nth-child(7),.ctz-pagina .ctz-grid th:nth-child(8){background:#74213e;color:#fff}
+.ctz-pagina .ctz-grid{min-width:890px}
+.ctz-pagina .ctz-grid th:nth-child(2){width:26%}
+.ctz-pagina .ctz-grid tr.seleccionada td{background:#24466b;color:#fff}
+.ctz-pagina .ctz-grid tr:focus-visible{outline:2px solid #102b49;outline-offset:-2px}
+.ctz-pagina .contactos input{min-width:0}
