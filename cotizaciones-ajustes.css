@@ -12,3 +12,9 @@
 .ctz-pagina .ctz-grid tr.seleccionada td{background:#24466b;color:#fff}
 .ctz-pagina .ctz-grid tr:focus-visible{outline:2px solid #102b49;outline-offset:-2px}
 .ctz-pagina .contactos input{min-width:0}
+
+.ctz-pagina .ctz-grid th:last-child,.ctz-pagina .ctz-grid td:last-child{text-align:center;white-space:nowrap;width:6%}
+.ctz-pagina .ctz-inactivo{opacity:.55}
+.ctz-pagina .fechas input,.ctz-pagina .fechas select{width:100%;min-height:30px}
+.ctz-pagina .detalle-ctz[aria-disabled="true"]{cursor:not-allowed}
+.ctz-pagina .items input{width:100%;border:1px solid #708396;background:white}

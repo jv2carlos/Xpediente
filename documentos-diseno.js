@@ -44,7 +44,7 @@ const DisenoDocumentos=(()=>{
         denominacion:r.DENOMINACION,objeto:r.OBJETO,fecha:r.FECHA_EXP,
         ctz:r.CTZ,fechaCtz:r.FECHA_CTZ,cuadro:r.CUADRO_C,fechaCuadro:r.FECHA_CC,
         estado:r.ESTADO,fechaEstado:r.FECHA_ESTADO,publicacion:r.FECHA_PUBLIC,
-        fin:r.FECHA_FIN,hora:r.HORA_FIN}));
+        fin:r.FECHA_FIN,hora:r.HORA_FIN,usuario:r.USER}));
     }
     const permite=obj=>data.alcance==='todos'||(data.alcance==='bienes'?['BIEN','BIENES'].includes(normal(obj)):!['BIEN','BIENES'].includes(normal(obj))&&!!obj);
     return {datos:estado,perfil:data,permite,guardar:()=>sessionStorage.setItem(clave,JSON.stringify(
