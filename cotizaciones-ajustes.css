@@ -47,3 +47,26 @@
 .ctz-pagina .ctz-grid tr:not(.seleccionada) td:nth-child(7),
 .ctz-pagina .ctz-grid tr:not(.seleccionada) td:nth-child(8),
 .ctz-pagina .ctz-grid tr:not(.seleccionada) td:nth-child(9){background:#d4eee1}
+
+#contacto-dialogo{width:min(560px,94vw);padding:0 16px 14px;background:#e8f6fc;color:#123653;font:14px Arial,sans-serif}
+#contacto-dialogo h2{background:#193e5e;color:white;margin:0 -16px 14px;padding:14px 16px;font-size:17px}
+#contacto-dialogo label{display:block;font-weight:bold}
+#contacto-valor{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:8px;border:1px solid #789bb2;background:#fff8cf}
+#contacto-valor:read-only{background:white}
+#contacto-dialogo .ct-acciones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+#contacto-dialogo button{color:white;background:#405974;padding:8px 3px}
+#contacto-dialogo #ct-nuevo{background:#218449}
+#contacto-dialogo :is(#ct-guardar,#ct-usar){background:#086999}
+#contacto-dialogo #ct-editar{background:#75419b}
+#contacto-dialogo #ct-eliminar{background:#b62336}
+#contacto-dialogo .ct-lista{height:min(210px,34vh);overflow:auto;border:1px solid #8ca9bd;background:white}
+#contacto-dialogo table{width:100%;table-layout:fixed;border-collapse:collapse;font:14px Arial,sans-serif}
+#contacto-dialogo :is(th,td){padding:7px;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #c1d8e6}
+#contacto-dialogo th{position:sticky;top:0;background:#173d69;color:white}
+#contacto-dialogo th:first-child{width:44px}
+#contacto-dialogo tbody tr{cursor:pointer}
+#contacto-dialogo tbody tr:nth-child(even){background:#dfeef9}
+#contacto-dialogo tbody tr.seleccionada{background:#216594;color:white}
+#contacto-dialogo footer{text-align:right}
+#contacto-dialogo footer button{padding-inline:16px}
+#ct-aviso{min-height:18px;overflow-wrap:anywhere;margin:10px 0}

@@ -2,6 +2,7 @@
  const {$,hoy,normal,excel,abrir}=DisenoDocumentos;
  let ctx,seleccionado=null,actual=null,modo='consulta',items=[],carga=0,ocupado=false,finAutomatico=true,campoContacto='',calculo=0,calculando=false;
  const contactos=['correos','telefonos','contacto'],cache=new Map();
+ let turnoContactos=0;
  let filasDetalle=[],respaldoDetalle=[],versionDetalle='',detalleListo=false,detalleSucio=false,detalleBloqueado=false,tieneOfertas=false;
  const msg=t=>$('estado').textContent=t;
  const idDb=e=>Number(e.id.replace('db:',''));
@@ -22,7 +23,7 @@
  function botones(){
    const activo=modo!=='consulta',guardada=!!actual,editable=activo&&!detalleBloqueado&&!ocupado;
    ['publicacion','fin','hora',...contactos].forEach(k=>$(k).disabled=!activo||ocupado);
-   document.querySelectorAll('[data-campo]').forEach(b=>b.disabled=!activo||ocupado);
+   document.querySelectorAll('[data-campo]').forEach(b=>b.disabled=!seleccionado||ocupado);
    $('nuevo').textContent=activo?'Guardar':'Nuevo';$('nuevo').disabled=ocupado||calculando||!ctx||!seleccionado||(!activo&&!!actual)||(!activo&&!!seleccionado?.ctz&&!actual);
    $('editar').textContent=activo?'Cancelar':'Editar';$('editar').disabled=ocupado||!ctx||(!activo&&(!actual||!detalleListo));
    ['eliminar','imprimir'].forEach(k=>$(k).disabled=!guardada||activo||ocupado);
@@ -49,7 +50,14 @@
    contactos.forEach(k=>{const d=$('lista-'+k);d.replaceChildren(...lista.filter(x=>x.tipo===k).map(x=>new Option(x.valor,x.valor)));});
  }
  async function cargarContactos(e){
-   if(!e)return;try{const datos=await rpc('listar_contactos_cotizaciones',{expediente_id:idDb(e)});cache.set(e.id,datos||[]);if(seleccionado?.id===e.id)sugerencias();}catch(err){if(seleccionado?.id===e.id)msg(err.message);}
+   if(!e)return;
+   const turno=++turnoContactos;
+   try{
+     const datos=await rpc('listar_contactos_cotizaciones',{expediente_id:idDb(e)});
+     if(turno!==turnoContactos||seleccionado?.id!==e.id)return;
+     cache.clear();cache.set(e.id,datos||[]);sugerencias();
+     return true;
+   }catch(err){if(turno===turnoContactos)msg(err.message);return false;}
  }
  function aplicarDetalle(d){
    filasDetalle=structuredClone(d.filas||[]);respaldoDetalle=structuredClone(filasDetalle);
@@ -158,9 +166,88 @@
  $('excel').onclick=()=>excel('Requerimiento','Requerimiento',[['ÍTEM','DENOMINACIÓN','UNIDAD MEDIDA','CANTIDAD'],...filasDetalle.map(i=>[i.item,i.descripcion,i.unidad,Number(i.cantidad)])]);
  $('imprimir').onclick=()=>window.print();
  $('comparativo').onclick=()=>{if(actual)location.href='./cuadro-comparativo.html?exp='+encodeURIComponent(actual.expediente_id);};
- document.querySelectorAll('[data-campo]').forEach(b=>b.onclick=()=>{campoContacto=b.dataset.campo;$('contacto-titulo').textContent=b.parentElement.parentElement.firstChild.textContent.trim();$('contacto-valor').value=$(campoContacto).value;$('contacto-dialogo').returnValue='';$('contacto-dialogo').showModal();});
- $('contacto-dialogo').onclose=async()=>{if($('contacto-dialogo').returnValue!=='guardar'||!campoContacto)return;const v=$('contacto-valor').value.trim(),k=campoContacto,e=seleccionado;
-   if(v){try{await rpc('guardar_contacto_cotizaciones',{expediente_id:idDb(e),tipo:k,valor:v});$(k).value=v;await cargarContactos(e);}catch(err){msg(err.message);}}$(k).focus();};
+ const dlg=$('contacto-dialogo'), valor=$('contacto-valor'), aviso=$('ct-aviso');
+ const nombres={correos:'Correo destino',telefonos:'Número de contacto',contacto:'Nombre de contacto'};
+ let elegido=null, accion='', procesando=false;
+ function controlesContacto(){
+   valor.readOnly=!accion||procesando;
+   $('ct-nuevo').disabled=procesando||!!accion;
+   $('ct-guardar').disabled=procesando||!accion;
+   $('ct-guardar').textContent=accion==='editar'?'Actualizar':'Guardar';
+   $('ct-editar').disabled=$('ct-eliminar').disabled=procesando||!!accion||!elegido;
+   $('ct-usar').disabled=procesando||!!accion||!elegido||modo==='consulta';
+   $('ct-cerrar').disabled=procesando;
+   $('ct-cerrar').textContent=accion?'Cancelar':'Cerrar';
+   $('ct-filas').inert=procesando||!!accion;
+ }
+ function pintarContactos(preferido){
+   const lista=(cache.get(seleccionado.id)||[]).filter(x=>x.tipo===campoContacto);
+   const cuerpo=$('ct-filas');cuerpo.replaceChildren();
+   elegido=lista.find(x=>x.valor===preferido)||lista[0]||null;
+   valor.value=elegido?.valor||'';
+   lista.forEach((item,i)=>{
+     const tr=cuerpo.insertRow();tr.tabIndex=0;
+     tr.insertCell().textContent=i+1;tr.insertCell().textContent=item.valor;
+     tr.classList.toggle('seleccionada',item===elegido);
+     tr.onclick=()=>{
+       cuerpo.querySelector('.seleccionada')?.classList.remove('seleccionada');
+       tr.classList.add('seleccionada');elegido=item;valor.value=item.valor;controlesContacto();
+     };
+     tr.ondblclick=()=>$('ct-usar').click();
+     tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tr.click();}};
+   });
+   cuerpo.querySelector('.seleccionada')?.scrollIntoView({block:'nearest'});
+   aviso.textContent=lista.length?lista.length+' registro(s)':'Pulse Nuevo para agregar el primer registro.';
+   controlesContacto();
+ }
+ document.querySelectorAll('[data-campo]').forEach(b=>{
+   b.title='Gestionar '+nombres[b.dataset.campo].toLowerCase();
+   b.setAttribute('aria-label',b.title);
+   b.onclick=async()=>{
+     campoContacto=b.dataset.campo;accion='';elegido=null;procesando=true;
+     $('contacto-titulo').textContent='GESTIONAR '+nombres[campoContacto].toUpperCase();
+     $('contacto-etiqueta').textContent=$('ct-columna').textContent=nombres[campoContacto];
+     valor.value='';$('ct-filas').replaceChildren();aviso.textContent='Cargando…';
+     controlesContacto();dlg.showModal();
+     const ok=await cargarContactos(seleccionado);procesando=false;
+     if(!ok){dlg.close();return;}
+     pintarContactos($(campoContacto).value);
+   };
+ });
+ function iniciarContacto(tipo){
+   accion=tipo;valor.value=tipo==='editar'?elegido.valor:'';
+   aviso.textContent='';controlesContacto();valor.focus();valor.select();
+ }
+ $('ct-nuevo').onclick=()=>iniciarContacto('nuevo');
+ $('ct-editar').onclick=()=>iniciarContacto('editar');
+ $('ct-cerrar').onclick=()=>{
+   if(!accion)return dlg.close();
+   accion='';pintarContactos(elegido?.valor);
+ };
+ dlg.oncancel=e=>{e.preventDefault();$('ct-cerrar').click();};
+ $('ct-usar').onclick=()=>{$(campoContacto).value=elegido.valor;dlg.close();$(campoContacto).focus();};
+ async function modificarContacto(tipo){
+   if(procesando||!tipo)return;
+   const texto=valor.value.trim(), anterior=elegido?.valor;
+   if(tipo!=='eliminar'&&!texto){aviso.textContent='Ingrese un valor.';valor.focus();return;}
+   $('pregunta-guardar').textContent=tipo==='eliminar'?'¿Desea eliminar «'+anterior+'» de su lista?':'¿Desea guardar «'+texto+'» en su lista?';
+   if(!await confirmarGuardar())return;
+   procesando=true;controlesContacto();
+   try{
+     const datos=await rpc('gestionar_contacto_ctz',{expediente_id:idDb(seleccionado),tipo:campoContacto,accion:tipo,
+       registro:tipo==='nuevo'?null:elegido.id,anterior:tipo==='nuevo'?null:anterior,valor:tipo==='eliminar'?null:texto});
+     cache.clear();cache.set(seleccionado.id,datos);sugerencias();
+     if(modo!=='consulta' && (tipo==='nuevo'||$(campoContacto).value===anterior)){
+       $(campoContacto).value=tipo==='eliminar'?'':texto;
+     }
+     accion='';pintarContactos(tipo==='eliminar'?null:texto);
+     aviso.textContent=tipo==='eliminar'?'Registro eliminado.':'Registro guardado.';
+   }catch(err){aviso.textContent=err.message;}
+   finally{procesando=false;controlesContacto();}
+ }
+ $('contacto-form').onsubmit=e=>{e.preventDefault();modificarContacto(accion);};
+ $('ct-eliminar').onclick=()=>modificarContacto('eliminar');
+
  $('buscar').oninput=()=>{if(ctx&&modo==='consulta')grilla();};document.querySelectorAll('[name=criterio]').forEach(b=>b.onchange=()=>{if(ctx&&modo==='consulta')grilla();});
  $('ficha').onsubmit=e=>e.preventDefault();
  try{ctx=await abrir('cotizaciones');if(!ctx)return;$('expediente').replaceChildren(new Option('Seleccione',''),...ctx.datos.expedientes.map(e=>new Option(e.expediente,e.id)));grilla(true);msg(ctx.datos.expedientes.length+' expedientes disponibles.');}
