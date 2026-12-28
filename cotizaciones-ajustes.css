@@ -142,7 +142,8 @@
 }
 @media screen{.ctz-pagina #comparativo:disabled{opacity:.86}}
 
-#mandar{margin-left:auto;font-weight:bold;padding:8px 18px}
+#mandar{margin-left:auto;font-weight:bold;padding:8px 18px;background:#7fffd4;color:#083e41;border-color:#08756b}
+#mandar:enabled:hover{background:#55eac2}
 .ctz-busqueda .scroll{max-height:clamp(150px,32vh,340px);min-height:130px}
 .ctz-grid thead th{position:sticky;top:0;z-index:1}
 .ctz-panel button.protegido{opacity:.65;cursor:not-allowed}
