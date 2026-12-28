@@ -41,6 +41,7 @@
    $('excel').disabled=!editable;
    $('comparativo').disabled=activo||ocupado||!guardada;
    $('expediente').disabled=true;
+   $('denominacion').readOnly=!editable||protegido();
  }
  function mostrar(q=null,nuevo=false){
    const e=seleccionado;$('expediente').value=e?.id||'';$('objeto').value=e?.objeto||'';$('denominacion').value=e?.denominacion||'';
@@ -134,6 +135,9 @@
      if(actual)return;modo='nuevo';++carga;filasDetalle=[];respaldoDetalle=[];versionDetalle='';detalleListo=true;detalleSucio=false;detalleBloqueado=false;tieneOfertas=false;
      mostrar(null,true);botones();calcularFin();$('publicacion').focus();return;
    }
+   const denominacion=$('denominacion').value.trim().toUpperCase();
+   if(!denominacion){msg('Ingrese la denominación del expediente.');$('denominacion').focus();return;}
+   const cambioNombre=denominacion!==seleccionado.denominacion.trim().toUpperCase();
    if(filasDetalle.some(f=>!/^[A-Za-z0-9_-]{1,20}$/.test(String(f.item||''))||!String(f.descripcion||'').trim()||!String(f.unidad||'').trim()||!Number.isInteger(Number(f.cantidad))||Number(f.cantidad)<1)){
      msg('Complete Ítem, denominación, unidad y cantidad entera positiva.');return;}
    if(new Set(filasDetalle.map(f=>claveItem(f.item))).size!==filasDetalle.length){msg('Los números de ítem no deben repetirse.');return;}
@@ -143,9 +147,12 @@
    ocupado=true;botones();dibujarItems();
    try{
      const nueva=!actual;
-     const q=await rpc('guardar_cotizacion_con_detalle',{expediente_id:idDb(seleccionado),datos:{publicacion:$('publicacion').value,fin:$('fin').value,hora:$('hora').value,
+     const q=await rpc('guardar_cotizacion_con_detalle',{expediente_id:idDb(seleccionado),datos:{
+       ...(cambioNombre?{denominacion,denominacion_original:seleccionado.denominacion}:{}),
+       publicacion:$('publicacion').value,fin:$('fin').value,hora:$('hora').value,
        correos:$('correos').value.trim(),telefonos:$('telefonos').value.trim(),contacto:$('contacto').value.trim()},
        p_filas:filasDetalle,p_version:versionDetalle||null,p_cambio:detalleSucio});
+     if(cambioNombre)seleccionado.denominacion=denominacion;
      actual=q;seleccionado.ctz=q.ctz;seleccionado.fechaCtz=q.fecha_ctz;seleccionado.publicacion=q.publicacion;seleccionado.fin=q.fin;seleccionado.hora=q.hora;
      if(nueva){seleccionado.estado='COTIZADO';seleccionado.fechaEstado=q.fecha_ctz;}
      modo='consulta';detalleSucio=false;ocupado=false;await seleccionar(seleccionado);msg('Cotización guardada.');
