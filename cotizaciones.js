@@ -1,5 +1,5 @@
 (async()=>{
- const {$,hoy,normal,excel,abrir}=DisenoDocumentos;
+ const {$,hoy,normal,abrir}=DisenoDocumentos;
  let ctx,seleccionado=null,actual=null,modo='consulta',items=[],carga=0,ocupado=false,finAutomatico=true,campoContacto='',calculo=0,calculando=false;
  const contactos=['correos','telefonos','contacto'],cache=new Map();
  let turnoContactos=0;
@@ -32,7 +32,8 @@
    $('detalle-ctz').inert=(!guardada&&!activo)||ocupado;
    $('agregar-item').disabled=!editable;
    $('ayuda-detalle').textContent=detalleBloqueado?'El detalle está protegido porque el expediente tiene buena pro.':tieneOfertas?'Los cambios de cantidad actualizarán los subtotales de las ofertas vinculadas.':'';
-   ['formato','excel'].forEach(k=>$(k).disabled=(!guardada&&!activo)||ocupado);
+   $('formato').disabled=(!guardada&&!activo)||ocupado;
+   $('excel').disabled=!editable;
    $('comparativo').disabled=activo||ocupado||!guardada;
    $('buscar').disabled=activo||ocupado;
    document.querySelectorAll('[name=criterio]').forEach(x=>x.disabled=activo||ocupado);
@@ -178,8 +179,62 @@
    filasDetalle.push({id:null,item:String(n).padStart(2,'0'),descripcion:'',unidad:'',cantidad:'',con_ofertas:false});
    marcarDetalle();dibujarItems();$('items').querySelector('tr:nth-child('+filasDetalle.length+') input')?.focus();
  };
- $('formato').onclick=()=>excel('Formato-requerimiento','Requerimiento',[['ÍTEM','DENOMINACIÓN','UNIDAD MEDIDA','CANTIDAD'],['','','','']]);
- $('excel').onclick=()=>excel('Requerimiento','Requerimiento',[['ÍTEM','DENOMINACIÓN','UNIDAD MEDIDA','CANTIDAD'],...filasDetalle.map(i=>[i.item,i.descripcion,i.unidad,Number(i.cantidad)])]);
+ const columnas=['ÍTEM','DENOMINACIÓN','UNIDAD MEDIDA','CANTIDAD'];
+ const archivo=$('archivo-items');
+ $('formato').onclick=async()=>{
+   if(!window.ExcelJS)return msg('Espere a que cargue Excel y vuelva a intentarlo.');
+   try{
+     const libro=new ExcelJS.Workbook();
+     const hoja=libro.addWorksheet('Requerimiento',{views:[{state:'frozen',ySplit:1}]});
+     const titulo=hoja.addRow(columnas);titulo.height=24;
+     titulo.eachCell(c=>{
+       c.font={bold:true,color:{argb:'FFFFFFFF'}};
+       c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF795D9E'}};
+       c.alignment={horizontal:'center',vertical:'middle'};
+     });
+     [15,75,24,16].forEach((ancho,i)=>hoja.getColumn(i+1).width=ancho);
+     hoja.getColumn(1).numFmt='@';
+     hoja.dataValidations.add('D2:D501',{type:'whole',operator:'between',formulae:[1,999999999],showErrorMessage:true,error:'Ingrese una cantidad entera positiva.'});
+     const url=URL.createObjectURL(new Blob([await libro.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+     const enlace=document.createElement('a');enlace.href=url;enlace.download='Formato-requerimiento.xlsx';enlace.click();
+     setTimeout(()=>URL.revokeObjectURL(url),30000);
+   }catch{msg('No se pudo generar el formato Excel.');}
+ };
+ $('excel').onclick=()=>archivo.click();
+ archivo.onchange=async()=>{
+   const fichero=archivo.files[0];archivo.value='';
+   if(!fichero||modo==='consulta'||ocupado||detalleBloqueado)return;
+   if(!window.ExcelJS)return msg('Espere a que cargue Excel y vuelva a intentarlo.');
+   if(!/\.xlsx$/i.test(fichero.name)||fichero.size>5*1024*1024)return msg('Seleccione un archivo .xlsx de hasta 5 MB.');
+   ocupado=true;botones();dibujarItems();msg('Leyendo requerimiento…');
+   try{
+     const libro=new ExcelJS.Workbook();
+     try{await libro.xlsx.load(await fichero.arrayBuffer());}catch{throw Error('No se pudo leer el archivo .xlsx.');}
+     const hoja=libro.getWorksheet('Requerimiento')||libro.worksheets[0];
+     const texto=celda=>celda.text.trim().toLocaleUpperCase('es-PE');
+     const clave=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+     if(!hoja||columnas.some((c,i)=>clave(texto(hoja.getRow(1).getCell(i+1)))!==clave(c)))
+       throw Error('Use las columnas del formato en orden: '+columnas.join(', ')+'.');
+     const nuevos=[],usados=new Set(filasDetalle.map(f=>String(f.item).toUpperCase()));
+     hoja.eachRow((fila,n)=>{
+       if(n===1)return;
+       const celdas=columnas.map((_,i)=>fila.getCell(i+1));
+       const [item,descripcion,unidad,cantidad]=celdas.map(texto);
+       if(!item&&!descripcion&&!unidad&&!cantidad)return;
+       if(filasDetalle.length+nuevos.length>=500)throw Error('Se permiten hasta 500 ítems por cotización.');
+       if(celdas.some(c=>c.formula||c.value instanceof Date||c.value?.error))throw Error('Fila '+n+': use valores sin fórmulas, errores ni fechas.');
+       if(!/^[A-Z0-9_-]{1,20}$/.test(item)||!descripcion||!unidad||!/^\d{1,9}$/.test(cantidad)||Number(cantidad)<1)
+         throw Error('Fila '+n+': complete ítem, denominación, unidad de medida y cantidad entera positiva.');
+       if(usados.has(item))throw Error('Fila '+n+': el ítem '+item+' está repetido.');
+       usados.add(item);nuevos.push({id:null,item,descripcion,unidad,cantidad:Number(cantidad),con_ofertas:false});
+     });
+     if(!nuevos.length)throw Error('Complete el formato desde la segunda fila.');
+     filasDetalle.push(...nuevos);marcarDetalle();
+     msg('Ítems agregados: '+nuevos.length+'. Revise el detalle y pulse Guardar para registrar la cotización.');
+   }catch(err){msg(err.message);}
+   finally{ocupado=false;botones();dibujarItems();}
+ };
+
  $('imprimir').onclick=()=>window.print();
  $('comparativo').onclick=()=>{if(actual)location.href='./cuadro-comparativo.html?exp='+encodeURIComponent(actual.expediente_id);};
  const dlg=$('contacto-dialogo'), valor=$('contacto-valor'), aviso=$('ct-aviso');

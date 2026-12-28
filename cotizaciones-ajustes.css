@@ -109,3 +109,35 @@
  .ctz-lista select{display:none}
  .ctz-impreso{display:block;overflow-wrap:anywhere}
 }
+
+@media screen{
+ .ctz-pagina .detalle-ctz{margin:5px 0;padding:8px 26% 8px 6px;border-color:#ef747a}
+ .ctz-pagina .barra-detalle{gap:clamp(8px,2vw,32px);padding:0 12px 4px 0}
+ .ctz-pagina .barra-detalle button,.ctz-pagina #comparativo{
+   font:normal 18px/1.35 "Segoe UI",Arial,sans-serif;color:white;border:0;
+   box-shadow:0 3px 9px #0006;border-radius:8px;min-height:40px;padding:6px 12px
+ }
+ .ctz-pagina #formato{width:194px;background:linear-gradient(#ff9551,#ed6a0b)}
+ .ctz-pagina #excel{width:210px;background:linear-gradient(#89bb5e,#5fa42d)}
+ .ctz-pagina #agregar-item{margin-left:auto;width:161px;background:linear-gradient(#70ace3,#408bcd)}
+ .ctz-pagina #comparativo{top:50%;right:11%;transform:translate(50%,-50%);width:160px;min-height:106px;border-radius:18px;line-height:1.5;background:linear-gradient(120deg,#70259e,#581d83)}
+ .ctz-pagina .barra-detalle button:enabled:hover,.ctz-pagina #comparativo:enabled:hover{filter:brightness(1.1)}
+ #ayuda-detalle:empty{display:none}
+ .ctz-pagina .items th{height:25px;background:#795d9e;color:white;text-align:center}
+ .ctz-pagina .items td{height:26px;padding:1px}
+ .ctz-pagina .items input{height:23px;padding:1px 3px}
+ .ctz-pagina .items button{color:red;font:bold 16px Arial}
+ .ctz-pagina .items td:last-child{text-align:center}
+}
+@media screen and (max-width:1120px){
+ .ctz-pagina .barra-detalle{gap:6px;padding-right:0}
+ .ctz-pagina .barra-detalle button{font-size:15px;flex:1 1 auto;padding:5px}
+ .ctz-pagina :is(#formato,#excel,#agregar-item){width:auto}
+}
+@media screen and (max-width:800px){
+ .ctz-pagina .detalle-ctz{padding:8px}
+ .ctz-pagina #comparativo{position:static;transform:none;min-height:42px;width:100%;font-size:16px;border-radius:8px}
+ .ctz-pagina #comparativo br{display:none}
+ .ctz-pagina .barra-detalle strong{width:100%}
+}
+@media screen{.ctz-pagina #comparativo:disabled{opacity:.86}}
