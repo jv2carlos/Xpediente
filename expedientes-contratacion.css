@@ -101,3 +101,8 @@ th:first-child,td:first-child,th:nth-child(14),td:nth-child(14){text-align:cente
 .zona-inferior .alerta-plazo th:first-child{width:12%}
 .zona-inferior .alerta-plazo th:nth-child(4){width:15%}
 @media(max-width:1000px){.zona-inferior{grid-template-columns:minmax(0,1fr)}}
+
+.marco-grid :is(th,td):is(:nth-child(5),:nth-child(7)){text-align:center}
+.por-areas th:nth-child(n+9){background:#08766f}
+.por-areas :is(th,td):nth-child(10){text-align:right}
+.por-areas :is(th,td):nth-child(11){text-align:center}

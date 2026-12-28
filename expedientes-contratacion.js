@@ -2,10 +2,22 @@
  const {$,hoy,corta,iso,normal,dinero}=DisenoDocumentos;
  const db=conectarSupabase(),token=sessionStorage.getItem('xped-perfil');
  const grid=$('contenedor-grid'),body=$('filas');
+ const porAreas=new URLSearchParams(location.search).get('vista')==='areas';
+ const tabla=body.closest('table');
+ if(porAreas){
+   document.title='Expedientes x Áreas · Xpediente';
+   document.querySelector('h1').textContent='EXPEDIENTES X ÁREAS';
+   document.querySelector('.nota').textContent='Expedientes de la entidad según los objetos autorizados para su usuario.';
+   tabla.classList.add('por-areas');
+   for(const fila of [tabla.querySelector('colgroup'),tabla.tHead.rows[0]]){
+     Array.from(fila.children).slice(8,11).forEach(c=>c.remove());
+   }
+   tabla.querySelector('colgroup').children[1].style.width='34%';
+ }
  let registros=[],actual=null,modo='consulta',listo=false,ocupado=false;
  const msg=t=>$('estado').textContent=t;
  async function operar(accion,registro_id=null,datos={}){
-   const {data,error}=await db.rpc('operar_expedientes_contratacion',{token,accion,registro_id,datos});
+   const {data,error}=await db.rpc(porAreas?'operar_expedientes_areas':'operar_expedientes_contratacion',{token,accion,registro_id,datos});
    if(error)throw error;return data;
  }
  function errorTexto(e){
@@ -50,14 +62,14 @@
      const tr=document.createElement('tr');tr.tabIndex=-1;tr.dataset.id=r.id;
      const sel=actual?.id===r.id;tr.classList.toggle('seleccionada',sel);tr.setAttribute('aria-selected',String(sel));
      [r.expediente,r.denominacion,r.objeto,corta(r.fecha),r.ctz,corta(r.fechaCtz),r.cuadro,corta(r.fechaCuadro),
-       r.ruc,r.razon,dinero(r.monto),r.estado,corta(r.fechaEstado),r.usuario].forEach(v=>{
+       ...(porAreas?[]:[r.ruc,r.razon,dinero(r.monto)]),r.estado,corta(r.fechaEstado),r.usuario].forEach(v=>{
        const td=document.createElement('td');td.textContent=v??'';td.title=String(v??'');tr.append(td);
      });
      tr.onclick=()=>seleccionar(r,tr);body.append(tr);
    }
    for(let i=lista.length;i<10;i++){
      const tr=document.createElement('tr');tr.className='vacia';tr.setAttribute('aria-hidden','true');
-     for(let j=0;j<14;j++)tr.append(document.createElement('td'));body.append(tr);
+     for(let j=0;j<tabla.tHead.rows[0].cells.length;j++)tr.append(document.createElement('td'));body.append(tr);
    }
  }
  function enfocarGrid(){
@@ -74,7 +86,7 @@
      $(k).replaceChildren(new Option(k==='objeto'?'Seleccione':'Todos',''),...(data.objetos||[]).map(x=>new Option(x,x)));
    }
    actual=registros.find(r=>r.id===id)||null;modo='consulta';listo=true;
-   ficha(actual);grilla();pintar();msg(registros.length+' expedientes de la entidad.');
+   ficha(actual);grilla();pintar();msg(registros.length+(porAreas?' expedientes autorizados.':' expedientes de la entidad.'));
    consultarAlertasPlazo(registros);
    $('reintentar').hidden=true;if(enfocar)enfocarGrid();
  }

@@ -34,6 +34,7 @@
       if (error) throw error;
       if (!data) {await cargar(); return;}
       if(b.dataset.opcion==='expedientes'){location.href='./expedientes-contratacion.html';return;}
+      if(b.dataset.opcion==='areas'){location.href='./expedientes-contratacion.html?vista=areas';return;}
       if(b.dataset.opcion==='cotizaciones'){location.href='./expedientes-ctz.html';return;}
       el('detalle-titulo').textContent=b.textContent;
       el('detalle').showModal();
