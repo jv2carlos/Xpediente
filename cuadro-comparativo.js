@@ -74,6 +74,7 @@
    $('prov-editar').disabled=!p||modoProv!=='consulta'||ocupado;$('prov-eliminar').disabled=!p||modoProv!=='consulta'||ocupado;
  }
  function dibujar(){
+   $('otorgar').disabled=ocupado||modoProv!=='consulta'||!cuadro?.proveedores[ip]||!!cuadro.ganador;
    const items=$('items'),provs=$('proveedores');items.replaceChildren();provs.replaceChildren();
    actualizarTotal();
    if(!cuadro){$('expediente').disabled=false;for(const k of ['item-nuevo','item-editar','item-eliminar','imprimir'])$(k).disabled=true;fichaProv();return;}
@@ -87,7 +88,9 @@
    for(let i=cuadro.items.length;i<10;i++){const tr=document.createElement('tr');for(let j=0;j<6;j++)tr.append(document.createElement('td'));items.append(tr);}
    cuadro.proveedores.forEach((p,i)=>{
      const tr=document.createElement('tr');tr.tabIndex=0;tr.classList.toggle('seleccionada',ip===i);
-     [p.ruc,p.razon,total(p),p.observacion].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td);});
+     const ganador=p.ruc===cuadro.ganador;
+     tr.classList.toggle('ganador',ganador);
+     [p.ruc,p.razon,total(p),ganador?'✓ BUENA PRO':p.observacion].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td);});
      const sel=()=>{if(modoProv!=='consulta'||ocupado){msg('Guarde o cancele el proveedor antes de cambiar.');return;}ip=i;dibujar();};
      tr.onclick=sel;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};provs.append(tr);
    });
@@ -95,15 +98,23 @@
    $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ocupado||(modoProv==='consulta'&&ii<0);
    $('item-eliminar').disabled=ii<0||modoProv!=='consulta'||ocupado;$('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
    $('expediente').disabled=ocupado||modoProv!=='consulta';fichaProv();
+   if(cuadro.ganador){
+     for(const id of ['item-nuevo','item-editar','item-eliminar','prov-editar','prov-eliminar'])$(id).disabled=true;
+   }
  }
  async function cargar(){
    exp=ctx.datos.expedientes.find(e=>e.id===$('expediente').value&&ctx.permite(e.objeto));ip=-1;ii=-1;modoProv='consulta';borrador=null;cuadro=null;ctz=null;
    $('objeto').value=exp?.objeto||'';$('denominacion').value=exp?.denominacion||'';
    dibujar();if(!exp)return;
-   ctz=await rpc('obtener_cotizacion',{expediente_id:idDb(exp)});
+   const actual=exp;
+   const cotizacion=await rpc('obtener_cotizacion',{expediente_id:idDb(actual)});
+   if(actual!==exp)return;
+   ctz=cotizacion;
    if(!ctz){msg('Primero guarde la cotización.');dibujar();return;}
-   cuadro=await rpc('obtener_cuadro_cotizacion',{expediente_id:idDb(exp)})||{expediente_id:exp.id,items:structuredClone(ctz.items),proveedores:[]};
-   ordenarOfertas();dibujar();msg(cuadro.cc?'Cuadro N° '+cuadro.cc:'Cotización disponible para el cuadro.');
+   const resultado=await rpc('cuadro_buena_pro',{expediente_id:idDb(actual),seleccion:null});
+   if(actual!==exp)return;
+   cuadro=resultado||{expediente_id:exp.id,items:structuredClone(ctz.items),proveedores:[]};
+   ordenarOfertas(cuadro.ganador);dibujar();msg(cuadro.ganador?'Buena pro otorgada al RUC '+cuadro.ganador:cuadro.cc?'Cuadro N° '+cuadro.cc:'Cotización disponible para el cuadro.');
  }
  async function guardar(){
    if(ocupado)return false;ocupado=true;dibujar();
@@ -172,6 +183,29 @@
    });
  };
  $('prov-eliminar').onclick=()=>{if(ip<0)return;confirmar('¿Eliminar el proveedor seleccionado?',async()=>{cuadro.proveedores.splice(ip,1);ip=cuadro.proveedores.length?0:-1;await guardar();});};
+ $('otorgar').onclick=()=>{
+   const p=cuadro?.proveedores[ip];
+   if(!p||ocupado||cuadro.ganador||modoProv!=='consulta')return;
+   if(!cuadro.items.length||cuadro.items.some((_,i)=>p.precios[i]==null||p.precios[i]==='')){
+     msg('Complete los precios de todos los ítems antes de otorgar la buena pro.');return;
+   }
+   const expediente_id=idDb(exp);
+   const seleccion={ruc:p.ruc,razon:p.razon,total:total(p).replaceAll(',','')};
+   confirmar('¿Otorgar la buena pro del expediente '+exp.expediente+'?\n\n'+p.razon+'\nRUC '+p.ruc+'\nTotal S/ '+total(p)+'\n\nDespués de confirmar, las ofertas quedarán bloqueadas.',async()=>{
+     if(ocupado||expediente_id!==idDb(exp)||p!==cuadro.proveedores[ip])return;
+     ocupado=true;dibujar();
+     try{
+       const resultado=await rpc('cuadro_buena_pro',{expediente_id,seleccion});
+       if(resultado?.ganador!==p.ruc)throw Error('No se pudo verificar la buena pro. Vuelva a abrir el cuadro.');
+       cuadro=resultado;ordenarOfertas(p.ruc);
+       msg('Buena pro otorgada a '+p.razon+' por S/ '+total(p)+'.');
+     }catch(err){msg(err.message);}
+     finally{
+       ocupado=false;dibujar();
+       $('proveedores').querySelector('.seleccionada')?.scrollIntoView({block:'nearest'});
+     }
+   });
+ };
  $('imprimir').onclick=()=>{
    if(!cuadro?.proveedores.length)return;const ps=cuadro.proveedores;
    const filas=cuadro.items.map((it,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapar(it.descripcion)+'</td><td>'+escapar(it.unidad)+'</td><td>'+escapar(it.cantidad)+'</td>'+ps.map(p=>'<td>'+escapar(p.precios[i]==null?'':formatoPU.format(p.precios[i]))+'</td><td>'+escapar(p.precios[i]==null?'':importe(centimos(p.precios[i],it.cantidad)))+'</td>').join('')+'</tr>').join('');

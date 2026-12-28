@@ -37,3 +37,8 @@ body,body *{font-family:Arial,sans-serif!important}
 .cc-grid tfoot :is(th,td){position:sticky;bottom:0;height:32px;z-index:1;background:#0b746d;color:white;text-align:right;padding:3px 6px;font-size:12px}
 #total-cc{background:white;color:#143557;font-weight:bold;border:0}
 @media print{.cuadro-items>.scroll{max-height:none}}
+
+#otorgar{background:#14643f;color:white;border:1px solid #09432a;padding:4px;font:bold 13px Arial,sans-serif;white-space:normal}
+#otorgar:enabled:hover{background:#095333}
+.prov-grid tr.ganador td:last-child{background:#d6f7de;color:#144c2a;font-weight:bold;text-align:center}
+#pregunta{white-space:pre-line;line-height:1.5}
