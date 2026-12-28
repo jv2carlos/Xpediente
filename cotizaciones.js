@@ -246,7 +246,6 @@
    $('ct-guardar').disabled=procesando||!accion;
    $('ct-guardar').textContent=accion==='editar'?'Actualizar':'Guardar';
    $('ct-editar').disabled=$('ct-eliminar').disabled=procesando||!!accion||!elegido;
-   $('ct-usar').disabled=procesando||!!accion||!elegido||modo==='consulta';
    $('ct-cerrar').disabled=procesando;
    $('ct-cerrar').textContent=accion?'Cancelar':'Cerrar';
    $('ct-filas').inert=procesando||!!accion;
@@ -264,7 +263,6 @@
        cuerpo.querySelector('.seleccionada')?.classList.remove('seleccionada');
        tr.classList.add('seleccionada');elegido=item;valor.value=item.valor;controlesContacto();
      };
-     tr.ondblclick=()=>$('ct-usar').click();
      tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tr.click();}};
    });
    cuerpo.querySelector('.seleccionada')?.scrollIntoView({block:'nearest'});
@@ -296,7 +294,6 @@
    accion='';pintarContactos(elegido?.valor);
  };
  dlg.oncancel=e=>{e.preventDefault();$('ct-cerrar').click();};
- $('ct-usar').onclick=()=>{$(campoContacto).value=elegido.valor;$(campoContacto).onchange();dlg.close();$(campoContacto).focus();};
  async function modificarContacto(tipo){
    if(procesando||!tipo)return;
    const texto=valor.value.trim(), anterior=elegido?.valor;

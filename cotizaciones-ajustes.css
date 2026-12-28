@@ -56,7 +56,7 @@
 #contacto-dialogo .ct-acciones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
 #contacto-dialogo button{color:white;background:#405974;padding:8px 3px}
 #contacto-dialogo #ct-nuevo{background:#218449}
-#contacto-dialogo :is(#ct-guardar,#ct-usar){background:#086999}
+#contacto-dialogo #ct-guardar{background:#086999}
 #contacto-dialogo #ct-editar{background:#75419b}
 #contacto-dialogo #ct-eliminar{background:#b62336}
 #contacto-dialogo .ct-lista{height:min(210px,34vh);overflow:auto;border:1px solid #8ca9bd;background:white}
