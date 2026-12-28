@@ -18,3 +18,12 @@
 .alerta-plazo.descargas{--tono:#08674e;--fondo:#dcfaec}
 .alerta-plazo.descargas th:nth-child(6),.alerta-plazo.descargas th:nth-child(7){width:8%}
 .zona-inferior .alerta-plazo.descargas th:nth-child(5){width:19%}
+
+/* La fila seleccionada conserva el color de su estado. */
+#filas td[data-estado="REGISTRADO"]{--fondo-estado:#ffdce7}
+#filas td[data-estado="COTIZADO"]{--fondo-estado:#ffd5a6}
+#filas td[data-estado="CUADRO_C"]{--fondo-estado:#a5e5ff}
+#filas td[data-estado="BUENA PRO"]{--fondo-estado:#67e4c5}
+#filas td:is([data-estado="REGISTRADO"],[data-estado="COTIZADO"],[data-estado="CUADRO_C"],[data-estado="BUENA PRO"]){
+ background:var(--fondo-estado);color:#102a43;font-weight:bold
+}

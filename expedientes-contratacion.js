@@ -62,8 +62,8 @@
      const tr=document.createElement('tr');tr.tabIndex=-1;tr.dataset.id=r.id;
      const sel=actual?.id===r.id;tr.classList.toggle('seleccionada',sel);tr.setAttribute('aria-selected',String(sel));
      [r.expediente,r.denominacion,r.objeto,corta(r.fecha),r.ctz,corta(r.fechaCtz),r.cuadro,corta(r.fechaCuadro),
-       ...(porAreas?[]:[r.ruc,r.razon,dinero(r.monto)]),r.estado,corta(r.fechaEstado),r.usuario].forEach(v=>{
-       const td=document.createElement('td');td.textContent=v??'';td.title=String(v??'');tr.append(td);
+       ...(porAreas?[]:[r.ruc,r.razon,dinero(r.monto)]),r.estado,corta(r.fechaEstado),r.usuario].forEach((v,i,campos)=>{
+       const td=document.createElement('td');if(i===campos.length-3)td.dataset.estado=String(v||'').trim().toUpperCase();td.textContent=v??'';td.title=String(v??'');tr.append(td);
      });
      tr.onclick=()=>seleccionar(r,tr);body.append(tr);
    }

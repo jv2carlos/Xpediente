@@ -17,7 +17,7 @@
    rows.forEach(e=>{
      const tr=document.createElement('tr');tr.tabIndex=0;
      const corta=v=>v?String(v).slice(0,10).split('-').reverse().join('-'):'';
-     [e.expediente,e.denominacion,e.objeto,corta(e.fecha),e.ctz,corta(e.fechaCtz),corta(e.publicacion),corta(e.fin),String(e.hora||'').slice(0,5),e.cuadro,corta(e.fechaCuadro),e.estado,corta(e.fechaEstado),e.usuario].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td);});
+     [e.expediente,e.denominacion,e.objeto,corta(e.fecha),e.ctz,corta(e.fechaCtz),corta(e.publicacion),corta(e.fin),String(e.hora||'').slice(0,5),e.cuadro,corta(e.fechaCuadro),e.estado,corta(e.fechaEstado),e.usuario].forEach((v,i,campos)=>{const td=document.createElement('td');if(i===campos.length-3)td.dataset.estado=String(v||'').trim().toUpperCase();td.textContent=v??'';tr.append(td);});
      tr.onclick=()=>seleccionar(e,tr);
      tr.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tr.click();}else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();const n=ev.key==='ArrowDown'?tr.nextElementSibling:tr.previousElementSibling;if(n?.tabIndex===0){n.focus();n.click();}}};
      b.append(tr);if(e.id===seleccionado?.id)elegida=tr;

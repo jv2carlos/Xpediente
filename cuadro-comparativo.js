@@ -175,27 +175,32 @@
  };
  contacto.forEach(k=>$(k).addEventListener('input',()=>consultaRuc?.manual.add(k)));
  $('razon').oninput=e=>normalizarCampo(e.target,v=>v.toUpperCase().slice(0,160));
+ function advertirFaltantes(campo,detalle){
+   $('aviso-faltantes').textContent='Complete todos los datos obligatorios. '+detalle;
+   campo?.focus();
+   $('faltantes').showModal();
+ }
  $('proveedor-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro||!['nuevo','editar'].includes(modoProv)||ocupado)return;
    if(consultaRuc){msg('Espere a que termine la consulta del RUC.');return;}
    const falta=borrador.findIndex(v=>!v||v==='.');
    if(falta>=0){
-     msg('Ingrese el precio unitario del ítem '+(falta+1)+'.');
-     $('items').rows[falta].querySelector('input').focus();return;
+     return advertirFaltantes($('items').rows[falta].querySelector('input'),'Ingrese el precio unitario del ítem '+(falta+1)+'.');
    }
    if(soloPrecios&&claves.some(k=>!$(k).value.trim())){
      msg('Faltan datos del proveedor. Cancele y vuelva a registrar la cotización con los datos completos.');return;
    }
    const vacio=claves.find(k=>!$(k).value.trim());
-   if(vacio){msg('Complete el campo '+$(vacio).parentElement.textContent.trim());$(vacio).focus();return;}
-   if(!$('proveedor-form').reportValidity())return;
+   if(vacio)return advertirFaltantes($(vacio),'Falta completar '+$(vacio).parentElement.textContent.trim().replace(/:$/, '')+'.');
+   const invalido=$('proveedor-form').querySelector('input:invalid');
+   if(invalido)return advertirFaltantes(invalido,invalido.id==='ruc'?'El RUC debe tener 11 dígitos.':'Revise el plazo.');
    const p={...(modoProv==='editar'?cuadro.proveedores[ip]:{}),...Object.fromEntries(claves.map(k=>[k,$(k).value.trim()]))};p.razon=p.razon.toUpperCase();
    if(!/^\d{11}$/.test(p.ruc)||!p.razon){msg('Ingrese un RUC de 11 dígitos y la razón social.');$('ruc').focus();return;}
    if(cuadro.proveedores.some((x,i)=>x.ruc===p.ruc&&(modoProv==='nuevo'||i!==ip))){msg('El RUC ya está en el cuadro.');return;}
    p.precios=borrador.map(v=>v===''||v==='.'?null:v.replace(/^\./,'0.').replace(/\.$/,''));
    const nueva=modoProv==='nuevo';
-   const verbo=nueva?'agregar':'actualizar';
-   confirmar('¿Está seguro de '+verbo+' la oferta de '+p.razon+' (RUC '+p.ruc+') por S/ '+total(p)+'?',async()=>{
+   const pregunta=nueva?'¿Desea agregar la cotización de ':'¿Desea actualizar la cotización de ';
+   confirmar(pregunta+p.razon+' (RUC '+p.ruc+') por S/ '+total(p)+'?',async()=>{
      const proveedores=cuadro.proveedores.slice();
      if(nueva)proveedores.push(p);else proveedores[ip]=p;
      ocupado=true;
