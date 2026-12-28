@@ -39,13 +39,15 @@ const consultarAlertasPlazo=(()=>{
      $(id+'-total').textContent=lista.length;
      for(const {e,dias} of lista){
        const fila=cuerpo.insertRow();
-       for(const v of [e.expediente,e.denominacion,e.objeto,DisenoDocumentos.corta(e.fecha),dias]){
-         fila.insertCell().textContent=v;
+       for(const v of [e.expediente,e.denominacion,e.objeto,DisenoDocumentos.corta(e.fecha),dias,e.usuario||"—"]){
+         const celda=fila.insertCell();
+         celda.textContent=v;
+         celda.title=celda.textContent;
        }
      }
      if(!lista.length){
        const td=cuerpo.insertRow().insertCell();
-       td.colSpan=5;
+       td.colSpan=6;
        td.textContent=faltan.size||sinFecha.length?'Sin alertas entre los expedientes evaluados.':'Sin expedientes pendientes fuera del plazo.';
      }
    }
@@ -59,13 +61,13 @@ const consultarAlertasPlazo=(()=>{
 <section class="alerta-plazo ctz">
 <h2 id="titulo-ctz">SIN COTIZACIÓN · DESDE 5 DÍAS HÁBILES SIN ATENDER <span id="alerta-ctz-total">—</span></h2>
 <div class="scroll"><table class="grilla" aria-labelledby="titulo-ctz">
-<thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA EXP.</th><th>DÍAS HÁBILES</th></tr></thead>
+<thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA EXP.</th><th>DÍAS HÁBILES</th><th>USER</th></tr></thead>
 <tbody id="alerta-ctz"></tbody></table></div>
 </section>
 <section class="alerta-plazo cc">
 <h2 id="titulo-cc">SIN CUADRO COMPARATIVO · DESDE 10 DÍAS HÁBILES SIN ATENDER <span id="alerta-cc-total">—</span></h2>
 <div class="scroll"><table class="grilla" aria-labelledby="titulo-cc">
-<thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA EXP.</th><th>DÍAS HÁBILES</th></tr></thead>
+<thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA EXP.</th><th>DÍAS HÁBILES</th><th>USER</th></tr></thead>
 <tbody id="alerta-cc"></tbody></table></div>
 </section>
 `;
