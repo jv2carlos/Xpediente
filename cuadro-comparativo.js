@@ -204,14 +204,19 @@
  }
  $('otorgar').onclick=()=>{
    if(cuadro?.ganador&&!ocupado)return anularBuenaPro();
-   const p=cuadro?.proveedores[ip];
-   if(!p||ocupado||cuadro.ganador||modoProv!=='consulta')return;
-   if(!cuadro.items.length||cuadro.items.some((_,i)=>p.precios[i]==null||p.precios[i]==='')){
-     msg('Complete los precios de todos los ítems antes de otorgar la buena pro.');return;
+   if(!cuadro||ocupado||cuadro.ganador||modoProv!=='consulta')return;
+   const opciones=menores();
+   if(!opciones.length){msg('Complete los precios de todos los ítems de una oferta.');return;}
+   if(opciones.length>1&&!opciones.includes(cuadro.proveedores[ip])){
+     msg('Hay empate. Seleccione un postor con el menor total de S/ '+total(opciones[0])+'.');return;
    }
+   const p=opciones.length===1?opciones[0]:cuadro.proveedores[ip];
+   ip=cuadro.proveedores.indexOf(p);
+   dibujar();
+   $('proveedores').querySelector('.seleccionada')?.scrollIntoView({block:'nearest'});
    const expediente_id=idDb(exp);
    const seleccion={ruc:p.ruc,razon:p.razon,total:total(p).replaceAll(',','')};
-   confirmar('¿Otorgar la buena pro del expediente '+exp.expediente+'?\n\n'+p.razon+'\nRUC '+p.ruc+'\nTotal S/ '+total(p)+'\n\nDespués de confirmar, las ofertas quedarán bloqueadas.',async()=>{
+   confirmar((opciones.length>1?'Empate en el menor precio. ':'Oferta de menor precio. ')+'¿Otorgar la buena pro del expediente '+exp.expediente+'?\n\n'+p.razon+'\nRUC '+p.ruc+'\nTotal S/ '+total(p)+'\n\nDespués de confirmar, las ofertas quedarán bloqueadas.',async()=>{
      if(ocupado||expediente_id!==idDb(exp)||p!==cuadro.proveedores[ip])return;
      ocupado=true;dibujar();
      try{
@@ -226,6 +231,43 @@
      }
    });
  };
+ function menores(){
+   const completas=cuadro.proveedores.filter(p=>cuadro.items.length&&cuadro.items.every((_,i)=>p.precios[i]!=null&&p.precios[i]!==''));
+   // El cuadro ya está ordenado por total ascendente.
+   return completas.filter(p=>suma(p)===suma(completas[0]));
+ }
+ function montoLetras(c){
+   const unidades='cero un dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiún veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve'.split(' ');
+   const decenas='- - - treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' ');
+   const centenas='- ciento doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos'.split(' ');
+   function grupo(n){
+     if(n<30)return unidades[n];
+     if(n<100)return decenas[Math.floor(n/10)]+(n%10?' y '+grupo(n%10):'');
+     if(n===100)return 'cien';
+     if(n<1000)return centenas[Math.floor(n/100)]+(n%100?' '+grupo(n%100):'');
+     const miles=Math.floor(n/1000);
+     return (miles===1?'':grupo(miles)+' ')+'mil'+(n%1000?' '+grupo(n%1000):'');
+   }
+   const soles=c/100n, partes=[], escalas=['','mill','bill','trill'];
+   let n=soles;
+   for(let i=0;n;i++,n/=1000000n){
+     const g=Number(n%1000000n);
+     if(g)partes.unshift(grupo(g)+(i?' '+escalas[i]+(g===1?'ón':'ones'):''));
+   }
+   const moneda=soles===1n?'sol':soles&&soles%1000000n===0n?'de soles':'soles';
+   return ((partes.join(' ')||'cero')+' '+moneda+' con '+String(c%100n).padStart(2,'0')+'/100').toUpperCase();
+ }
+ function constancia(){
+   if(!cuadro.ganador||!cuadro.fecha_bp||cuadro.monto_bp==null)return '';
+   const monto=centimos(cuadro.monto_bp,1);
+   const minimo=menores().some(p=>p.ruc===cuadro.ganador&&suma(p)===monto);
+   const fecha=cuadro.fecha_bp.split('-').reverse().join('/');
+   return `<footer class="constancia-cc"><p>Con fecha <b>${escapar(fecha)}</b>, se otorgó la buena pro al postor
+     <b>${escapar(cuadro.ganador)} – ${escapar(cuadro.razon_bp)}</b>,
+     ${minimo?'quien presentó la oferta de menor precio':'quien presentó su oferta'} por
+     <b>S/ ${importe(monto)} (${montoLetras(monto)})</b>. Los responsables firman en señal de conformidad.</p>
+     <div><span>Nombre y firma del responsable</span><span>Nombre y firma del responsable</span></div></footer>`;
+ }
  function hojaComparativa(ps,inicio){
    const clase=p=>p.ruc===cuadro.ganador?' class="adjudicada"':'';
    const columnas=fn=>ps.map(fn).join('');
@@ -247,7 +289,7 @@
      <tr>${columnas(p=>'<th'+clase(p)+'>P.U.</th><th'+clase(p)+'>Subtotal</th>')}</tr></thead>
      <tbody class="precios-cc">${filas}</tbody>
      <tbody class="resumen-cc"><tr><th colspan="4">TOTAL S/</th>${columnas(p=>'<th colspan="2"'+clase(p)+'>'+total(p)+'</th>')}</tr>
-     ${dato('Plazo','plazo')}${dato('Garantía','garantia')}${dato('Teléfono','telefono')}</tbody></table></article>`;
+     ${dato('Plazo','plazo')}${dato('Garantía','garantia')}${dato('Teléfono','telefono')}</tbody></table>${fin===cuadro.proveedores.length?constancia():""}</article>`;
  }
  const volverCC=()=>{
    $('impresion-cc').hidden=true;

@@ -74,3 +74,8 @@ body,body *{font-family:Arial,sans-serif!important}
 #pregunta{white-space:pre-line;line-height:1.5}
 #otorgar.anular{background:#a52232;border-color:#7f1020}
 #otorgar.anular:enabled:hover{background:#811323}
+
+.constancia-cc{break-inside:avoid;margin-top:16px;border-top:2px solid #087342}
+.constancia-cc p{text-align:justify;line-height:1.6}
+.constancia-cc div{display:flex;justify-content:space-around;margin-top:72px}
+.constancia-cc span{width:32%;text-align:center;padding-top:6px;border-top:1px solid #172e43;font-size:12px}
