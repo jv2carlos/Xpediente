@@ -43,11 +43,27 @@
    $('publicacion').value=nuevo?hoy():String(q?.publicacion||e?.publicacion||'').slice(0,10);
    $('fin').value=nuevo?'':String(q?.fin||e?.fin||'').slice(0,10);
    finAutomatico=nuevo;hora(nuevo?'14:00':q?.hora||e?.hora||'14:00');
-   contactos.forEach(k=>$(k).value=q?.[k]||'');items=structuredClone(q?.items||[]);dibujarItems();sugerencias();
+   items=structuredClone(q?.items||[]);dibujarItems();sugerencias(q||{});
  }
- function sugerencias(){
+ function sugerencias(valores){
    const lista=cache.get(seleccionado?.id)||[];
-   contactos.forEach(k=>{const d=$('lista-'+k);d.replaceChildren(...lista.filter(x=>x.tipo===k).map(x=>new Option(x.valor,x.valor)));});
+   for(const k of contactos){
+     const campo=$(k), elegido=valores ? valores[k]||'' : campo.value;
+     const opciones=lista.filter(x=>x.tipo===k).map(x=>x.valor);
+     // Conservar el dato de la cotización aunque ya no esté en el directorio.
+     if(elegido&&!opciones.includes(elegido))opciones.unshift(elegido);
+     campo.replaceChildren(...opciones.map(v=>new Option(v,v)));
+     campo.value=elegido;
+     $('impreso-'+k).textContent=elegido;
+   }
+ }
+ for(const k of contactos){
+   $(k).onchange=()=>$('impreso-'+k).textContent=$(k).value;
+   $(k).onkeydown=ev=>{
+     if(ev.key==='Delete'||ev.key==='Backspace'){
+       ev.preventDefault();$(k).selectedIndex=-1;$(k).onchange();
+     }
+   };
  }
  async function cargarContactos(e){
    if(!e)return;
@@ -225,7 +241,7 @@
    accion='';pintarContactos(elegido?.valor);
  };
  dlg.oncancel=e=>{e.preventDefault();$('ct-cerrar').click();};
- $('ct-usar').onclick=()=>{$(campoContacto).value=elegido.valor;dlg.close();$(campoContacto).focus();};
+ $('ct-usar').onclick=()=>{$(campoContacto).value=elegido.valor;$(campoContacto).onchange();dlg.close();$(campoContacto).focus();};
  async function modificarContacto(tipo){
    if(procesando||!tipo)return;
    const texto=valor.value.trim(), anterior=elegido?.valor;
@@ -236,10 +252,12 @@
    try{
      const datos=await rpc('gestionar_contacto_ctz',{expediente_id:idDb(seleccionado),tipo:campoContacto,accion:tipo,
        registro:tipo==='nuevo'?null:elegido.id,anterior:tipo==='nuevo'?null:anterior,valor:tipo==='eliminar'?null:texto});
-     cache.clear();cache.set(seleccionado.id,datos);sugerencias();
+     cache.clear();cache.set(seleccionado.id,datos);
+     const valores=Object.fromEntries(contactos.map(k=>[k,$(k).value]));
      if(modo!=='consulta' && (tipo==='nuevo'||$(campoContacto).value===anterior)){
-       $(campoContacto).value=tipo==='eliminar'?'':texto;
+       valores[campoContacto]=tipo==='eliminar'?'':texto;
      }
+     sugerencias(valores);
      accion='';pintarContactos(tipo==='eliminar'?null:texto);
      aviso.textContent=tipo==='eliminar'?'Registro eliminado.':'Registro guardado.';
    }catch(err){aviso.textContent=err.message;}

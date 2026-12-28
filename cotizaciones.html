@@ -2,9 +2,9 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cotizaciones · Xpediente</title>
 <link rel="stylesheet" href="./compras-diseno.css?v=1">
-<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=5">
+<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=6">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
-<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./cotizaciones.js?v=6"></script>
+<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./cotizaciones.js?v=7"></script>
 </head><body class="ctz-pagina"><main class="pagina">
 <header class="titulo"><h1>COTIZACIONES (CTZ)</h1><a href="./menu-documentos.html">Volver</a></header>
 <p class="nota">Seleccione un expediente para consultar o guardar su cotización.</p>
@@ -16,18 +16,22 @@
 <div class="scroll"><table class="grilla ctz-grid"><thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA</th><th>CTZ</th><th>FECHA_CTZ</th><th>FechaPublic</th><th>Fecha_Fin</th><th>HoraFin</th><th>CC</th><th>FECHA_CC</th><th>ESTADO</th><th>FECHA_ESTADO</th><th>USER</th></tr></thead><tbody id="filas"></tbody></table></div>
 </section>
 <form id="ficha" class="ctz-ficha">
-<div class="ident"><label>Expediente <select id="expediente" required disabled><option value="">Seleccione</option></select></label>
+<div class="ctz-exp"><div class="ident"><label>Expediente <select id="expediente" required disabled><option value="">Seleccione</option></select></label>
 <label>Objeto <input id="objeto" readonly></label></div>
 <label class="descripcion">Denominación <textarea id="denominacion" readonly></textarea></label>
-<div class="fechas"><label>Fecha Publicación <input id="publicacion" type="date" lang="es-PE" disabled required></label>
+</div>
+<div class="ctz-panel"><div class="fechas"><label>Fecha Publicación <input id="publicacion" type="date" lang="es-PE" disabled required></label>
 <label>Fecha Fin <input id="fin" type="date" lang="es-PE" disabled required></label>
 <label>Hora Fin <input id="hora" type="text" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" list="horas" placeholder="HH:MM" disabled required><datalist id="horas"></datalist></label></div>
 <div class="contactos">
-<label>Correos Destinos <span><input id="correos" list="lista-correos" autocomplete="off" disabled><datalist id="lista-correos"></datalist><button type="button" data-campo="correos" class="puntos" disabled>…</button></span></label>
-<label>Números Contacto <span><input id="telefonos" list="lista-telefonos" autocomplete="off" disabled><datalist id="lista-telefonos"></datalist><button type="button" data-campo="telefonos" class="puntos" disabled>…</button></span></label>
-<label>Nombre Contacto <span><input id="contacto" list="lista-contacto" autocomplete="off" disabled><datalist id="lista-contacto"></datalist><button type="button" data-campo="contacto" class="puntos" disabled>…</button></span></label>
+<div class="ctz-lista"><div><label for="correos">Correos Destinos</label><button type="button" data-campo="correos" class="puntos" disabled>…</button></div>
+<select id="correos" size="7" disabled></select><span class="ctz-impreso" id="impreso-correos"></span></div>
+<div class="ctz-lista"><div><label for="telefonos">Números Contacto</label><button type="button" data-campo="telefonos" class="puntos" disabled>…</button></div>
+<select id="telefonos" size="7" disabled></select><span class="ctz-impreso" id="impreso-telefonos"></span></div>
+<div class="ctz-lista"><div><label for="contacto">Nombre Contacto</label><button type="button" data-campo="contacto" class="puntos" disabled>…</button></div>
+<select id="contacto" size="7" disabled></select><span class="ctz-impreso" id="impreso-contacto"></span></div>
 </div>
-<div class="botones"><button type="button" disabled id="nuevo" class="azul">Nuevo</button><button type="button" disabled id="editar" class="verde">Editar</button><button type="button" disabled id="eliminar" class="rojo">Eliminar</button><button type="button" disabled id="imprimir" class="negro">Imprimir Ctz</button></div>
+<div class="botones"><button type="button" disabled id="nuevo" class="azul">Nuevo</button><button type="button" disabled id="editar" class="verde">Editar</button><button type="button" disabled id="eliminar" class="rojo">Eliminar</button><button type="button" disabled id="imprimir" class="negro">Imprimir Ctz</button></div></div>
 </form>
 <section class="detalle-ctz" id="detalle-ctz" aria-disabled="true"><div class="barra-detalle"><strong>Detalles del Requerimiento:</strong>
 <button disabled id="formato" class="naranja">Descargar Formato</button><button disabled id="excel" class="verde">Excel</button>

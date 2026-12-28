@@ -70,3 +70,42 @@
 #contacto-dialogo footer{text-align:right}
 #contacto-dialogo footer button{padding-inline:16px}
 #ct-aviso{min-height:18px;overflow-wrap:anywhere;margin:10px 0}
+
+.ctz-ficha{grid-template-columns:43fr 56fr;gap:5px;margin:5px 0;padding:0;border:0;background:transparent;box-shadow:none;align-items:stretch}
+.ctz-exp,.ctz-panel{border:2px solid #20252a;border-radius:14px;min-width:0;box-shadow:0 2px 4px #0002}
+.ctz-exp{display:grid;gap:7px;background:#e2dce8;padding:8px 16px}
+.ctz-exp .ident{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ctz-exp :is(input,select,textarea){background:#f7f7f7;width:100%}
+.ctz-exp label,.ctz-exp .ident,.ctz-panel .fechas{min-width:0}
+.ctz-panel{display:grid;grid-template-columns:108px minmax(0,1fr) 112px;gap:10px;background:#ffafca;padding:5px 16px 10px 5px}
+.ctz-panel :is(.fechas,.contactos,.botones){grid-area:auto}
+.ctz-panel .fechas{padding-top:4px}
+.ctz-panel .fechas input{padding:2px}
+.ctz-panel .botones{padding-top:10px;flex-direction:column;flex-wrap:nowrap}
+.ctz-panel .contactos{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;max-width:520px}
+.ctz-lista{min-width:0}
+.ctz-lista>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:3px}
+.ctz-lista .puntos{padding:0 7px;height:20px;flex:none}
+.ctz-lista select{width:100%;height:142px;padding:0;overflow:auto}
+.ctz-lista option{padding:3px 4px}
+.ctz-lista select:disabled option:checked{background:#245078;color:white}
+.ctz-impreso{display:none}
+@media screen and (max-width:1150px){
+ .ctz-ficha{grid-template-columns:1fr}
+ .ctz-panel .contactos{max-width:none}
+}
+@media screen and (max-width:740px){
+ .ctz-panel{grid-template-columns:1fr;padding:8px}
+ .ctz-panel :is(.fechas,.botones){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ctz-panel .botones{grid-template-columns:repeat(2,1fr)}
+ .ctz-panel .contactos{gap:5px}
+}
+@media screen and (max-width:520px){
+ .ctz-panel .contactos{grid-template-columns:1fr}
+ .ctz-lista select{height:95px}
+}
+@media print{
+ .ctz-exp,.ctz-panel,.ctz-panel .contactos{display:block;background:white;border:0;box-shadow:none;padding:0}
+ .ctz-lista select{display:none}
+ .ctz-impreso{display:block;overflow-wrap:anywhere}
+}
