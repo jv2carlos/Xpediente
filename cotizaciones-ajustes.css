@@ -75,7 +75,11 @@
 .ctz-exp,.ctz-panel{border:2px solid #20252a;border-radius:14px;min-width:0;box-shadow:0 2px 4px #0002}
 .ctz-exp{display:grid;gap:7px;background:#e2dce8;padding:8px 16px}
 .ctz-exp .ident{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ctz-exp #denominacion:not([readonly]){background:#fff9c4;text-transform:uppercase}
+.ctz-exp #denominacion:not([readonly]){text-transform:uppercase}
+@media screen{
+ #ficha :is(input,select,textarea):enabled:not([readonly]),
+ #items input:enabled:not([readonly]){background-color:#fff9c4}
+}
 .ctz-exp :is(input,select,textarea){background:#f7f7f7;width:100%}
 .ctz-exp label,.ctz-exp .ident,.ctz-panel .fechas{min-width:0}
 .ctz-panel{display:grid;grid-template-columns:108px minmax(0,1fr) 112px;gap:10px;background:#ffafca;padding:5px 16px 10px 5px}
