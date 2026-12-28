@@ -104,6 +104,11 @@
        const td=document.createElement('td'),inp=document.createElement('input');inp.value=k==='item'?claveItem(it[k]??''):it[k]??'';
        inp.setAttribute('aria-label',({item:'Ítem',descripcion:'Denominación',unidad:'Unidad medida',cantidad:'Cantidad'})[k]+' '+(i+1));
        inp.disabled=!editable;
+       if(k==='descripcion')inp.onkeydown=ev=>{
+         if(ev.key!=='Enter'||ev.isComposing)return;
+         ev.preventDefault();
+         td.nextElementSibling.querySelector('input').focus();
+       };
        if(k==='cantidad'){inp.type='number';inp.min='1';inp.step='1';}
        else if(k==='item'){inp.maxLength=20;inp.pattern='[A-Za-z0-9_-]+';}
        inp.oninput=()=>{it[k]=k==='cantidad'?inp.value:inp.value.toUpperCase();if(k!=='cantidad')inp.value=it[k];marcarDetalle();};
@@ -166,10 +171,13 @@
  };
  $('agregar-item').onclick=()=>{
    if(modo==='consulta'||detalleBloqueado||ocupado)return;
-   const usados=new Set(filasDetalle.map(f=>claveItem(f.item)));let n=1;
-   while(usados.has(String(n)))n++;
+   let n=1n;
+   for(const {item} of filasDetalle){
+     if(/^[0-9]+$/.test(item)&&BigInt(item)>=n)n=BigInt(item)+1n;
+   }
+   if(String(n).length>20)return msg('El número de ítem excede los 20 dígitos.');
    filasDetalle.push({id:null,item:String(n),descripcion:'',unidad:'',cantidad:'',con_ofertas:false});
-   marcarDetalle();dibujarItems();$('items').querySelector('tr:nth-child('+filasDetalle.length+') input')?.focus();
+   marcarDetalle();dibujarItems();$('items').querySelector('tr:nth-child('+filasDetalle.length+') td:nth-child(2) input')?.focus();
  };
  const columnas=['ÍTEM','DENOMINACIÓN','UNIDAD MEDIDA','CANTIDAD'];
  const archivo=$('archivo-items');
