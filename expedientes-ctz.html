@@ -2,9 +2,9 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expedientes por tramitar · Xpediente</title>
 <link rel="stylesheet" href="./compras-diseno.css?v=1">
-<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=10">
+<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=11">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
-<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./expedientes-ctz.js?v=1"></script>
+<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./expedientes-ctz.js?v=2"></script>
 </head><body class="ctz-pagina"><main class="pagina">
 <header class="titulo"><h1>EXPEDIENTES POR TRAMITAR - CTZ</h1><a href="./menu-documentos.html">Volver</a></header>
 <p class="nota">Seleccione un expediente y pulse Mandar a cotizar.</p>
@@ -16,4 +16,17 @@
 <div class="scroll"><table class="grilla ctz-grid"><thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA</th><th>CTZ</th><th>FECHA_CTZ</th><th>FechaPublic</th><th>Fecha_Fin</th><th>HoraFin</th><th>CC</th><th>FECHA_CC</th><th>ESTADO</th><th>FECHA_ESTADO</th><th>USER</th></tr></thead><tbody id="filas"></tbody></table></div>
 </section>
 <p id="estado" role="status">Verificando acceso…</p>
+<p id="corte" role="status">Calculando días hábiles…</p>
+<section class="alerta-plazo ctz">
+<h2 id="titulo-ctz">SIN COTIZACIÓN · MÁS DE 4 DÍAS HÁBILES <span id="alerta-ctz-total">—</span></h2>
+<div class="scroll"><table class="grilla" aria-labelledby="titulo-ctz">
+<thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA EXP.</th><th>DÍAS HÁBILES</th></tr></thead>
+<tbody id="alerta-ctz"></tbody></table></div>
+</section>
+<section class="alerta-plazo cc">
+<h2 id="titulo-cc">SIN CUADRO COMPARATIVO · MÁS DE 9 DÍAS HÁBILES <span id="alerta-cc-total">—</span></h2>
+<div class="scroll"><table class="grilla" aria-labelledby="titulo-cc">
+<thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA EXP.</th><th>DÍAS HÁBILES</th></tr></thead>
+<tbody id="alerta-cc"></tbody></table></div>
+</section>
 </main></body></html>
