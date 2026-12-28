@@ -162,5 +162,3 @@
 .ctz-pagina .ctz-busqueda{background:linear-gradient(#50d79b,#16a36c);border-color:#087647}
 .ctz-busqueda .busqueda{color:#082f29;font-weight:bold}
 .ctz-busqueda .ctz-grid{background:white}
-.alerta-plazo.descargas{--tono:#08674e;--fondo:#dcfaec}
-.alerta-plazo.descargas th:nth-child(6),.alerta-plazo.descargas th:nth-child(7){width:8%}

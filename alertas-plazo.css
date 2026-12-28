@@ -15,3 +15,6 @@
 .alerta-plazo td:not(:nth-child(2)){text-align:center}
 .alerta-plazo tr td:nth-child(5){background:var(--fondo);color:var(--tono);font-weight:bold}
 .alerta-plazo td[colspan]{color:#405469;height:38px}
+.alerta-plazo.descargas{--tono:#08674e;--fondo:#dcfaec}
+.alerta-plazo.descargas th:nth-child(6),.alerta-plazo.descargas th:nth-child(7){width:8%}
+.zona-inferior .alerta-plazo.descargas th:nth-child(5){width:19%}

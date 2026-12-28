@@ -1,6 +1,32 @@
 const consultarAlertasPlazo=(()=>{
  const {$}=DisenoDocumentos;
  let turno=0;
+ function mostrarDescargas(expedientes){
+   const hoy=Date.parse(DisenoDocumentos.hoy());
+   const lista=[];
+   for(const e of expedientes){
+     if(!e.fin||e.cuadro||e.fechaCuadro)continue;
+     const dias=(hoy-Date.parse(String(e.fin).slice(0,10)))/86400000;
+     if(dias>=0)lista.push({e,dias});
+   }
+   lista.sort((a,b)=>a.dias-b.dias);
+   const cuerpo=$('descargas');
+   cuerpo.replaceChildren();
+   $('total-descargas').textContent=lista.length;
+   for(const {e,dias} of lista){
+     const fila=cuerpo.insertRow();
+     for(const valor of [e.expediente,e.denominacion,e.objeto,DisenoDocumentos.corta(e.fin),dias,e.ctz,e.usuario]){
+       const celda=fila.insertCell();
+       celda.textContent=valor??'—';
+       celda.title=celda.textContent;
+     }
+   }
+   if(!lista.length){
+     const celda=cuerpo.insertRow().insertCell();
+     celda.colSpan=7;
+     celda.textContent='No hay cotizaciones con fecha fin de hoy o anterior sin cuadro comparativo.';
+   }
+ }
  function mostrarAlertas(expedientes,{hoy,fechas,anios}){
    const noHabiles=new Set(fechas);
    const sinFecha=[],faltan=new Set();
@@ -57,9 +83,15 @@ const consultarAlertasPlazo=(()=>{
  }
  return async function(expedientes){
    const actual=++turno;
-   $('alertas-plazo').innerHTML=`<p id="corte" role="status">Calculando días hábiles…</p>
+   $('alertas-plazo').innerHTML=`<section class="alerta-plazo descargas">
+<h2 id="titulo-descargas">EXPEDIENTES CON COTIZACIONES POR DESCARGAR <span id="total-descargas">—</span></h2>
+<div class="scroll"><table class="grilla" aria-labelledby="titulo-descargas">
+<thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA FIN</th><th>DÍAS TRANSCURRIDOS</th><th>CTZ</th><th>USER</th></tr></thead>
+<tbody id="descargas"></tbody></table></div>
+</section>
+<p id="corte" role="status">Calculando días hábiles…</p>
 <section class="alerta-plazo ctz">
-<h2 id="titulo-ctz">SIN COTIZACIÓN · DESDE 5 DÍAS HÁBILES SIN ATENDER <span id="alerta-ctz-total">—</span></h2>
+<h2 id="titulo-ctz">SIN COTIZACIONES GENERADAS · DESDE 5 DÍAS HÁBILES SIN ATENDER <span id="alerta-ctz-total">—</span></h2>
 <div class="scroll"><table class="grilla" aria-labelledby="titulo-ctz">
 <thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA EXP.</th><th>DÍAS HÁBILES</th><th>USER</th></tr></thead>
 <tbody id="alerta-ctz"></tbody></table></div>
@@ -71,6 +103,7 @@ const consultarAlertasPlazo=(()=>{
 <tbody id="alerta-cc"></tbody></table></div>
 </section>
 `;
+   mostrarDescargas(expedientes);
    try{
      const {data,error}=await conectarSupabase().rpc('calendario_alertas_ctz',{token:sessionStorage.getItem('xped-perfil')});
      if(turno!==actual)return;

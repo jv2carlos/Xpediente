@@ -28,7 +28,7 @@
    return e?.message||'No se pudo completar la operación. Intente nuevamente.';
  }
  const map=r=>({id:r.Id,expediente:String(r.EXP),denominacion:r.DENOMINACION,objeto:r.OBJETO,
-   fecha:r.FECHA_EXP,ctz:r.CTZ,fechaCtz:r.FECHA_CTZ,cuadro:r.CUADRO_C,fechaCuadro:r.FECHA_CC,
+   fecha:r.FECHA_EXP,ctz:r.CTZ,fechaCtz:r.FECHA_CTZ,fin:r.FECHA_FIN,cuadro:r.CUADRO_C,fechaCuadro:r.FECHA_CC,
    ruc:r.RUC,razon:r.RAZON_SOCIAL,monto:r.MONTO_BP,estado:r.ESTADO,fechaEstado:r.FECHA_ESTADO,usuario:r.USER});
  function ficha(r){
    for(const k of ['expediente','objeto','denominacion'])$(k).value=r?.[k]||'';
