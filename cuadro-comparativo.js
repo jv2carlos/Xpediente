@@ -1,12 +1,12 @@
 (async()=>{
  const {$,escapar,abrir}=DisenoDocumentos;
  let ctx,exp=null,ctz=null,cuadro=null,ip=-1,ii=-1,modoProv='consulta',modoItem='',accionConfirmar=null,ocupado=false;
- const claves=['ruc','razon','plazo','direccion','telefono','garantia','observacion'];
+ const claves=['ruc','razon','plazo','telefono','garantia'];
  const msg=t=>$('estado').textContent=t;
  const idDb=e=>Number(e.id.replace('db:',''));
  async function rpc(nombre,params){const {data,error}=await conectarSupabase().rpc(nombre,{token:sessionStorage.getItem('xped-perfil'),...params});if(error)throw Error(error.message||'No se pudo guardar el cuadro.');return data;}
  let borrador=null;
- const formatoPU=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:4});
+ const formatoPU=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
  // Calcular en diezmilésimos y redondear cada línea a céntimos, igual que SUBTOTAL.
  function centimos(valor,cantidad){
    const [entero,decimal='']=String(valor??'').replace(',','.').split('.');
@@ -34,18 +34,19 @@
    }
    const campo=document.createElement('input');
    campo.setAttribute('aria-label','Precio unitario del ítem '+(i+1));
-   campo.required=true;campo.inputMode='decimal';campo.autocomplete='off';campo.value=borrador[i];
+   campo.required=true;campo.inputMode='decimal';campo.autocomplete='off';campo.value=borrador[i]===''?'':formatoPU.format(borrador[i]);
    campo.oninput=()=>{
-     const valor=campo.value.replace(',','.');
-     if(!/^\d{0,12}(?:\.\d{0,4})?$/.test(valor)){campo.value=borrador[i];return;}
+     const valor=/^\d{1,3}(,\d{3})+(\.\d{0,2})?$/.test(campo.value)?campo.value.replaceAll(',',''):campo.value.replace(',','.');
+     if(!/^\d{0,12}(?:\.\d{0,2})?$/.test(valor)){campo.value=borrador[i];return;}
      borrador[i]=valor;calcular();actualizarTotal();
    };
    campo.onblur=()=>{
      const v=borrador?.[i];
      if(v==null)return;
-     campo.value=borrador[i]=v==='.'?'':v.replace(/^\./,'0.').replace(/\.$/,'');
+     borrador[i]=v==='.'?'':v.replace(/^\./,'0.').replace(/\.$/,'');
+     campo.value=borrador[i]===''?'':formatoPU.format(borrador[i]);
    };
-   campo.onfocus=()=>campo.select();
+   campo.onfocus=()=>{campo.value=borrador[i];campo.select();};
    campo.onkeydown=e=>{
      if(e.key!=='Enter')return;
      e.preventDefault();e.stopPropagation();
@@ -68,7 +69,7 @@
    const edita=modoProv==='editar'||modoProv==='nuevo';
    const p=modoProv==='nuevo'?null:cuadro?.proveedores?.[ip];
    claves.forEach(k=>{$(k).required=true;$(k).value=p?.[k]??'';$(k).disabled=!edita||ocupado;});
-   $('proveedor-cancelar').disabled=!edita||ocupado;
+   $('item-editar').textContent=edita?'Cancelar':'Editar';
    $('item-nuevo').textContent=modoProv==='nuevo'?'Agregar':modoProv==='editar'?'Actualizar':'Nuevo';
    $('prov-editar').disabled=!p||modoProv!=='consulta'||ocupado;$('prov-eliminar').disabled=!p||modoProv!=='consulta'||ocupado;
  }
@@ -91,7 +92,7 @@
      tr.onclick=sel;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};provs.append(tr);
    });
    for(let i=cuadro.proveedores.length;i<3;i++){const tr=document.createElement('tr');for(let j=0;j<4;j++)tr.append(document.createElement('td'));provs.append(tr);}
-   $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ii<0||modoProv!=='consulta'||ocupado;
+   $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ocupado||(modoProv==='consulta'&&ii<0);
    $('item-eliminar').disabled=ii<0||modoProv!=='consulta'||ocupado;$('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
    $('expediente').disabled=ocupado||modoProv!=='consulta';fichaProv();
  }
@@ -119,12 +120,12 @@
  function abrirItem(m){
    if(!cuadro||ocupado)return;modoItem=m;const it=m==='editar'?cuadro.items[ii]:null;if(m==='editar'&&!it)return;
    $('i-descripcion').value=it?.descripcion||'';$('i-unidad').value=it?.unidad||'';$('i-cantidad').value=it?.cantidad||'';
-   $('i-precio').disabled=ip<0;$('i-precio').value=m==='editar'?precio(ii):'';
+   $('i-precio').disabled=ip<0;$('i-precio').required=ip>=0;$('i-precio').value=m==='editar'?precio(ii):'';
    $('item-dialogo').showModal();
  }
  function confirmar(pregunta,accion){accionConfirmar=accion;$('pregunta').textContent=pregunta;$('confirmar').returnValue='';$('confirmar').showModal();}
  $('confirmar').onclose=()=>{if($('confirmar').returnValue==='si'&&accionConfirmar)accionConfirmar();accionConfirmar=null;};
- $('item-nuevo').onclick=()=>modoProv==='consulta'?iniciarPrecios('nuevo'):$('proveedor-form').requestSubmit();$('item-editar').onclick=()=>abrirItem('editar');
+ $('item-nuevo').onclick=()=>modoProv==='consulta'?iniciarPrecios('nuevo'):$('proveedor-form').requestSubmit();
  $('item-cancelar').onclick=()=>$('item-dialogo').close();
  $('item-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro)return;
@@ -136,7 +137,7 @@
  };
  $('item-eliminar').onclick=()=>{if(ii<0)return;confirmar('¿Eliminar el ítem seleccionado?',async()=>{cuadro.items.splice(ii,1);cuadro.proveedores.forEach(p=>p.precios.splice(ii,1));ii=-1;await guardar();});};
  $('prov-editar').onclick=()=>iniciarPrecios('editar');
- $('proveedor-cancelar').onclick=()=>{modoProv='consulta';borrador=null;dibujar();msg('Cambios cancelados.');};
+ $('item-editar').onclick=()=>{if(modoProv==='consulta')return abrirItem('editar');modoProv='consulta';borrador=null;dibujar();msg('Cambios cancelados.');};
  $('ruc').oninput=()=>$('ruc').value=$('ruc').value.replace(/\D/g,'').slice(0,11);
  $('proveedor-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro||!['nuevo','editar'].includes(modoProv)||ocupado)return;
@@ -148,7 +149,7 @@
    const vacio=claves.find(k=>!$(k).value.trim());
    if(vacio){msg('Complete el campo '+$(vacio).parentElement.textContent.trim());$(vacio).focus();return;}
    if(!$('proveedor-form').reportValidity())return;
-   const p=Object.fromEntries(claves.map(k=>[k,$(k).value.trim()]));p.razon=p.razon.toUpperCase();
+   const p={...(modoProv==='editar'?cuadro.proveedores[ip]:{}),...Object.fromEntries(claves.map(k=>[k,$(k).value.trim()]))};p.razon=p.razon.toUpperCase();
    if(!/^\d{11}$/.test(p.ruc)||!p.razon){msg('Ingrese un RUC de 11 dígitos y la razón social.');$('ruc').focus();return;}
    if(cuadro.proveedores.some((x,i)=>x.ruc===p.ruc&&(modoProv==='nuevo'||i!==ip))){msg('El RUC ya está en el cuadro.');return;}
    p.precios=borrador.map(v=>v===''||v==='.'?null:v.replace(/^\./,'0.').replace(/\.$/,''));
