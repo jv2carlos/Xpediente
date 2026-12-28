@@ -203,7 +203,10 @@ async function iniciar() {
     estadoUsuarios.textContent = ruc ? 'Consultando usuarios…' : 'Seleccione una entidad para ver sus usuarios.';
     if (!ruc) return;
     try {
-      const {data,error} = await cliente.rpc(seccion === 'documentos' ? 'perfiles_documentos' : 'perfiles_para_ingreso', {entidad:ruc});
+      const consulta = ['procedimientos','segmentacion'].includes(seccion)
+        ? 'perfiles_procedimientos_segmentacion'
+        : seccion === 'documentos' ? 'perfiles_documentos' : 'perfiles_para_ingreso';
+      const {data,error} = await cliente.rpc(consulta, {entidad:ruc});
       if (solicitud !== revision) return;
       if (error) throw error;
       for (const usuario of data) {
