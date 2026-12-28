@@ -88,3 +88,17 @@ th:first-child,td:first-child,th:nth-child(14),td:nth-child(14){text-align:cente
   font-family:"Arial Narrow",Arial,sans-serif;
   font-size:11pt;
 }
+
+.zona-inferior{display:grid;grid-template-columns:minmax(470px,46%) minmax(0,1fr);gap:12px;margin-top:8px}
+.zona-inferior .ficha{margin:0;width:100%}
+.zona-inferior #alertas-plazo{display:flex;flex-direction:column;gap:8px;min-width:0}
+.zona-inferior #corte{order:1;font-size:11px;line-height:1.35;margin:0;text-transform:none}
+.zona-inferior .alerta-plazo{margin:0}
+.zona-inferior .alerta-plazo h2{font-size:12px;padding:5px 9px}
+.zona-inferior .alerta-plazo .scroll{overflow:auto;max-height:132px}
+.zona-inferior .alerta-plazo table{min-width:510px}
+.zona-inferior .alerta-plazo :is(th,td){font-size:12px;height:26px;white-space:normal;overflow-wrap:anywhere}
+.zona-inferior .alerta-plazo th{background:#203b89;text-align:center;font-size:11px}
+.zona-inferior .alerta-plazo th:first-child{width:12%}
+.zona-inferior .alerta-plazo th:nth-child(4){width:15%}
+@media(max-width:1000px){.zona-inferior{grid-template-columns:minmax(0,1fr)}}

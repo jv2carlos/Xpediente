@@ -157,18 +157,3 @@
  .ctz-pagina .detalle-ctz>.scroll{max-height:none;overflow:visible}
  #ayuda-detalle{display:none}
 }
-
-#corte{color:#364c64;margin:12px 4px 6px}
-.alerta-plazo{--tono:#88420c;--fondo:#fff2d9;margin:8px 3px 12px;border:1px solid var(--tono);border-radius:9px;overflow:hidden}
-.alerta-plazo.cc{--tono:#94293e;--fondo:#ffe8ec}
-.alerta-plazo h2{display:flex;align-items:center;gap:10px;background:var(--tono);color:white;margin:0;padding:6px 10px;font:bold 14px Arial}
-.alerta-plazo h2 span{color:var(--tono);background:white;border-radius:14px;padding:2px 10px}
-.alerta-plazo .scroll{max-height:180px}
-.alerta-plazo table{min-width:720px}
-.alerta-plazo th{position:sticky;top:0}
-.alerta-plazo th:first-child{width:9%}
-.alerta-plazo th:nth-child(3){width:16%}
-.alerta-plazo th:nth-child(n+4){width:14%}
-.alerta-plazo td:not(:nth-child(2)){text-align:center}
-.alerta-plazo tr td:nth-child(5){background:var(--fondo);color:var(--tono);font-weight:bold}
-.alerta-plazo td[colspan]{color:#405469;height:38px}

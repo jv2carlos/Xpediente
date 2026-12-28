@@ -75,6 +75,7 @@
    }
    actual=registros.find(r=>r.id===id)||null;modo='consulta';listo=true;
    ficha(actual);grilla();pintar();msg(registros.length+' expedientes de la entidad.');
+   consultarAlertasPlazo(registros);
    $('reintentar').hidden=true;if(enfocar)enfocarGrid();
  }
  grid.addEventListener('keydown',e=>{
