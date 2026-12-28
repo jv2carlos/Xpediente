@@ -69,6 +69,8 @@
    const edita=modoProv==='editar'||modoProv==='nuevo';
    const p=modoProv==='nuevo'?null:cuadro?.proveedores?.[ip];
    claves.forEach(k=>{$(k).required=true;$(k).value=p?.[k]??'';$(k).disabled=!edita||ocupado;});
+   consultaRuc=null;
+   rucAnterior=$('ruc').value;
    $('item-editar').textContent=edita?'Cancelar':'Editar';
    $('item-nuevo').textContent=modoProv==='nuevo'?'Agregar':modoProv==='editar'?'Actualizar':'Nuevo';
    $('prov-editar').disabled=!p||modoProv!=='consulta'||ocupado;$('prov-eliminar').disabled=!p||modoProv!=='consulta'||ocupado;
@@ -160,10 +162,39 @@
    campo.value=nuevo;
    campo.setSelectionRange(cursor,cursor);
  }
- $('ruc').oninput=e=>normalizarCampo(e.target,v=>v.replace(/\D/g,'').slice(0,11));
+ let consultaRuc=null;
+ let rucAnterior='';
+ const contacto=['razon','telefono'];
+ $('ruc').oninput=async e=>{
+   normalizarCampo(e.target,v=>v.replace(/\D/g,'').slice(0,11));
+   const ruc=e.target.value;
+   if(ruc===rucAnterior)return;
+   if(rucAnterior.length===11)contacto.forEach(k=>$(k).value='');
+   rucAnterior=ruc;
+   consultaRuc=null;
+   if(ruc.length!==11){msg('Ingrese los 11 dígitos del RUC.');return;}
+   const consulta={manual:new Set()};
+   consultaRuc=consulta;
+   msg('Buscando proveedor…');
+   try{
+     const datos=await rpc('proveedor_por_ruc',{expediente_id:idDb(exp),ruc_proveedor:ruc});
+     if(consultaRuc!==consulta)return;
+     if(!datos){msg('RUC sin registro en la entidad. Complete la razón social y el teléfono.');return;}
+     for(const k of contacto){
+       if(!consulta.manual.has(k)&&datos[k])$(k).value=datos[k];
+     }
+     msg('Proveedor encontrado. Verifique la razón social y el teléfono.');
+   }catch{
+     if(consultaRuc===consulta)msg('No se pudo consultar el RUC. Puede ingresar los datos manualmente.');
+   }finally{
+     if(consultaRuc===consulta)consultaRuc=null;
+   }
+ };
+ contacto.forEach(k=>$(k).addEventListener('input',()=>consultaRuc?.manual.add(k)));
  $('razon').oninput=e=>normalizarCampo(e.target,v=>v.toUpperCase().slice(0,160));
  $('proveedor-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro||!['nuevo','editar'].includes(modoProv)||ocupado)return;
+   if(consultaRuc){msg('Espere a que termine la consulta del RUC.');return;}
    const falta=borrador.findIndex(v=>!v||v==='.');
    if(falta>=0){
      msg('Ingrese el precio unitario del ítem '+(falta+1)+'.');
