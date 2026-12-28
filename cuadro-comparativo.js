@@ -74,7 +74,10 @@
    $('prov-editar').disabled=!p||modoProv!=='consulta'||ocupado;$('prov-eliminar').disabled=!p||modoProv!=='consulta'||ocupado;
  }
  function dibujar(){
-   $('otorgar').disabled=ocupado||modoProv!=='consulta'||!cuadro?.proveedores[ip]||!!cuadro.ganador;
+   const adjudicado=!!cuadro?.ganador;
+   $('otorgar').textContent=adjudicado?'Anular Buena Pro':'Otorgar Buena Pro';
+   $('otorgar').classList.toggle('anular',adjudicado);
+   $('otorgar').disabled=ocupado||modoProv!=='consulta'||(adjudicado?!cuadro.buena_pro_id:!cuadro?.proveedores[ip]);
    const items=$('items'),provs=$('proveedores');items.replaceChildren();provs.replaceChildren();
    actualizarTotal();
    if(!cuadro){$('expediente').disabled=false;for(const k of ['item-nuevo','item-editar','item-eliminar','imprimir'])$(k).disabled=true;fichaProv();return;}
@@ -183,7 +186,24 @@
    });
  };
  $('prov-eliminar').onclick=()=>{if(ip<0)return;confirmar('¿Eliminar el proveedor seleccionado?',async()=>{cuadro.proveedores.splice(ip,1);ip=cuadro.proveedores.length?0:-1;await guardar();});};
+ function anularBuenaPro(){
+   const id=cuadro.buena_pro_id, ruc=cuadro.ganador, expediente_id=idDb(exp);
+   const ganador=cuadro.proveedores.find(p=>p.ruc===ruc);
+   if(!id||!ganador){msg('Vuelva a abrir el cuadro para verificar la buena pro.');return;}
+   confirmar('¿Anular la buena pro del expediente '+exp.expediente+'?\n\n'+ganador.razon+'\nRUC '+ruc+'\nTotal S/ '+total(ganador)+'\n\nSe eliminará la adjudicación. Se conservarán las ofertas y podrá editarlas o elegir otro ganador.',async()=>{
+     if(ocupado||cuadro?.buena_pro_id!==id)return;
+     ocupado=true;dibujar();
+     try{
+       const resultado=await rpc('cuadro_buena_pro',{expediente_id,seleccion:{accion:'anular',id,ruc}});
+       if(!resultado||resultado.ganador!==null)throw Error('No se pudo verificar la anulación. Vuelva a abrir el cuadro.');
+       cuadro=resultado;ordenarOfertas(ruc);
+       msg('Buena pro anulada. Puede editar las ofertas y elegir otro ganador.');
+     }catch(err){msg(err.message);}
+     finally{ocupado=false;dibujar();}
+   });
+ }
  $('otorgar').onclick=()=>{
+   if(cuadro?.ganador&&!ocupado)return anularBuenaPro();
    const p=cuadro?.proveedores[ip];
    if(!p||ocupado||cuadro.ganador||modoProv!=='consulta')return;
    if(!cuadro.items.length||cuadro.items.some((_,i)=>p.precios[i]==null||p.precios[i]==='')){

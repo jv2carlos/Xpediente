@@ -42,3 +42,5 @@ body,body *{font-family:Arial,sans-serif!important}
 #otorgar:enabled:hover{background:#095333}
 .prov-grid tr.ganador td:last-child{background:#d6f7de;color:#144c2a;font-weight:bold;text-align:center}
 #pregunta{white-space:pre-line;line-height:1.5}
+#otorgar.anular{background:#a52232;border-color:#7f1020}
+#otorgar.anular:enabled:hover{background:#811323}
