@@ -13,7 +13,14 @@
    return (BigInt(entero+decimal.padEnd(4,'0'))*BigInt(cantidad)+50n)/100n;
  }
  const importe=c=> (c/100n).toLocaleString('es-PE')+'.'+String(c%100n).padStart(2,'0');
- const total=p=>importe(cuadro.items.reduce((s,it,i)=>s+centimos(p.precios[i],it.cantidad),0n));
+ const suma=p=>cuadro.items.reduce((s,it,i)=>s+centimos(p.precios[i],it.cantidad),0n);
+ const total=p=>importe(suma(p));
+ function ordenarOfertas(ruc){
+   const montos=new Map(cuadro.proveedores.map(p=>[p,suma(p)]));
+   cuadro.proveedores.sort((a,b)=>montos.get(a)<montos.get(b)?-1:montos.get(a)>montos.get(b)?1:0);
+   ip=cuadro.proveedores.findIndex(p=>p.ruc===ruc);
+   if(ip<0&&cuadro.proveedores.length)ip=0;
+ }
  const precio=i=>borrador?borrador[i]:cuadro?.proveedores?.[ip]?.precios?.[i]??'';
  function actualizarTotal(){
    $('total-cc').value=cuadro?total({precios:borrador||cuadro.proveedores[ip]?.precios||[]}):'0.00';
@@ -27,7 +34,7 @@
    }
    const campo=document.createElement('input');
    campo.setAttribute('aria-label','Precio unitario del ítem '+(i+1));
-   campo.inputMode='decimal';campo.autocomplete='off';campo.value=borrador[i];
+   campo.required=true;campo.inputMode='decimal';campo.autocomplete='off';campo.value=borrador[i];
    campo.oninput=()=>{
      const valor=campo.value.replace(',','.');
      if(!/^\d{0,12}(?:\.\d{0,4})?$/.test(valor)){campo.value=borrador[i];return;}
@@ -44,7 +51,7 @@
      e.preventDefault();e.stopPropagation();
      const siguiente=tr.nextElementSibling?.querySelector('input');
      if(siguiente){siguiente.focus();siguiente.scrollIntoView({block:'nearest'});}
-     else (modoProv==='precios'?$('proveedor-nuevo'):$('ruc')).focus();
+     else $('ruc').focus();
    };
    td.append(campo);
  }
@@ -52,17 +59,17 @@
    if(!cuadro||ocupado)return;
    if(!borrador)borrador=cuadro.items.map((_,i)=>modo==='editar'?String(precio(i)):'');
    modoProv=modo;ii=-1;dibujar();
-   if(modo==='precios'){
+   if(modo==='nuevo'){
      $('items').querySelector('input')?.focus();
-     msg('Ingrese los precios y pulse Nuevo proveedor para completar la oferta.');
+     msg('Complete todos los precios y datos del proveedor. Luego pulse Agregar.');
    }else $(modo==='editar'?'razon':'ruc').focus();
  }
  function fichaProv(){
    const edita=modoProv==='editar'||modoProv==='nuevo';
-   const p=['nuevo','precios'].includes(modoProv)?null:cuadro?.proveedores?.[ip];
-   claves.forEach(k=>{$(k).value=p?.[k]??'';$(k).disabled=!edita||ocupado;});
-   $('proveedor-guardar').disabled=!edita||ocupado;$('proveedor-cancelar').disabled=modoProv==='consulta'||ocupado;
-   $('proveedor-nuevo').disabled=!cuadro||edita||ocupado;
+   const p=modoProv==='nuevo'?null:cuadro?.proveedores?.[ip];
+   claves.forEach(k=>{$(k).required=true;$(k).value=p?.[k]??'';$(k).disabled=!edita||ocupado;});
+   $('proveedor-cancelar').disabled=!edita||ocupado;
+   $('item-nuevo').textContent=modoProv==='nuevo'?'Agregar':modoProv==='editar'?'Actualizar':'Nuevo';
    $('prov-editar').disabled=!p||modoProv!=='consulta'||ocupado;$('prov-eliminar').disabled=!p||modoProv!=='consulta'||ocupado;
  }
  function dibujar(){
@@ -84,7 +91,7 @@
      tr.onclick=sel;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};provs.append(tr);
    });
    for(let i=cuadro.proveedores.length;i<3;i++){const tr=document.createElement('tr');for(let j=0;j<4;j++)tr.append(document.createElement('td'));provs.append(tr);}
-   $('item-nuevo').disabled=!cuadro.items.length||modoProv!=='consulta'||ocupado;$('item-editar').disabled=ii<0||modoProv!=='consulta'||ocupado;
+   $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ii<0||modoProv!=='consulta'||ocupado;
    $('item-eliminar').disabled=ii<0||modoProv!=='consulta'||ocupado;$('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
    $('expediente').disabled=ocupado||modoProv!=='consulta';fichaProv();
  }
@@ -95,7 +102,7 @@
    ctz=await rpc('obtener_cotizacion',{expediente_id:idDb(exp)});
    if(!ctz){msg('Primero guarde la cotización.');dibujar();return;}
    cuadro=await rpc('obtener_cuadro_cotizacion',{expediente_id:idDb(exp)})||{expediente_id:exp.id,items:structuredClone(ctz.items),proveedores:[]};
-   if(cuadro.proveedores.length)ip=0;dibujar();msg(cuadro.cc?'Cuadro N° '+cuadro.cc:'Cotización disponible para el cuadro.');
+   ordenarOfertas();dibujar();msg(cuadro.cc?'Cuadro N° '+cuadro.cc:'Cotización disponible para el cuadro.');
  }
  async function guardar(){
    if(ocupado)return false;ocupado=true;dibujar();
@@ -105,7 +112,7 @@
        cuadro.items=structuredClone(ctz.items);
      }
      const result=await rpc('guardar_cuadro_cotizacion',{expediente_id:idDb(exp),datos:{proveedores:cuadro.proveedores}});
-     cuadro=result;msg('Cuadro comparativo guardado.');return true;
+     const ruc=cuadro.proveedores[ip]?.ruc;cuadro=result;ordenarOfertas(ruc);msg('Cuadro comparativo guardado.');return true;
    }catch(err){msg(err.message);try{await cargar();}catch{}return false;}
    finally{ocupado=false;dibujar();}
  }
@@ -117,7 +124,7 @@
  }
  function confirmar(pregunta,accion){accionConfirmar=accion;$('pregunta').textContent=pregunta;$('confirmar').returnValue='';$('confirmar').showModal();}
  $('confirmar').onclose=()=>{if($('confirmar').returnValue==='si'&&accionConfirmar)accionConfirmar();accionConfirmar=null;};
- $('item-nuevo').onclick=()=>iniciarPrecios('precios');$('item-editar').onclick=()=>abrirItem('editar');
+ $('item-nuevo').onclick=()=>modoProv==='consulta'?iniciarPrecios('nuevo'):$('proveedor-form').requestSubmit();$('item-editar').onclick=()=>abrirItem('editar');
  $('item-cancelar').onclick=()=>$('item-dialogo').close();
  $('item-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro)return;
@@ -128,19 +135,40 @@
    $('item-dialogo').close();await guardar();
  };
  $('item-eliminar').onclick=()=>{if(ii<0)return;confirmar('¿Eliminar el ítem seleccionado?',async()=>{cuadro.items.splice(ii,1);cuadro.proveedores.forEach(p=>p.precios.splice(ii,1));ii=-1;await guardar();});};
- $('proveedor-nuevo').onclick=()=>iniciarPrecios('nuevo');
  $('prov-editar').onclick=()=>iniciarPrecios('editar');
  $('proveedor-cancelar').onclick=()=>{modoProv='consulta';borrador=null;dibujar();msg('Cambios cancelados.');};
  $('ruc').oninput=()=>$('ruc').value=$('ruc').value.replace(/\D/g,'').slice(0,11);
  $('proveedor-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro||!['nuevo','editar'].includes(modoProv)||ocupado)return;
+   const falta=borrador.findIndex(v=>!v||v==='.');
+   if(falta>=0){
+     msg('Ingrese el precio unitario del ítem '+(falta+1)+'.');
+     $('items').rows[falta].querySelector('input').focus();return;
+   }
+   const vacio=claves.find(k=>!$(k).value.trim());
+   if(vacio){msg('Complete el campo '+$(vacio).parentElement.textContent.trim());$(vacio).focus();return;}
+   if(!$('proveedor-form').reportValidity())return;
    const p=Object.fromEntries(claves.map(k=>[k,$(k).value.trim()]));p.razon=p.razon.toUpperCase();
-   if(!/^\d{11}$/.test(p.ruc)||!p.razon){msg('Ingrese un RUC de 11 dígitos y la razón social.');return;}
+   if(!/^\d{11}$/.test(p.ruc)||!p.razon){msg('Ingrese un RUC de 11 dígitos y la razón social.');$('ruc').focus();return;}
    if(cuadro.proveedores.some((x,i)=>x.ruc===p.ruc&&(modoProv==='nuevo'||i!==ip))){msg('El RUC ya está en el cuadro.');return;}
    p.precios=borrador.map(v=>v===''||v==='.'?null:v.replace(/^\./,'0.').replace(/\.$/,''));
-   borrador=null;
-   if(modoProv==='nuevo'){cuadro.proveedores.push(p);ip=cuadro.proveedores.length-1;}else Object.assign(cuadro.proveedores[ip],p);
-   modoProv='consulta';await guardar();
+   const nueva=modoProv==='nuevo';
+   const verbo=nueva?'agregar':'actualizar';
+   confirmar('¿Está seguro de '+verbo+' la oferta de '+p.razon+' (RUC '+p.ruc+') por S/ '+total(p)+'?',async()=>{
+     const proveedores=cuadro.proveedores.slice();
+     if(nueva)proveedores.push(p);else proveedores[ip]=p;
+     ocupado=true;
+     const panel=document.querySelector('.cuadro-items');
+     panel.inert=true;
+     try{
+       cuadro=await rpc('guardar_cuadro_cotizacion',{expediente_id:idDb(exp),datos:{proveedores}});
+       ordenarOfertas(p.ruc);
+       modoProv='consulta';borrador=null;ocupado=false;dibujar();
+       $('proveedores').querySelector('.seleccionada')?.scrollIntoView({block:'nearest'});
+       msg('Oferta '+(nueva?'agregada':'actualizada')+'. Pulse Nuevo para ingresar otra cotización.');
+     }catch(err){msg(err.message);}
+     finally{panel.inert=false;ocupado=false;}
+   });
  };
  $('prov-eliminar').onclick=()=>{if(ip<0)return;confirmar('¿Eliminar el proveedor seleccionado?',async()=>{cuadro.proveedores.splice(ip,1);ip=cuadro.proveedores.length?0:-1;await guardar();});};
  $('imprimir').onclick=()=>{
@@ -150,7 +178,7 @@
    salida.innerHTML='<h1>CUADRO COMPARATIVO (CC)</h1><p>'+escapar(exp.expediente)+' · '+escapar(exp.objeto)+'</p><p>'+escapar(exp.denominacion)+'</p><table><thead><tr><th>N°</th><th>Descripción</th><th>U.M.</th><th>Cant.</th>'+ps.map(p=>'<th colspan="2">'+escapar(p.razon)+' · '+escapar(p.ruc)+'</th>').join('')+'</tr><tr><th></th><th></th><th></th><th></th>'+ps.map(()=>'<th>P.U.</th><th>Subtotal</th>').join('')+'</tr></thead><tbody>'+filas+'<tr><th colspan="4">Total</th>'+ps.map(p=>'<th colspan="2">'+escapar(total(p))+'</th>').join('')+'</tr></tbody></table>';window.print();
  };
  $('expediente').onchange=()=>cargar().catch(e=>msg(e.message));
- ['item-nuevo','item-editar','item-eliminar','prov-editar','prov-eliminar','imprimir','proveedor-nuevo'].forEach(k=>$(k).type='button');
+ ['item-nuevo','item-editar','item-eliminar','prov-editar','prov-eliminar','imprimir'].forEach(k=>$(k).type='button');
  try{
    ctx=await abrir('cotizaciones');if(!ctx)return;
    const exps=ctx.datos.expedientes.filter(e=>e.ctz&&ctx.permite(e.objeto));

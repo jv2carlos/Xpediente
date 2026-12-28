@@ -3,7 +3,7 @@
 <title>Cuadro comparativo · Xpediente</title>
 <link rel="stylesheet" href="./compras-diseno.css?v=1"><link rel="stylesheet" href="./cuadro-comparativo.css?v=2">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
-<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./cuadro-comparativo.js?v=3"></script>
+<script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./cuadro-comparativo.js?v=4"></script>
 </head><body><main class="pagina">
 <header class="titulo"><h1>CUADRO COMPARATIVO (CC)</h1><a href="./cotizaciones.html">Volver</a></header>
 <p class="nota">Cuadro comparativo vinculado a la cotización guardada en Supabase.</p>
@@ -12,7 +12,7 @@
 <section class="cuadro-items">
 <div class="scroll"><table class="grilla cc-grid"><thead><tr><th>N°</th><th>DESCRIPCIÓN</th><th>U.M.</th><th>CANT</th><th>P.U. (S/)</th><th>SUB-TOTAL</th></tr></thead><tbody id="items"></tbody><tfoot><tr><th colspan="5"><label for="total-cc">TOTAL S/</label></th><td><input id="total-cc" value="0.00" readonly></td></tr></tfoot></table></div>
 <div class="cc-botones"><button id="item-nuevo" class="azul">Nuevo</button><button id="item-editar" class="verde">Editar</button><button id="item-eliminar" class="rojo">Eliminar</button></div>
-<form id="proveedor-form" class="proveedor-form">
+<form id="proveedor-form" class="proveedor-form" novalidate>
 <label>RUC: <input id="ruc" maxlength="11" inputmode="numeric"></label>
 <label>RAZÓN SOCIAL: <input id="razon" maxlength="160"></label>
 <label>PLAZO: <input id="plazo" type="number" min="0" step="1"></label>
@@ -20,10 +20,10 @@
 <label>TLF: <input id="telefono"></label>
 <label>Garantía: <input id="garantia"></label>
 <label class="observacion">Estado / observaciones: <input id="observacion"></label>
-<div class="proveedor-acciones"><button id="proveedor-nuevo" type="button" class="azul">Nuevo proveedor</button><button id="proveedor-guardar" type="submit" class="verde">Guardar proveedor</button><button id="proveedor-cancelar" type="button">Cancelar</button></div>
+<div class="proveedor-acciones"><button id="proveedor-cancelar" type="button">Cancelar</button></div>
 </form></section>
 <section class="cuadro-proveedores">
-<div class="scroll"><table class="grilla prov-grid"><thead><tr><th>RUC</th><th>RAZÓN SOCIAL</th><th>TOTAL</th><th>ESTADO / OBSERV.</th></tr></thead><tbody id="proveedores"></tbody></table></div>
+<div class="scroll"><table class="grilla prov-grid"><thead><tr><th>RUC</th><th>RAZÓN SOCIAL</th><th aria-sort="ascending">TOTAL S/ ↑</th><th>ESTADO / OBSERV.</th></tr></thead><tbody id="proveedores"></tbody></table></div>
 <div class="cc-botones"><button id="prov-editar" class="verde">Editar</button><button id="prov-eliminar" class="rojo">Eliminar</button><button id="imprimir" class="puntos">IMPRIMIR CC</button></div>
 </section>
 <p id="estado" role="status" aria-live="polite">Verificando acceso…</p>
@@ -33,5 +33,5 @@
 <label>Cantidad <input id="i-cantidad" type="number" min="1" step="1" required></label>
 <label>Precio unitario del proveedor seleccionado <input id="i-precio" type="number" min="0" step="0.0001"></label>
 <div><button type="button" id="item-cancelar">Cancelar</button><button class="verde" type="submit">Guardar</button></div></form></dialog>
-<dialog id="confirmar"><form method="dialog"><p id="pregunta"></p><div><button value="no">Cancelar</button><button value="si" class="rojo">Eliminar</button></div></form></dialog>
+<dialog id="confirmar"><form method="dialog"><p id="pregunta"></p><div><button value="no" autofocus>No</button><button value="si" class="verde">Sí</button></div></form></dialog>
 </body></html>
