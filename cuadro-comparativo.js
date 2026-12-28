@@ -152,7 +152,16 @@
  $('item-eliminar').onclick=()=>{if(ii<0)return;confirmar('¿Eliminar el ítem seleccionado?',async()=>{cuadro.items.splice(ii,1);cuadro.proveedores.forEach(p=>p.precios.splice(ii,1));ii=-1;await guardar();});};
  $('prov-editar').onclick=()=>iniciarPrecios('editar');
  $('item-editar').onclick=()=>{if(modoProv==='consulta')return abrirItem('editar');modoProv='consulta';borrador=null;dibujar();msg('Cambios cancelados.');};
- $('ruc').oninput=()=>$('ruc').value=$('ruc').value.replace(/\D/g,'').slice(0,11);
+ function normalizarCampo(campo, convertir){
+   const original=campo.value;
+   const nuevo=convertir(original);
+   if(original===nuevo)return;
+   const cursor=convertir(original.slice(0,campo.selectionStart)).length;
+   campo.value=nuevo;
+   campo.setSelectionRange(cursor,cursor);
+ }
+ $('ruc').oninput=e=>normalizarCampo(e.target,v=>v.replace(/\D/g,'').slice(0,11));
+ $('razon').oninput=e=>normalizarCampo(e.target,v=>v.toUpperCase().slice(0,160));
  $('proveedor-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro||!['nuevo','editar'].includes(modoProv)||ocupado)return;
    const falta=borrador.findIndex(v=>!v||v==='.');
