@@ -5,11 +5,11 @@
    const hoy=Date.parse(DisenoDocumentos.hoy());
    const lista=[];
    for(const e of expedientes){
-     if(!e.fin)continue;
+     if(!e.fin||e.cuadro||e.fechaCuadro)continue;
      const dias=(hoy-Date.parse(String(e.fin).slice(0,10)))/86400000;
      if(dias>=0)lista.push({e,dias});
    }
-   lista.sort((a,b)=>b.dias-a.dias);
+   lista.sort((a,b)=>a.dias-b.dias);
    const cuerpo=$('descargas');
    cuerpo.replaceChildren();
    $('total-descargas').textContent=lista.length;
@@ -24,7 +24,7 @@
    if(!lista.length){
      const celda=cuerpo.insertRow().insertCell();
      celda.colSpan=7;
-     celda.textContent='Sin cotizaciones con fecha fin de hoy o anterior.';
+     celda.textContent='No hay cotizaciones con fecha fin de hoy o anterior sin cuadro comparativo.';
    }
  }
  function seleccionar(e,tr){
