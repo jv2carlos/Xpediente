@@ -1,6 +1,6 @@
 (async()=>{
  const {$,escapar,abrir}=DisenoDocumentos;
- let ctx,exp=null,ctz=null,cuadro=null,ip=-1,ii=-1,modoProv='consulta',modoItem='',accionConfirmar=null,ocupado=false;
+ let ctx,exp=null,ctz=null,cuadro=null,ip=-1,ii=-1,modoProv='consulta',soloPrecios=false,accionConfirmar=null,ocupado=false;
  const claves=['ruc','razon','plazo','telefono','garantia'];
  const msg=t=>$('estado').textContent=t;
  const idDb=e=>Number(e.id.replace('db:',''));
@@ -52,14 +52,23 @@
      e.preventDefault();e.stopPropagation();
      const siguiente=tr.nextElementSibling?.querySelector('input');
      if(siguiente){siguiente.focus();siguiente.scrollIntoView({block:'nearest'});}
-     else $('ruc').focus();
+     else $(soloPrecios?'item-nuevo':'ruc').focus();
    };
    td.append(campo);
  }
- function iniciarPrecios(modo){
-   if(!cuadro||ocupado)return;
+ function iniciarPrecios(modo,soloPU=false){
+   if(!cuadro||ocupado||cuadro.ganador)return;
+   soloPrecios=soloPU;
    if(!borrador)borrador=cuadro.items.map((_,i)=>modo==='editar'?String(precio(i)):'');
+   const fila=ii;
    modoProv=modo;ii=-1;dibujar();
+   if(soloPU){
+     const campo=$('items').rows[Math.max(fila,0)]?.querySelector('input');
+     campo?.focus();
+     campo?.scrollIntoView({block:'nearest'});
+     msg('Se habilitó la columna de precios unitarios (P.U.). Pulse Actualizar para guardar.');
+     return;
+   }
    if(modo==='nuevo'){
      $('items').querySelector('input')?.focus();
      msg('Complete todos los precios y datos del proveedor. Luego pulse Agregar.');
@@ -67,8 +76,10 @@
  }
  function fichaProv(){
    const edita=modoProv==='editar'||modoProv==='nuevo';
+   if(!edita)soloPrecios=false;
+   $('aviso-precios').hidden=!(edita&&soloPrecios);
    const p=modoProv==='nuevo'?null:cuadro?.proveedores?.[ip];
-   claves.forEach(k=>{$(k).required=true;$(k).value=p?.[k]??'';$(k).disabled=!edita||ocupado;});
+   claves.forEach(k=>{$(k).required=true;$(k).value=p?.[k]??'';$(k).disabled=!edita||ocupado||soloPrecios;});
    consultaRuc=null;
    rucAnterior=$('ruc').value;
    $('item-editar').textContent=edita?'Cancelar':'Editar';
@@ -82,7 +93,7 @@
    $('otorgar').disabled=ocupado||modoProv!=='consulta'||(adjudicado?!cuadro.buena_pro_id:!cuadro?.proveedores[ip]);
    const items=$('items'),provs=$('proveedores');items.replaceChildren();provs.replaceChildren();
    actualizarTotal();
-   if(!cuadro){$('expediente').disabled=false;for(const k of ['item-nuevo','item-editar','item-eliminar','imprimir'])$(k).disabled=true;fichaProv();return;}
+   if(!cuadro){$('expediente').disabled=false;for(const k of ['item-nuevo','item-editar','imprimir'])$(k).disabled=true;fichaProv();return;}
    cuadro.items.forEach((it,i)=>{
      const tr=document.createElement('tr');tr.tabIndex=0;tr.classList.toggle('seleccionada',ii===i);
      [i+1,it.descripcion,it.unidad,it.cantidad].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';td.title=td.textContent;tr.append(td);});
@@ -100,11 +111,11 @@
      tr.onclick=sel;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};provs.append(tr);
    });
    for(let i=cuadro.proveedores.length;i<3;i++){const tr=document.createElement('tr');for(let j=0;j<4;j++)tr.append(document.createElement('td'));provs.append(tr);}
-   $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ocupado||(modoProv==='consulta'&&ii<0);
-   $('item-eliminar').disabled=ii<0||modoProv!=='consulta'||ocupado;$('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
+   $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ocupado||(modoProv==='consulta'&&(ip<0||!cuadro.items.length));
+   $('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
    $('expediente').disabled=ocupado||modoProv!=='consulta';fichaProv();
    if(cuadro.ganador){
-     for(const id of ['item-nuevo','item-editar','item-eliminar','prov-editar','prov-eliminar'])$(id).disabled=true;
+     for(const id of ['item-nuevo','item-editar','prov-editar','prov-eliminar'])$(id).disabled=true;
    }
  }
  async function cargar(){
@@ -133,27 +144,11 @@
    }catch(err){msg(err.message);try{await cargar();}catch{}return false;}
    finally{ocupado=false;dibujar();}
  }
- function abrirItem(m){
-   if(!cuadro||ocupado)return;modoItem=m;const it=m==='editar'?cuadro.items[ii]:null;if(m==='editar'&&!it)return;
-   $('i-descripcion').value=it?.descripcion||'';$('i-unidad').value=it?.unidad||'';$('i-cantidad').value=it?.cantidad||'';
-   $('i-precio').disabled=ip<0;$('i-precio').required=ip>=0;$('i-precio').value=m==='editar'?precio(ii):'';
-   $('item-dialogo').showModal();
- }
  function confirmar(pregunta,accion){accionConfirmar=accion;$('pregunta').textContent=pregunta;$('confirmar').returnValue='';$('confirmar').showModal();}
  $('confirmar').onclose=()=>{if($('confirmar').returnValue==='si'&&accionConfirmar)accionConfirmar();accionConfirmar=null;};
  $('item-nuevo').onclick=()=>modoProv==='consulta'?iniciarPrecios('nuevo'):$('proveedor-form').requestSubmit();
- $('item-cancelar').onclick=()=>$('item-dialogo').close();
- $('item-form').onsubmit=async e=>{
-   e.preventDefault();if(!cuadro)return;
-   const it={...(modoItem==='editar'?cuadro.items[ii]:{}),descripcion:$('i-descripcion').value.trim().toUpperCase(),unidad:$('i-unidad').value.trim().toUpperCase(),cantidad:Number($('i-cantidad').value)};
-   if(!it.descripcion||!it.unidad||!Number.isInteger(it.cantidad)||it.cantidad<1)return;
-   if(modoItem==='nuevo'){cuadro.items.push(it);ii=cuadro.items.length-1;cuadro.proveedores.forEach(p=>p.precios.push(null));}else cuadro.items[ii]=it;
-   if(ip>=0)cuadro.proveedores[ip].precios[ii]=$('i-precio').value===''?null:Number($('i-precio').value);
-   $('item-dialogo').close();await guardar();
- };
- $('item-eliminar').onclick=()=>{if(ii<0)return;confirmar('¿Eliminar el ítem seleccionado?',async()=>{cuadro.items.splice(ii,1);cuadro.proveedores.forEach(p=>p.precios.splice(ii,1));ii=-1;await guardar();});};
  $('prov-editar').onclick=()=>iniciarPrecios('editar');
- $('item-editar').onclick=()=>{if(modoProv==='consulta')return abrirItem('editar');modoProv='consulta';borrador=null;dibujar();msg('Cambios cancelados.');};
+ $('item-editar').onclick=()=>{if(modoProv==='consulta')return iniciarPrecios('editar',true);modoProv='consulta';borrador=null;dibujar();msg('Cambios cancelados.');};
  function normalizarCampo(campo, convertir){
    const original=campo.value;
    const nuevo=convertir(original);
@@ -199,6 +194,9 @@
    if(falta>=0){
      msg('Ingrese el precio unitario del ítem '+(falta+1)+'.');
      $('items').rows[falta].querySelector('input').focus();return;
+   }
+   if(soloPrecios&&claves.some(k=>!$(k).value.trim())){
+     msg('Cancele y complete los datos del proveedor con Editar en el cuadro inferior.');return;
    }
    const vacio=claves.find(k=>!$(k).value.trim());
    if(vacio){msg('Complete el campo '+$(vacio).parentElement.textContent.trim());$(vacio).focus();return;}
@@ -352,7 +350,7 @@
    $('pdf-cc').focus();
  };
  $('expediente').onchange=()=>cargar().catch(e=>msg(e.message));
- ['item-nuevo','item-editar','item-eliminar','prov-editar','prov-eliminar','imprimir'].forEach(k=>$(k).type='button');
+ ['item-nuevo','item-editar','prov-editar','prov-eliminar','imprimir'].forEach(k=>$(k).type='button');
  try{
    ctx=await abrir('cotizaciones');if(!ctx)return;
    const exps=ctx.datos.expedientes.filter(e=>e.ctz&&ctx.permite(e.objeto));
