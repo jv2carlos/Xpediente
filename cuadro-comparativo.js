@@ -266,7 +266,7 @@
      <b>${escapar(cuadro.ganador)} – ${escapar(cuadro.razon_bp)}</b>,
      ${minimo?'quien presentó la oferta de menor precio':'quien presentó su oferta'} por
      <b>S/ ${importe(monto)} (${montoLetras(monto)})</b>. Los responsables firman en señal de conformidad.</p>
-     <div><span>Nombre y firma del responsable</span><span>Nombre y firma del responsable</span></div></footer>`;
+     <div><span>RESPONSABLE DE COTIZACIONES</span><span>JEFE DE LA DEC</span></div></footer>`;
  }
  function hojaComparativa(ps,inicio){
    const clase=p=>p.ruc===cuadro.ganador?' class="adjudicada"':'';
