@@ -1,6 +1,32 @@
 (async()=>{
  const {$,normal,abrir}=DisenoDocumentos;
  let ctx,seleccionado;
+ function mostrarDescargas(expedientes){
+   const hoy=Date.parse(DisenoDocumentos.hoy());
+   const lista=[];
+   for(const e of expedientes){
+     if(!e.fin)continue;
+     const dias=(hoy-Date.parse(String(e.fin).slice(0,10)))/86400000;
+     if(dias>=0)lista.push({e,dias});
+   }
+   lista.sort((a,b)=>b.dias-a.dias);
+   const cuerpo=$('descargas');
+   cuerpo.replaceChildren();
+   $('total-descargas').textContent=lista.length;
+   for(const {e,dias} of lista){
+     const fila=cuerpo.insertRow();
+     for(const valor of [e.expediente,e.denominacion,e.objeto,DisenoDocumentos.corta(e.fin),dias,e.ctz,e.usuario]){
+       const celda=fila.insertCell();
+       celda.textContent=valor??'—';
+       celda.title=celda.textContent;
+     }
+   }
+   if(!lista.length){
+     const celda=cuerpo.insertRow().insertCell();
+     celda.colSpan=7;
+     celda.textContent='Sin cotizaciones con fecha fin de hoy o anterior.';
+   }
+ }
  function seleccionar(e,tr){
    seleccionado=e;
    $('mandar').disabled=!e;
@@ -37,6 +63,8 @@
    $('buscar').oninput=()=>grilla();
    document.querySelectorAll('[name=criterio]').forEach(b=>b.onchange=()=>grilla());
    grilla(true);
-   consultarAlertasPlazo(ctx.datos.expedientes.filter(e=>ctx.permite(e.objeto)));
+   const autorizados=ctx.datos.expedientes.filter(e=>ctx.permite(e.objeto));
+   mostrarDescargas(autorizados);
+   consultarAlertasPlazo(autorizados);
  }catch(err){$('estado').textContent=err.message;}
 })();
