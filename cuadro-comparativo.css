@@ -82,3 +82,4 @@ body,body *{font-family:Arial,sans-serif!important}
 
 .cc-grid thead th:first-child,.cc-grid tbody td:first-child{text-align:center}
 #aviso-precios{background:#fff6bf;border:1px solid #ba8d18;border-radius:6px;color:#473308;font:bold 12px/1.4 Arial;padding:7px;text-align:center}
+#prov-eliminar{padding:5px;font:bold 13px Arial,sans-serif;white-space:normal}

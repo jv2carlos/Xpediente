@@ -84,7 +84,7 @@
    rucAnterior=$('ruc').value;
    $('item-editar').textContent=edita?'Cancelar':'Editar';
    $('item-nuevo').textContent=modoProv==='nuevo'?'Agregar':modoProv==='editar'?'Actualizar':'Nuevo';
-   $('prov-editar').disabled=!p||modoProv!=='consulta'||ocupado;$('prov-eliminar').disabled=!p||modoProv!=='consulta'||ocupado;
+   $('prov-eliminar').disabled=!p||modoProv!=='consulta'||ocupado;
  }
  function dibujar(){
    const adjudicado=!!cuadro?.ganador;
@@ -115,7 +115,7 @@
    $('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
    $('expediente').disabled=ocupado||modoProv!=='consulta';fichaProv();
    if(cuadro.ganador){
-     for(const id of ['item-nuevo','item-editar','prov-editar','prov-eliminar'])$(id).disabled=true;
+     for(const id of ['item-nuevo','item-editar','prov-eliminar'])$(id).disabled=true;
    }
  }
  async function cargar(){
@@ -132,22 +132,9 @@
    cuadro=resultado||{expediente_id:exp.id,items:structuredClone(ctz.items),proveedores:[]};
    ordenarOfertas(cuadro.ganador);dibujar();msg(cuadro.ganador?'Buena pro otorgada al RUC '+cuadro.ganador:cuadro.cc?'Cuadro N° '+cuadro.cc:'Cotización disponible para el cuadro.');
  }
- async function guardar(){
-   if(ocupado)return false;ocupado=true;dibujar();
-   try{
-     if(JSON.stringify(cuadro.items)!==JSON.stringify(ctz.items)){
-       ctz=await rpc('guardar_cotizacion',{expediente_id:idDb(exp),datos:{...ctz,items:cuadro.items}});
-       cuadro.items=structuredClone(ctz.items);
-     }
-     const result=await rpc('guardar_cuadro_cotizacion',{expediente_id:idDb(exp),datos:{proveedores:cuadro.proveedores}});
-     const ruc=cuadro.proveedores[ip]?.ruc;cuadro=result;ordenarOfertas(ruc);msg('Cuadro comparativo guardado.');return true;
-   }catch(err){msg(err.message);try{await cargar();}catch{}return false;}
-   finally{ocupado=false;dibujar();}
- }
  function confirmar(pregunta,accion){accionConfirmar=accion;$('pregunta').textContent=pregunta;$('confirmar').returnValue='';$('confirmar').showModal();}
  $('confirmar').onclose=()=>{if($('confirmar').returnValue==='si'&&accionConfirmar)accionConfirmar();accionConfirmar=null;};
  $('item-nuevo').onclick=()=>modoProv==='consulta'?iniciarPrecios('nuevo'):$('proveedor-form').requestSubmit();
- $('prov-editar').onclick=()=>iniciarPrecios('editar');
  $('item-editar').onclick=()=>{if(modoProv==='consulta')return iniciarPrecios('editar',true);modoProv='consulta';borrador=null;dibujar();msg('Cambios cancelados.');};
  function normalizarCampo(campo, convertir){
    const original=campo.value;
@@ -196,7 +183,7 @@
      $('items').rows[falta].querySelector('input').focus();return;
    }
    if(soloPrecios&&claves.some(k=>!$(k).value.trim())){
-     msg('Cancele y complete los datos del proveedor con Editar en el cuadro inferior.');return;
+     msg('Faltan datos del proveedor. Cancele y vuelva a registrar la cotización con los datos completos.');return;
    }
    const vacio=claves.find(k=>!$(k).value.trim());
    if(vacio){msg('Complete el campo '+$(vacio).parentElement.textContent.trim());$(vacio).focus();return;}
@@ -223,7 +210,21 @@
      finally{panel.inert=false;ocupado=false;}
    });
  };
- $('prov-eliminar').onclick=()=>{if(ip<0)return;confirmar('¿Eliminar el proveedor seleccionado?',async()=>{cuadro.proveedores.splice(ip,1);ip=cuadro.proveedores.length?0:-1;await guardar();});};
+ $('prov-eliminar').onclick=()=>{
+   const proveedor=cuadro?.proveedores[ip];
+   if(!proveedor||ocupado||modoProv!=='consulta'||cuadro.ganador)return;
+   const expediente_id=idDb(exp);
+   confirmar('¿Eliminar la cotización del expediente '+exp.expediente+'?\n\n'+proveedor.razon+'\nRUC '+proveedor.ruc+'\nTotal S/ '+total(proveedor)+'\n\nSe eliminarán esta oferta y sus precios. Las demás ofertas se conservarán. Esta acción no se puede deshacer.',async()=>{
+     if(ocupado||proveedor!==cuadro?.proveedores[ip])return;
+     ocupado=true;dibujar();
+     try{
+       const resultado=await rpc('cuadro_buena_pro',{expediente_id,seleccion:{accion:'eliminar_cotizacion',proveedor}});
+       if(!resultado?.proveedores||resultado.proveedores.some(p=>p.ruc===proveedor.ruc))throw Error('No se pudo verificar la eliminación. Vuelva a abrir el cuadro.');
+       cuadro=resultado;ordenarOfertas();msg('Cotización eliminada de '+proveedor.razon+'.');
+     }catch(err){msg(err.message);}
+     finally{ocupado=false;dibujar();}
+   });
+ };
  function anularBuenaPro(){
    const id=cuadro.buena_pro_id, ruc=cuadro.ganador, expediente_id=idDb(exp);
    const ganador=cuadro.proveedores.find(p=>p.ruc===ruc);
@@ -350,7 +351,7 @@
    $('pdf-cc').focus();
  };
  $('expediente').onchange=()=>cargar().catch(e=>msg(e.message));
- ['item-nuevo','item-editar','prov-editar','prov-eliminar','imprimir'].forEach(k=>$(k).type='button');
+ ['item-nuevo','item-editar','prov-eliminar','imprimir'].forEach(k=>$(k).type='button');
  try{
    ctx=await abrir('cotizaciones');if(!ctx)return;
    const exps=ctx.datos.expedientes.filter(e=>e.ctz&&ctx.permite(e.objeto));
