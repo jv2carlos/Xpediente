@@ -2,17 +2,17 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expedientes por tramitar · Xpediente</title>
 <link rel="stylesheet" href="./compras-diseno.css?v=1">
-<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=16">
+<link rel="stylesheet" href="./cotizaciones-ajustes.css?v=17">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
 <script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><link rel="stylesheet" href="./alertas-plazo.css?v=3"><script defer src="./alertas-plazo.js?v=3"></script><script defer src="./expedientes-ctz.js?v=6"></script>
 </head><body class="ctz-pagina"><main class="pagina">
 <header class="titulo"><h1>EXPEDIENTES POR TRAMITAR - CTZ</h1><a href="./menu-documentos.html">Volver</a></header>
-<p class="nota">Seleccione un expediente y pulse Mandar a cotizar.</p>
+<p class="nota">Seleccione un expediente y pulse Generar Cotizacion - Ctz.</p>
 <section class="zona-busqueda ctz-busqueda">
 <div class="busqueda"><strong>BUSCAR:</strong><input id="buscar" aria-label="Buscar">
 <label><input name="criterio" type="radio" value="expediente" checked> EXP</label>
 <label><input name="criterio" type="radio" value="denominacion"> DENOM</label>
-<label><input name="criterio" type="radio" value="ctz"> CTZ</label><button type="button" id="mandar" disabled>Mandar a cotizar</button></div>
+<label><input name="criterio" type="radio" value="ctz"> CTZ</label><button type="button" id="mandar" disabled>Generar Cotizacion - Ctz</button></div>
 <div class="scroll"><table class="grilla ctz-grid"><thead><tr><th>EXP</th><th>DENOMINACIÓN</th><th>Objeto</th><th>FECHA</th><th>CTZ</th><th>FECHA_CTZ</th><th>FechaPublic</th><th>Fecha_Fin</th><th>HoraFin</th><th>CC</th><th>FECHA_CC</th><th>ESTADO</th><th>FECHA_ESTADO</th><th>USER</th></tr></thead><tbody id="filas"></tbody></table></div>
 </section>
 <p id="estado" role="status">Verificando acceso…</p>
