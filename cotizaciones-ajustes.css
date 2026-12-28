@@ -141,3 +141,19 @@
  .ctz-pagina .barra-detalle strong{width:100%}
 }
 @media screen{.ctz-pagina #comparativo:disabled{opacity:.86}}
+
+#mandar{margin-left:auto;font-weight:bold;padding:8px 18px}
+.ctz-busqueda .scroll{max-height:calc(100vh - 195px);min-height:130px}
+.ctz-grid thead th{position:sticky;top:0;z-index:1}
+.ctz-panel button.protegido{opacity:.65;cursor:not-allowed}
+@media screen{
+ .ctz-pagina .detalle-ctz>.scroll{max-height:156px;scroll-padding-top:25px}
+ .ctz-pagina .items thead th{position:sticky;top:0;z-index:1}
+ .ctz-pagina .items td{height:26px}
+ .ctz-pagina .items button{height:22px;line-height:18px}
+ #ayuda-detalle{margin:6px 0 0}
+}
+@media print{
+ .ctz-pagina .detalle-ctz>.scroll{max-height:none;overflow:visible}
+ #ayuda-detalle{display:none}
+}

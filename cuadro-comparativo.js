@@ -120,6 +120,7 @@
  }
  async function cargar(){
    exp=ctx.datos.expedientes.find(e=>e.id===$('expediente').value&&ctx.permite(e.objeto));ip=-1;ii=-1;modoProv='consulta';borrador=null;cuadro=null;ctz=null;
+   document.querySelector('.titulo a').href=exp?'./cotizaciones.html?exp='+encodeURIComponent(exp.id):'./expedientes-ctz.html';
    $('objeto').value=exp?.objeto||'';$('denominacion').value=exp?.denominacion||'';
    dibujar();if(!exp)return;
    const actual=exp;
