@@ -59,9 +59,9 @@
 #contacto-dialogo #ct-guardar{background:#086999}
 #contacto-dialogo #ct-editar{background:#75419b}
 #contacto-dialogo #ct-eliminar{background:#b62336}
-#contacto-dialogo .ct-lista{height:min(210px,34vh);overflow:auto;border:1px solid #8ca9bd;background:white}
-#contacto-dialogo table{width:100%;table-layout:fixed;border-collapse:collapse;font:14px Arial,sans-serif}
-#contacto-dialogo :is(th,td){padding:7px;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #c1d8e6}
+#contacto-dialogo .ct-lista{--fila:31px;height:calc(7 * var(--fila) + 2px);overflow:auto;scroll-padding-top:var(--fila);border-radius:12px;border:1px solid #8ca9bd;background:white}
+#contacto-dialogo table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font:14px Arial,sans-serif}
+#contacto-dialogo :is(th,td){height:var(--fila);padding:0 7px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #c1d8e6}
 #contacto-dialogo th{position:sticky;top:0;background:#173d69;color:white}
 #contacto-dialogo th:first-child{width:44px}
 #contacto-dialogo tbody tr{cursor:pointer}
