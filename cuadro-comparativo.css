@@ -20,8 +20,38 @@ dialog form:not([method=dialog]){display:grid;gap:8px;min-width:min(340px,75vw)}
 @media(max-width:650px){.cc-cabecera{grid-template-columns:1fr 1fr}.cc-denom{grid-column:1/-1}.cuadro-items,.cuadro-proveedores{grid-template-columns:1fr}.cc-botones{flex-direction:row;flex-wrap:wrap}.proveedor-form{grid-template-columns:1fr 1fr}.observacion,.proveedor-acciones{grid-column:1/-1}}
 @media print{@page{size:A4 landscape;margin:8mm}.cc-botones,.proveedor-acciones{display:none!important}.cuadro-items,.cuadro-proveedores{display:block;border:1px solid #333;background:white;box-shadow:none;break-inside:avoid}.cc-cabecera{background:white;box-shadow:none}.proveedor-form input{border:0}.scroll{overflow:visible;max-height:none}.grilla{min-width:0}.titulo{background:white;color:black}.grilla th,.grilla td{color:black;background:white;border:1px solid #333}}
 
-#impresion-cc{display:none}
-@media print{body:has(#impresion-cc) .pagina{display:none!important}#impresion-cc{display:block;color:#000;font:11pt Arial,sans-serif}#impresion-cc table{border-collapse:collapse;width:100%}#impresion-cc td,#impresion-cc th{border:1px solid #333;padding:5px}#impresion-cc h1{text-align:center;font-size:14pt}}
+#impresion-cc{background:#dce5ee;min-height:100vh}
+#impresion-cc nav{display:flex;gap:10px;justify-content:center;padding:10px;background:#153655;position:sticky;top:0;z-index:2}
+#impresion-cc button{font:bold 14px Arial;padding:9px 14px;color:white;border:1px solid #ffffff70;border-radius:5px}
+#pdf-cc{background:#066756}
+#volver-cc{background:#ab2938}
+#hojas-cc{overflow:auto;padding:18px}
+.hoja-cc{margin:0 auto 18px;background:white;color:#172e43;padding:32px;max-width:1123px;min-width:930px;box-shadow:0 4px 14px #162a4324;font-size:13px;overflow-wrap:anywhere}
+.hoja-cc header{display:flex;align-items:center;justify-content:space-between;background:#173958;color:white;padding:12px 14px}
+.hoja-cc h1{font-size:18px}
+.datos-cc{padding:9px 14px;background:#e3edf5}
+.hoja-cc p{margin:13px 0;line-height:1.4}
+.hoja-cc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}
+.hoja-cc td,.hoja-cc th{padding:7px 4px;border:1px solid #8a9fae;text-align:center}
+.hoja-cc thead{background:#244c70;color:white}
+.hoja-cc small,.hoja-cc strong{display:block;font-size:11px;margin-top:4px}
+.hoja-cc small{font-weight:normal}
+.precios-cc tr:nth-child(even){background:#f1f6fa}
+.precios-cc td:nth-child(n+5){text-align:right}
+.hoja-cc .descripcion,.resumen-cc th:first-child{text-align:left;padding-left:9px}
+.resumen-cc th{background:#e1ecf6}
+.resumen-cc tr:first-child th{background:#244c70;color:white;font-size:14px}
+.hoja-cc td.adjudicada{background:#d5f5df;color:#064425;font-weight:bold}
+.hoja-cc thead th.adjudicada,.resumen-cc tr:first-child th.adjudicada{background:#087342;color:white}
+@media print{
+ #impresion-cc nav{display:none}
+ #impresion-cc{min-height:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #hojas-cc{overflow:visible;padding:0}
+ .hoja-cc{min-width:0;margin:0;padding:0;box-shadow:none}
+ .hoja-cc+.hoja-cc{break-before:page}
+ .hoja-cc tr,.resumen-cc{break-inside:avoid}
+ .hoja-cc thead{display:table-header-group}
+}
 
 body,body *{font-family:Arial,sans-serif!important}
 .cuadro-items>.scroll{max-height:324px;scroll-padding-block:22px 32px}

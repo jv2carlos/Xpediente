@@ -226,11 +226,48 @@
      }
    });
  };
+ function hojaComparativa(ps,inicio){
+   const clase=p=>p.ruc===cuadro.ganador?' class="adjudicada"':'';
+   const columnas=fn=>ps.map(fn).join('');
+   const dato=(titulo,k)=>'<tr><th colspan="4">'+titulo+'</th>'+columnas(p=>'<td colspan="2"'+clase(p)+'>'+escapar(p[k]||'—')+'</td>')+'</tr>';
+   const fin=inicio+ps.length;
+   const filas=cuadro.items.map((it,i)=>'<tr><td>'+(i+1)+'</td><td class="descripcion">'+escapar(it.descripcion)+'</td><td>'+escapar(it.unidad)+'</td><td>'+escapar(it.cantidad)+'</td>'+columnas(p=>{
+     const pu=p.precios[i];
+     const celda='<td'+clase(p)+'>';
+     return celda+(pu==null?'—':formatoPU.format(pu))+'</td>'+celda+(pu==null?'—':importe(centimos(pu,it.cantidad)))+'</td>';
+   })+'</tr>').join('');
+   return `<article class="hoja-cc">
+     <header><h1>CUADRO COMPARATIVO${cuadro.cc?' N.º '+escapar(cuadro.cc):''}</h1>
+     <span>Ofertas ${inicio+1}–${fin} de ${cuadro.proveedores.length}</span></header>
+     <div class="datos-cc"><b>Expediente ${escapar(exp.expediente)}</b> · ${escapar(exp.objeto)} · Importes en soles (S/)</div>
+     <p>${escapar(exp.denominacion)}</p>
+     <table><colgroup><col style="width:4%"><col style="width:26%"><col style="width:5%"><col style="width:6%"></colgroup>
+     <thead><tr><th rowspan="2">N.º</th><th rowspan="2">Descripción</th><th rowspan="2">U.M.</th><th rowspan="2">Cant.</th>
+     ${columnas(p=>'<th colspan="2"'+clase(p)+'>'+escapar(p.razon)+'<small>RUC '+escapar(p.ruc)+'</small>'+(p.ruc===cuadro.ganador?'<strong>✓ BUENA PRO</strong>':'')+'</th>')}</tr>
+     <tr>${columnas(p=>'<th'+clase(p)+'>P.U.</th><th'+clase(p)+'>Subtotal</th>')}</tr></thead>
+     <tbody class="precios-cc">${filas}</tbody>
+     <tbody class="resumen-cc"><tr><th colspan="4">TOTAL S/</th>${columnas(p=>'<th colspan="2"'+clase(p)+'>'+total(p)+'</th>')}</tr>
+     ${dato('Plazo','plazo')}${dato('Garantía','garantia')}${dato('Teléfono','telefono')}</tbody></table></article>`;
+ }
+ const volverCC=()=>{
+   $('impresion-cc').hidden=true;
+   document.querySelector('main').hidden=false;
+   $('imprimir').focus();
+ };
+ $('volver-cc').onclick=volverCC;
+ $('pdf-cc').onclick=()=>window.print();
+ $('impresion-cc').onkeydown=e=>{if(e.key==='Escape')volverCC();};
  $('imprimir').onclick=()=>{
-   if(!cuadro?.proveedores.length)return;const ps=cuadro.proveedores;
-   const filas=cuadro.items.map((it,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapar(it.descripcion)+'</td><td>'+escapar(it.unidad)+'</td><td>'+escapar(it.cantidad)+'</td>'+ps.map(p=>'<td>'+escapar(p.precios[i]==null?'':formatoPU.format(p.precios[i]))+'</td><td>'+escapar(p.precios[i]==null?'':importe(centimos(p.precios[i],it.cantidad)))+'</td>').join('')+'</tr>').join('');
-   let salida=$('impresion-cc');if(!salida){salida=document.createElement('section');salida.id='impresion-cc';document.body.append(salida);}
-   salida.innerHTML='<h1>CUADRO COMPARATIVO (CC)</h1><p>'+escapar(exp.expediente)+' · '+escapar(exp.objeto)+'</p><p>'+escapar(exp.denominacion)+'</p><table><thead><tr><th>N°</th><th>Descripción</th><th>U.M.</th><th>Cant.</th>'+ps.map(p=>'<th colspan="2">'+escapar(p.razon)+' · '+escapar(p.ruc)+'</th>').join('')+'</tr><tr><th></th><th></th><th></th><th></th>'+ps.map(()=>'<th>P.U.</th><th>Subtotal</th>').join('')+'</tr></thead><tbody>'+filas+'<tr><th colspan="4">Total</th>'+ps.map(p=>'<th colspan="2">'+escapar(total(p))+'</th>').join('')+'</tr></tbody></table>';window.print();
+   if(!cuadro?.proveedores.length||ocupado||modoProv!=='consulta')return;
+   const hojas=[];
+   for(let i=0;i<cuadro.proveedores.length;i+=3){
+     hojas.push(hojaComparativa(cuadro.proveedores.slice(i,i+3),i));
+   }
+   $('hojas-cc').innerHTML=hojas.join('');
+   document.querySelector('main').hidden=true;
+   $('impresion-cc').hidden=false;
+   window.scrollTo(0,0);
+   $('pdf-cc').focus();
  };
  $('expediente').onchange=()=>cargar().catch(e=>msg(e.message));
  ['item-nuevo','item-editar','item-eliminar','prov-editar','prov-eliminar','imprimir'].forEach(k=>$(k).type='button');
