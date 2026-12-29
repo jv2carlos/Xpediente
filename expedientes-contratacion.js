@@ -76,7 +76,7 @@
    const lista=registros.filter(r=>criterio==='objeto'
      ?(!$('filtro-objeto').value||r.objeto===$('filtro-objeto').value)
      :normal(r[criterio]).includes(txt)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||b.id-a.id);
-   if(!porAreas)resumirEstados(lista);
+   resumirEstados(lista);
    if(actual&&!lista.some(r=>r.id===actual.id)&&modo==='consulta'){actual=null;ficha(null);}
    body.replaceChildren();
    for(const r of lista){
