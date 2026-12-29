@@ -104,7 +104,7 @@
        const td=document.createElement('td'),inp=document.createElement('input');inp.value=k==='item'?claveItem(it[k]??''):it[k]??'';
        inp.setAttribute('aria-label',({item:'Ítem',descripcion:'Denominación',unidad:'Unidad medida',cantidad:'Cantidad'})[k]+' '+(i+1));
        inp.disabled=!editable;
-       if(k==='descripcion')inp.onkeydown=ev=>{
+       if(k==='descripcion'||k==='unidad')inp.onkeydown=ev=>{
          if(ev.key!=='Enter'||ev.isComposing)return;
          ev.preventDefault();
          td.nextElementSibling.querySelector('input').focus();
