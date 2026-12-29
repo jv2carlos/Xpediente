@@ -1,0 +1,68 @@
+.viendo-ctz>.pagina{display:none!important}
+#vista-ctz{background:#dce3ea;overflow:auto;color:black;font:9.5pt/1.32 Arial,sans-serif;padding-bottom:15px}
+#vista-ctz nav{position:sticky;top:0;left:0;background:#173b59;padding:10px;display:flex;gap:10px;justify-content:center;z-index:1}
+#vista-ctz article{width:210mm;min-height:296mm;padding:14mm 18mm 9mm;background:white;margin:14px auto;box-shadow:0 2px 12px #24364644;overflow-wrap:anywhere;text-align:justify}
+#vista-ctz h2,#vista-ctz h3,#vista-ctz h4{text-align:center;line-height:1.2;margin:0 0 4mm}
+#vista-ctz h2{background:#b6dce6;border:1px solid;padding:2px;margin:3mm -2mm 9mm}
+#vista-ctz h2,#vista-ctz .mercado h3{font-size:13pt}
+#vista-ctz h3{font-size:11pt}
+#vista-ctz h4{font-size:10pt}
+#vista-ctz p{margin:3mm 0}
+#vista-ctz table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+#vista-ctz :is(th,td){border:1px solid black;padding:1mm 2mm}
+#vista-ctz th{background:#b6dce6}
+#vista-ctz .mercado th{width:46%;height:11mm}
+#vista-ctz .correo-ctz{text-align:center;font-size:12pt;color:#002575;font-weight:bold;min-height:5mm}
+#vista-ctz ol{padding-left:6mm;margin:2mm 0}
+#vista-ctz li{padding-left:1mm}
+#vista-ctz li::marker{font-weight:bold}
+#vista-ctz .mercado li::marker{content:counter(list-item) ')  '}
+.informes{margin:9mm 4mm}
+.lugar-ctz{text-align:right;margin-top:26mm}
+#vista-ctz .solicitud-ctz{padding-top:7mm;font-size:9pt;text-align:left}
+#vista-ctz .siga{font-size:8pt;margin:0 0 6mm 2mm}
+#vista-ctz .solicitud-ctz h3{margin-bottom:2mm}
+.datos-ctz,.condiciones-ctz{display:grid;grid-template-columns:2fr 1fr;border:1px solid;line-height:1.7;padding:0 1mm}
+#vista-ctz .solicitud-ctz p{margin:2mm 0}
+#vista-ctz .solicitud-ctz table{font-size:8pt;text-align:center;line-height:1.15}
+#vista-ctz .solicitud-ctz :is(td,th){height:7.15mm;padding:0.6mm}
+#vista-ctz .solicitud-ctz th{height:8mm}
+#vista-ctz .solicitud-ctz tbody td:nth-child(4){text-align:left}
+#vista-ctz .solicitud-ctz tfoot th{text-align:right}
+#vista-ctz .solicitud-ctz table+p,.condiciones-ctz{font-size:8.25pt}
+.condiciones-ctz{grid-template-columns:1fr 1fr;border-color:#888;padding:0;line-height:1.3;min-height:26mm}
+.condiciones-ctz div{padding:1.5mm}
+.condiciones-ctz div+div{border-left:1px solid #888}
+#vista-ctz .formato-a{font-size:9.25pt}
+.firma-ctz{border-top:1px solid;width:68mm;margin:24mm auto 7mm;text-align:center;font-size:9pt}
+.firmantes{display:grid;grid-template-columns:1fr 1fr;text-align:center;align-items:start}
+.firmantes .firma-ctz{margin-top:31mm}
+.firmantes b{font-size:8pt}
+.firmantes b:before{content:'';display:block;height:31mm;width:30mm;border:1px solid;margin:0 auto 1.5mm;box-shadow:0 1px 4px #0003}
+.casillas{display:flex;text-align:center;margin:1mm 0 6mm;font-size:8pt}
+.casillas span{flex:1}
+.casillas span:before{display:block;content:'';border:1px solid;border-right:none;height:10mm}
+.casillas span:last-child:before{border-right:1px solid}
+.c11{width:60%;margin-bottom:2mm}
+.c11 span:before,.recuadro{height:8mm}
+.recuadro{border:1px solid;margin-top:1mm}
+.formato-b i,.formato-b>b:last-child{font-size:8.5pt}
+#vista-ctz .formato-c{padding-top:7mm;font-size:9pt;line-height:1.4}
+#vista-ctz .formato-c h3:first-child{margin-bottom:1mm}
+#vista-ctz .formato-c li{margin:3mm 0}
+#vista-ctz .formato-c table{margin:3mm auto;width:92%;font-size:8.8pt;border:1px solid}
+#vista-ctz .formato-c :is(th,td){border-color:#aabdc6;height:10mm}
+#vista-ctz .formato-c thead th{height:8mm}
+#vista-ctz .formato-c th:first-child{width:41%}
+#vista-ctz .formato-c tbody th{background:transparent}
+.formato-c tbody tr:nth-child(even){background:#f4f7fa}
+.formato-c small{display:block;font:7pt/1.3 Arial,sans-serif}
+.formato-c .firma-ctz{margin-top:22mm;margin-bottom:10mm}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ #vista-ctz{background:white;overflow:visible;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #vista-ctz nav{display:none}
+ #vista-ctz article{box-shadow:none;margin:0}
+ #vista-ctz article+article{break-before:page}
+ #vista-ctz tr,.firma-ctz,.firmantes,.condiciones-ctz{break-inside:avoid}
+}

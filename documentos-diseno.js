@@ -31,6 +31,7 @@ const DisenoDocumentos=(()=>{
     if(!data.opciones.includes(opcion)){location.replace('./menu-documentos.html');return null;}
     const identidad=await db.rpc('identidad_documentos',{token});
     if(!identidad.error&&identidad.data?.iniciales)data.iniciales=identidad.data.iniciales;
+    if(identidad.data?.nombre_entidad)data.nombreEntidad=identidad.data.nombre_entidad;
     const clave='xped-diseno-documentos-v1:'+data.entidad;
     let estado;
     try{estado=JSON.parse(sessionStorage.getItem(clave)||'null');}catch{}

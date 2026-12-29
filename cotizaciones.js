@@ -235,7 +235,11 @@
    finally{ocupado=false;botones();dibujarItems();}
  };
 
- $('imprimir').onclick=()=>window.print();
+ $('imprimir').onclick=()=>{
+   if(!actual||modo!=='consulta'||ocupado)return;
+   const detalle=(actual.items||[]).map(it=>({...it,item:claveItem(it.item)}));
+   mostrarImpresionCtz(seleccionado,{...actual,items:detalle},ctx.perfil);
+ };
  $('comparativo').onclick=()=>{if(actual)location.href='./cuadro-comparativo.html?exp='+encodeURIComponent(seleccionado.id);};
  const dlg=$('contacto-dialogo'), valor=$('contacto-valor'), aviso=$('ct-aviso');
  const nombres={correos:'Correo destino',telefonos:'Número de contacto',contacto:'Nombre de contacto'};
