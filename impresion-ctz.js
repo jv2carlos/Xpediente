@@ -49,8 +49,8 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  <div class="datos-ctz"><span>Razón Social:</span><span>Fecha:　　　　 /　　 /</span>
  <span>Dirección:</span><span>R.U.C:</span><span>Teléfono:</span><span>Fax:</span><span>Email:</span><span>Moneda: S/.</span></div>
  <p><b>DENOMINACIÓN:</b> ${denom}</p>
- <table><colgroup>${[7,12,12,33,12,11,13].map(n=>'<col style="width:'+n+'%">').join('')}</colgroup>
- <thead><tr><th>ÍTEM</th><th>CANTIDAD</th><th>UNIDAD DE MEDIDA</th><th>DESCRIPCIÓN</th><th>MARCA</th><th>PRECIO UNITARIO</th><th>PRECIO TOTAL</th></tr></thead>
+ <table><colgroup>${[7,33,12,12,12,11,13].map(n=>'<col style="width:'+n+'%">').join('')}</colgroup>
+ <thead><tr><th>ÍTEM</th><th>DESCRIPCIÓN</th><th>UNIDAD DE MEDIDA</th><th>CANTIDAD</th><th>MARCA</th><th>PRECIO UNITARIO</th><th>PRECIO TOTAL</th></tr></thead>
  <tbody></tbody><tfoot><tr><th colspan="6">TOTAL　 S/</th><td></td></tr></tfoot></table>
  <p>Las cotizaciones a valores referenciales deben estar dirigidas a: <b>${entidad}</b></p>
  <div class="condiciones-ctz"><div><b>Condiciones de Compra</b><br>- Garantía: _________ meses<br>- Plazo de Entrega/ Prestación/ Ejecución:<br>____________________ días calendarios<br>- Tipo de Moneda: S/</div>
@@ -71,7 +71,7 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  let hoja=hojaSolicitud();
  const llena=()=>hoja.querySelector('p:last-child').getBoundingClientRect().bottom-hoja.getBoundingClientRect().top>268*96/25.4;
  for(const it of ctz.items||[]){
-   const tr=fila(hoja,[it.item,it.cantidad,it.unidad,it.descripcion,'','','']);
+   const tr=fila(hoja,[it.item,it.descripcion,it.unidad,it.cantidad,'','','']);
    if(tr.sectionRowIndex>0&&(tr.sectionRowIndex>=18||llena())){
      tr.remove();
      hoja.querySelector('tfoot').remove();
