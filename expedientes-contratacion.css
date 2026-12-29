@@ -106,3 +106,10 @@ th:first-child,td:first-child,th:nth-child(14),td:nth-child(14){text-align:cente
 .por-areas th:nth-child(n+9){background:#08766f}
 .por-areas :is(th,td):nth-child(10){text-align:right}
 .por-areas :is(th,td):nth-child(11){text-align:center}
+
+#resumen-estados{min-width:0;margin-top:6px;font-size:12px;font-variant-numeric:tabular-nums}
+#resumen-estados caption{background:#08766f;color:white;text-align:left;font-weight:bold;padding:5px 9px;border-radius:6px 6px 0 0}
+#resumen-estados :is(th,td){height:22px;padding:2px 8px;text-align:center;font-size:12px}
+#resumen-estados th{background:#203b89}
+#resumen-estados :is(th,td):first-child{text-align:left;width:42%}
+#resumen-estados tfoot :is(th,td){background:#1d3d60;color:white;font-weight:bold}

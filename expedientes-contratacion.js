@@ -49,6 +49,26 @@
      const sel=x===tr;x.classList.toggle('seleccionada',sel);x.setAttribute('aria-selected',String(sel));
    });pintar();
  }
+ function resumirEstados(lista){
+   const conteo=new Map(['REGISTRADO','COTIZADO','CUADRO_C','BUENA PRO'].map(estado=>[estado,0]));
+   for(const r of lista){
+     const estado=String(r.estado||'').trim().toUpperCase()||'SIN ESTADO';
+     conteo.set(estado,(conteo.get(estado)||0)+1);
+   }
+   const cuerpo=$('conteo-estados');
+   cuerpo.replaceChildren();
+   for(const [estado,n] of conteo){
+     const fila=cuerpo.insertRow();
+     const titulo=fila.insertCell();
+     titulo.dataset.estado=estado;
+     titulo.textContent=estado;
+     fila.insertCell().textContent=n;
+     fila.insertCell().textContent=(lista.length?100*n/lista.length:0).toFixed(2)+'%';
+   }
+   $('total-estados').textContent=lista.length;
+   $('porcentaje-total').textContent=lista.length?'100.00%':'0.00%';
+   $('resumen-estados').hidden=false;
+ }
  function grilla(){
    const criterio=document.querySelector('[name=criterio]:checked').value,txt=normal($('buscar').value);
    if(criterio!=='objeto')$('filtro-objeto').value='';
@@ -56,6 +76,7 @@
    const lista=registros.filter(r=>criterio==='objeto'
      ?(!$('filtro-objeto').value||r.objeto===$('filtro-objeto').value)
      :normal(r[criterio]).includes(txt)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||b.id-a.id);
+   if(!porAreas)resumirEstados(lista);
    if(actual&&!lista.some(r=>r.id===actual.id)&&modo==='consulta'){actual=null;ficha(null);}
    body.replaceChildren();
    for(const r of lista){
