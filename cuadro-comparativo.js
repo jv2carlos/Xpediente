@@ -111,7 +111,7 @@
      const sel=()=>{if(modoProv!=='consulta'||ocupado){msg('Guarde o cancele el proveedor antes de cambiar.');return;}ip=i;dibujar();};
      tr.onclick=sel;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};provs.append(tr);
    });
-   for(let i=cuadro.proveedores.length;i<5;i++){const tr=document.createElement('tr');for(let j=0;j<4;j++)tr.append(document.createElement('td'));provs.append(tr);}
+   for(let i=cuadro.proveedores.length;i<4;i++){const tr=document.createElement('tr');for(let j=0;j<4;j++)tr.append(document.createElement('td'));provs.append(tr);}
    $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ocupado||(modoProv==='consulta'&&(ip<0||!cuadro.items.length));
    $('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
    $('expediente').disabled=ocupado||modoProv!=='consulta';fichaProv();

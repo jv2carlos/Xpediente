@@ -26,7 +26,7 @@
 #error-ruc{grid-column:1/-1;color:#82121c;text-align:left}
 #ruc[aria-invalid=true]{border:2px solid #ac1721}
 @media screen{
- .cuadro-proveedores>.scroll{height:157px;scroll-padding-top:22px}
+ .cuadro-proveedores>.scroll{height:130px;scroll-padding-top:22px}
  .prov-grid{border-collapse:separate;border-spacing:0;border-left:1px solid #8b9fb5}
  .prov-grid :is(th,td){border-width:0 1px 1px 0}
  .prov-grid thead th{position:sticky;top:0;height:22px;z-index:1}
