@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuadro comparativo · Xpediente</title>
-<link rel="stylesheet" href="./compras-diseno.css?v=1"><link rel="stylesheet" href="./cuadro-comparativo.css?v=9">
+<link rel="stylesheet" href="./compras-diseno.css?v=1"><link rel="stylesheet" href="./cuadro-comparativo.css?v=10">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
 <script defer src="./conexion.js?v=30"></script><script defer src="./documentos-diseno.js?v=4"></script><script defer src="./cuadro-comparativo.js?v=17"></script>
 </head><body><main class="pagina">
@@ -10,15 +10,16 @@
 <section class="cc-cabecera"><label>Expediente <select id="expediente"><option value="">Seleccione</option></select></label>
 <label>Objeto <input id="objeto" readonly></label><label class="cc-denom"><span>Denominación</span><textarea id="denominacion" readonly></textarea></label></section>
 <section class="cuadro-items">
-<div class="scroll"><table class="grilla cc-grid"><thead><tr><th>N°</th><th>DESCRIPCIÓN</th><th>U.M.</th><th>CANT</th><th>P.U. (S/)</th><th>SUB-TOTAL</th></tr></thead><tbody id="items"></tbody><tfoot><tr><th colspan="5"><label for="total-cc">TOTAL S/</label></th><td><input id="total-cc" value="0.00" readonly></td></tr></tfoot></table></div>
-<div class="cc-botones"><button id="item-nuevo" class="azul">Nuevo</button><button id="item-editar" class="verde">Editar</button><span id="aviso-precios" role="status" hidden>Se habilitó la columna de precios unitarios (P.U.).</span></div>
 <form id="proveedor-form" class="proveedor-form" novalidate>
 <label>RUC: <input id="ruc" pattern="[0-9]{11}" title="Ingrese los 11 dígitos del RUC" inputmode="numeric"></label>
 <label>RAZÓN SOCIAL: <input id="razon" autocapitalize="characters" maxlength="160"></label>
-<label>PLAZO: <input id="plazo" type="number" min="0" step="1"></label>
+<label>PLAZO (días calendario): <input id="plazo" type="number" min="0" step="1"></label>
 <label>TLF: <input id="telefono"></label>
-<label>Garantía: <input id="garantia"></label>
-</form></section>
+<label>Garantía (meses): <input id="garantia"></label>
+</form>
+<div class="scroll"><table class="grilla cc-grid"><thead><tr><th>N°</th><th>DESCRIPCIÓN</th><th>U.M.</th><th>CANT</th><th>P.U. (S/)</th><th>SUB-TOTAL</th></tr></thead><tbody id="items"></tbody><tfoot><tr><th colspan="5"><label for="total-cc">TOTAL S/</label></th><td><input id="total-cc" value="0.00" readonly></td></tr></tfoot></table></div>
+<div class="cc-botones"><button id="item-nuevo" class="azul">Nuevo</button><button id="item-editar" class="verde">Editar</button><span id="aviso-precios" role="status" hidden>Se habilitó la columna de precios unitarios (P.U.).</span></div>
+</section>
 <section class="cuadro-proveedores">
 <div class="scroll"><table class="grilla prov-grid"><thead><tr><th>RUC</th><th>RAZÓN SOCIAL</th><th aria-sort="ascending">TOTAL S/ ↑</th><th>ESTADO / OBSERV.</th></tr></thead><tbody id="proveedores"></tbody></table></div>
 <div class="cc-botones"><button id="prov-eliminar" class="rojo">Eliminar Cotización</button><button type="button" id="otorgar" disabled>Otorgar Buena Pro</button><button id="imprimir" class="puntos">IMPRIMIR CC</button></div>
