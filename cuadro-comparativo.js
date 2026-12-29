@@ -220,13 +220,13 @@
    const proveedor=cuadro?.proveedores[ip];
    if(!proveedor||ocupado||modoProv!=='consulta'||cuadro.ganador)return;
    const expediente_id=idDb(exp);
-   confirmar('¿Eliminar la cotización del expediente '+exp.expediente+'?\n\n'+proveedor.razon+'\nRUC '+proveedor.ruc+'\nTotal S/ '+total(proveedor)+'\n\nSe eliminarán esta oferta y sus precios. Las demás ofertas se conservarán. Esta acción no se puede deshacer.',async()=>{
+   confirmar('¿Eliminar la cotización del expediente '+exp.expediente+'?\n\n'+proveedor.razon+'\nRUC '+proveedor.ruc+'\nTotal S/ '+total(proveedor)+'\n\nSe eliminarán esta oferta y sus precios. ' + (cuadro.proveedores.length===1?'Es la última oferta. El expediente volverá a COTIZADO.':'Las demás ofertas se conservarán.') + ' Esta acción no se puede deshacer.',async()=>{
      if(ocupado||proveedor!==cuadro?.proveedores[ip])return;
      ocupado=true;dibujar();
      try{
        const resultado=await rpc('cuadro_buena_pro',{expediente_id,seleccion:{accion:'eliminar_cotizacion',proveedor}});
        if(!resultado?.proveedores||resultado.proveedores.some(p=>p.ruc===proveedor.ruc))throw Error('No se pudo verificar la eliminación. Vuelva a abrir el cuadro.');
-       cuadro=resultado;ordenarOfertas();msg('Cotización eliminada de '+proveedor.razon+'.');
+       cuadro=resultado;ordenarOfertas();msg('Cotización eliminada de '+proveedor.razon+'.'+(cuadro.proveedores.length?'':' El expediente volvió a COTIZADO.'));
      }catch(err){msg(err.message);}
      finally{ocupado=false;dibujar();}
    });
@@ -235,14 +235,14 @@
    const id=cuadro.buena_pro_id, ruc=cuadro.ganador, expediente_id=idDb(exp);
    const ganador=cuadro.proveedores.find(p=>p.ruc===ruc);
    if(!id||!ganador){msg('Vuelva a abrir el cuadro para verificar la buena pro.');return;}
-   confirmar('¿Anular la buena pro del expediente '+exp.expediente+'?\n\n'+ganador.razon+'\nRUC '+ruc+'\nTotal S/ '+total(ganador)+'\n\nSe eliminará la adjudicación. Se conservarán las ofertas y podrá editarlas o elegir otro ganador.',async()=>{
+   confirmar('¿Anular la buena pro del expediente '+exp.expediente+'?\n\n'+ganador.razon+'\nRUC '+ruc+'\nTotal S/ '+total(ganador)+'\n\nEl expediente volverá a CUADRO_C. Se conservarán las ofertas y podrá editarlas o elegir otro ganador.',async()=>{
      if(ocupado||cuadro?.buena_pro_id!==id)return;
      ocupado=true;dibujar();
      try{
        const resultado=await rpc('cuadro_buena_pro',{expediente_id,seleccion:{accion:'anular',id,ruc}});
        if(!resultado||resultado.ganador!==null)throw Error('No se pudo verificar la anulación. Vuelva a abrir el cuadro.');
        cuadro=resultado;ordenarOfertas(ruc);
-       msg('Buena pro anulada. Puede editar las ofertas y elegir otro ganador.');
+       msg('Buena pro anulada. El expediente volvió a CUADRO_C. Puede editar las ofertas y elegir otro ganador.');
      }catch(err){msg(err.message);}
      finally{ocupado=false;dibujar();}
    });
