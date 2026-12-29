@@ -70,7 +70,7 @@
      return;
    }
    if(modo==='nuevo'){
-     $('items').querySelector('input')?.focus();
+     $('ruc').focus();
      msg('Complete todos los precios y datos del proveedor. Luego pulse Agregar.');
    }else $(modo==='editar'?'razon':'ruc').focus();
  }
@@ -180,6 +180,15 @@
    campo?.focus();
    $('faltantes').showModal();
  }
+ $('proveedor-form').onkeydown=e=>{
+   if(e.key!=='Enter'||e.isComposing||modoProv!=='nuevo'||ocupado)return;
+   const i=claves.indexOf(e.target.id);
+   if(i<0)return;
+   e.preventDefault();
+   const siguiente=i+1<claves.length?$(claves[i+1]):$('items').querySelector('input');
+   siguiente?.focus();
+   siguiente?.scrollIntoView({block:'nearest'});
+ };
  $('proveedor-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro||!['nuevo','editar'].includes(modoProv)||ocupado)return;
    if(consultaRuc){msg('Espere a que termine la consulta del RUC.');return;}
