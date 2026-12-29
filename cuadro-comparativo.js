@@ -1,7 +1,7 @@
 (async()=>{
  const {$,escapar,abrir}=DisenoDocumentos;
  let ctx,exp=null,ctz=null,cuadro=null,ip=-1,ii=-1,modoProv='consulta',soloPrecios=false,accionConfirmar=null,ocupado=false;
- const claves=['ruc','razon','plazo','telefono','garantia'];
+ const claves=['ruc','razon','telefono','plazo','garantia'];
  const msg=t=>$('estado').textContent=t;
  const idDb=e=>Number(e.id.replace('db:',''));
  async function rpc(nombre,params){const {data,error}=await conectarSupabase().rpc(nombre,{token:sessionStorage.getItem('xped-perfil'),...params});if(error)throw Error(error.message||'No se pudo guardar el cuadro.');return data;}
@@ -80,6 +80,7 @@
    $('aviso-precios').hidden=!(edita&&soloPrecios);
    const p=modoProv==='nuevo'?null:cuadro?.proveedores?.[ip];
    claves.forEach(k=>{$(k).required=true;$(k).value=p?.[k]??'';$(k).disabled=!edita||ocupado||soloPrecios;});
+   mostrarErrorRuc(false);
    consultaRuc=null;
    rucAnterior=$('ruc').value;
    $('item-editar').textContent=edita?'Cancelar':'Editar';
@@ -96,7 +97,7 @@
    if(!cuadro){$('expediente').disabled=false;for(const k of ['item-nuevo','item-editar','imprimir'])$(k).disabled=true;fichaProv();return;}
    cuadro.items.forEach((it,i)=>{
      const tr=document.createElement('tr');tr.tabIndex=0;tr.classList.toggle('seleccionada',ii===i);
-     [i+1,it.descripcion,it.unidad,it.cantidad].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';td.title=td.textContent;tr.append(td);});
+     [i+1,it.descripcion,it.unidad,it.cantidad].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td);});
      dibujarPrecios(tr,it,i);
      if(borrador)tr.removeAttribute('tabindex');
      const sel=()=>{if(modoProv!=='consulta'||ocupado)return;ii=i;dibujar();};tr.onclick=sel;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};items.append(tr);
@@ -106,11 +107,11 @@
      const tr=document.createElement('tr');tr.tabIndex=0;tr.classList.toggle('seleccionada',ip===i);
      const ganador=p.ruc===cuadro.ganador;
      tr.classList.toggle('ganador',ganador);
-     [p.ruc,p.razon,total(p),ganador?'✓ BUENA PRO':p.observacion].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td);});
+     [p.ruc,p.razon,total(p),ganador?'✓ BUENA PRO':p.observacion].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';td.title=td.textContent;tr.append(td);});
      const sel=()=>{if(modoProv!=='consulta'||ocupado){msg('Guarde o cancele el proveedor antes de cambiar.');return;}ip=i;dibujar();};
      tr.onclick=sel;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};provs.append(tr);
    });
-   for(let i=cuadro.proveedores.length;i<3;i++){const tr=document.createElement('tr');for(let j=0;j<4;j++)tr.append(document.createElement('td'));provs.append(tr);}
+   for(let i=cuadro.proveedores.length;i<5;i++){const tr=document.createElement('tr');for(let j=0;j<4;j++)tr.append(document.createElement('td'));provs.append(tr);}
    $('item-nuevo').disabled=!cuadro.items.length||ocupado;$('item-editar').disabled=ocupado||(modoProv==='consulta'&&(ip<0||!cuadro.items.length));
    $('imprimir').disabled=!cuadro.proveedores.length||ocupado||modoProv!=='consulta';
    $('expediente').disabled=ocupado||modoProv!=='consulta';fichaProv();
@@ -148,9 +149,17 @@
  let consultaRuc=null;
  let rucAnterior='';
  const contacto=['razon','telefono'];
+ function mostrarErrorRuc(error){
+   $('error-ruc').hidden=!error;
+   $('ruc').setAttribute('aria-invalid',String(error));
+ }
+ $('ruc').onblur=()=>{
+   if(modoProv==='nuevo')mostrarErrorRuc(!$('ruc').validity.valid);
+ };
  $('ruc').oninput=async e=>{
    normalizarCampo(e.target,v=>v.replace(/\D/g,'').slice(0,11));
    const ruc=e.target.value;
+   if(ruc.length===11)mostrarErrorRuc(false);
    if(ruc===rucAnterior)return;
    if(rucAnterior.length===11)contacto.forEach(k=>$(k).value='');
    rucAnterior=ruc;
@@ -185,12 +194,20 @@
    const i=claves.indexOf(e.target.id);
    if(i<0)return;
    e.preventDefault();
+   if(e.target.id==='ruc'&&!e.target.validity.valid){mostrarErrorRuc(true);return;}
    const siguiente=i+1<claves.length?$(claves[i+1]):$('items').querySelector('input');
    siguiente?.focus();
    siguiente?.scrollIntoView({block:'nearest'});
  };
  $('proveedor-form').onsubmit=async e=>{
    e.preventDefault();if(!cuadro||!['nuevo','editar'].includes(modoProv)||ocupado)return;
+   if(modoProv==='nuevo'&&cuadro.proveedores.some(p=>p.ruc===$('ruc').value)){
+     $('aviso-faltantes').textContent='RUC ya se ingresó en esta cotización.';
+     $('ruc').focus();
+     $('ruc').select();
+     $('faltantes').showModal();
+     return;
+   }
    if(consultaRuc){msg('Espere a que termine la consulta del RUC.');return;}
    const falta=borrador.findIndex(v=>!v||v==='.');
    if(falta>=0){
@@ -200,12 +217,11 @@
      msg('Faltan datos del proveedor. Cancele y vuelva a registrar la cotización con los datos completos.');return;
    }
    const vacio=claves.find(k=>!$(k).value.trim());
-   if(vacio)return advertirFaltantes($(vacio),'Falta completar '+$(vacio).parentElement.textContent.trim().replace(/:$/, '')+'.');
+   if(vacio)return advertirFaltantes($(vacio),'Falta completar '+$(vacio).parentElement.firstChild.textContent.trim().replace(/:$/, '')+'.');
    const invalido=$('proveedor-form').querySelector('input:invalid');
    if(invalido)return advertirFaltantes(invalido,invalido.id==='ruc'?'El RUC debe tener 11 dígitos.':'Revise el plazo.');
    const p={...(modoProv==='editar'?cuadro.proveedores[ip]:{}),...Object.fromEntries(claves.map(k=>[k,$(k).value.trim()]))};p.razon=p.razon.toUpperCase();
    if(!/^\d{11}$/.test(p.ruc)||!p.razon){msg('Ingrese un RUC de 11 dígitos y la razón social.');$('ruc').focus();return;}
-   if(cuadro.proveedores.some((x,i)=>x.ruc===p.ruc&&(modoProv==='nuevo'||i!==ip))){msg('El RUC ya está en el cuadro.');return;}
    p.precios=borrador.map(v=>v===''||v==='.'?null:v.replace(/^\./,'0.').replace(/\.$/,''));
    const nueva=modoProv==='nuevo';
    const pregunta=nueva?'¿Desea agregar la cotización de ':'¿Desea actualizar la cotización de ';
