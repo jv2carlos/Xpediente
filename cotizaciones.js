@@ -2,7 +2,7 @@
  const {$,hoy,normal,abrir}=DisenoDocumentos;
  let ctx,seleccionado=null,actual=null,modo='consulta',items=[],carga=0,ocupado=false,finAutomatico=true,campoContacto='',calculo=0,calculando=false;
  const contactos=['correos','telefonos','contacto'],cache=new Map();
- let turnoContactos=0;
+ let turnoContactos=0, cargaContactos;
  let filasDetalle=[],respaldoDetalle=[],versionDetalle='',detalleListo=false,detalleSucio=false,detalleBloqueado=false,tieneOfertas=false;
  const msg=t=>$('estado').textContent=t;
  const idDb=e=>Number(e.id.replace('db:',''));
@@ -124,7 +124,7 @@
    if(detalleSucio){msg('Guarde o cancele los cambios del detalle antes de cambiar de expediente.');return;}
    const seq=++carga;seleccionado=e||null;actual=null;filasDetalle=[];respaldoDetalle=[];detalleListo=false;detalleBloqueado=false;tieneOfertas=false;mostrar();botones();
    if(!e)return;
-   cargarContactos(e);
+   cargaContactos=cargarContactos(e);
    try{const q=await rpc('obtener_cotizacion',{expediente_id:idDb(e)});if(seq!==carga||modo!=='consulta')return;actual=q;mostrar(q);botones();if(q)await cargarDetalle(e,seq);}
    catch(err){if(seq===carga)msg(err.message);}
  }
@@ -235,10 +235,23 @@
    finally{ocupado=false;botones();dibujarItems();}
  };
 
- $('imprimir').onclick=()=>{
+ $('imprimir').onclick=async()=>{
    if(!actual||modo!=='consulta'||ocupado)return;
+   const registro=actual;
+   $('imprimir').disabled=true;
+   const listo=await cargaContactos;
+   if(!listo&&!cache.has(seleccionado.id)&&!await cargarContactos(seleccionado)){
+     botones();msg('No se pudieron cargar los contactos. Vuelva a pulsar Imprimir Ctz.');return;
+   }
+   botones();
+   if(actual!==registro||modo!=='consulta'||ocupado)return;
+   const directorio={};
+   for(const k of contactos){
+     const valores=Array.from($(k).options,op=>op.value.trim()).filter(Boolean);
+     directorio[k]=[...new Set(valores)];
+   }
    const detalle=(actual.items||[]).map(it=>({...it,item:claveItem(it.item)}));
-   mostrarImpresionCtz(seleccionado,{...actual,items:detalle},ctx.perfil);
+   mostrarImpresionCtz(seleccionado,{...actual,...directorio,items:detalle},ctx.perfil);
  };
  $('comparativo').onclick=()=>{if(actual)location.href='./cuadro-comparativo.html?exp='+encodeURIComponent(seleccionado.id);};
  const dlg=$('contacto-dialogo'), valor=$('contacto-valor'), aviso=$('ct-aviso');

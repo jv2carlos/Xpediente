@@ -28,17 +28,17 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  </tbody></table>
  <p>El calendario puede ser modificado de acuerdo a la complejidad de <u><b>${requisitos}</b></u> a petición de los proveedores o por oficio de parte de la entidad.</p>
  <p>La cotización debe ser presentada a los siguientes correos electrónicos:</p>
- <div class="correo-ctz">${h(ctz.correos)}</div>
+ <div class="correo-ctz">${ctz.correos.map(h).join('<br>')}</div>
  <p>La cotización debe estar firmada y foliada en cada una de las hojas que la conforman. El postor deberá presentar lo siguiente:</p>
  <ol>
  <li>Propuesta económica, incluye los tributos, seguros, transporte, inspecciones, pruebas y de ser el caso los costos laborales conforme a la legislación vigente, así como cualquier otro concepto que le sea aplicable y que pueda tener incidencia sobre el costo del servicio a contratar.</li>
  <li>Propuesta técnica, adjuntar ficha técnica en caso de bien indicando marca y procedencia según corresponda e indicar los datos más relevantes del bien o equipo ofertado.</li>
- <li>Adjuntar los Formatos A, B y C (según corresponda).</li>
  <li>La vigencia de la cotización debe ser de 15 días calendarios como mínimo.</li>
+ <li>Adjuntar los Formatos A, B y C (según corresponda).</li>
  <li>Incluir la cuenta de código interbancario (CCI).</li>
  <li>Copia DNI.</li><li>Copia Ficha RUC.</li><li>Copia RNP.</li>
  </ol>
- <div class="informes">Informes al N°: <b>${h(ctz.telefonos)}</b><p><b>Nombre:</b> ${h(ctz.contacto)}</p></div>
+ <div class="informes">Informes al N°: <b>${ctz.telefonos.map(h).join(' • ')}</b><p><b>Nombres:</b> ${ctz.contacto.map(h).join(' • ')}</p></div>
  <div class="lugar-ctz">${lugar}</div>
  </article>`;
  document.body.append(vista);
