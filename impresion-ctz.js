@@ -1,4 +1,4 @@
-function mostrarImpresionCtz(exp,ctz,perfil){
+function mostrarImpresionCtz(exp,ctz,perfil,procesos=false){
  const {escapar:h,hoy}=DisenoDocumentos;
  const fecha=iso=>{
    if(!iso)return '';
@@ -18,7 +18,7 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  vista.id='vista-ctz';
  vista.innerHTML=`<nav><button class="azul">Imprimir / Guardar PDF</button><button class="rojo">Volver a Cotizaciones</button></nav>
  <article class="mercado">
- <h2>INDAGACIÓN DE MERCADO<br>DE ${objeto}</h2>
+ <h2>${procesos?'INTERACCIÓN CON EL MERCADO PARA OBTENCIÓN DE LA CUANTÍA':'INDAGACIÓN DE MERCADO'}<br>DE ${objeto}</h2>
  <h3>SEGÚN EXPEDIENTE Nº ${h(exp.expediente)}</h3>
  <h4>DENOMINACIÓN: ${denom}</h4>
  <table><tbody>
@@ -34,7 +34,7 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  <li>Propuesta económica, incluye los tributos, seguros, transporte, inspecciones, pruebas y de ser el caso los costos laborales conforme a la legislación vigente, así como cualquier otro concepto que le sea aplicable y que pueda tener incidencia sobre el costo del servicio a contratar.</li>
  <li>Propuesta técnica, adjuntar ficha técnica en caso de bien indicando marca y procedencia según corresponda e indicar los datos más relevantes del bien o equipo ofertado.</li>
  <li>La vigencia de la cotización debe ser de 15 días calendarios como mínimo.</li>
- <li>Adjuntar los Formatos A, B y C (según corresponda).</li>
+ ${procesos?'<li>Adjuntar el Formato A.</li><li>Adjuntar la Solicitud de Información del Proveedor.</li>':'<li>Adjuntar los Formatos A, B y C (según corresponda).</li>'}
  <li>Incluir la cuenta de código interbancario (CCI).</li>
  <li>Copia DNI.</li><li>Copia Ficha RUC.</li><li>Copia RNP.</li>
  </ol>
@@ -43,7 +43,7 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  </article>`;
  document.body.append(vista);
  document.body.classList.add('viendo-ctz');
- const solicitud=`<div class="siga">Sistema Integrado de Gestión Administrativa<br>Módulo de Logística<br>Versión 26.01.00.01</div>
+ const solicitud=`<div class="siga"><span>Expediente Nº: ${h(exp.expediente)}</span>Sistema Integrado de Gestión Administrativa<br>Módulo de Logística<br>Versión 26.01.00.01</div>
  <h3>SOLICITUD DE COTIZACIÓN N° ${numero}</h3>
  UNIDAD EJECUTORA: <b>${entidad}</b>
  <div class="datos-ctz"><span>Razón Social:</span><span>Fecha:　　　　 /　　 /</span>
@@ -108,7 +108,9 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  <p style="margin-top:10mm">${lugar}.</p>
  <div class="firmantes">${firma}<b>HUELLA DIGITAL</b></div>
  </article>
- <article class="formato-b">
+ `);
+ if(procesos)vista.insertAdjacentHTML('beforeend',solicitudInformacionCtz(denom));
+ else vista.insertAdjacentHTML('beforeend',`<article class="formato-b">
  <h3>FORMATO B</h3><h3>CARTA DE AUTORIZACIÓN PARA EL PAGO CON ABONO EN CUENTA INTERBANCARIA</h3>
  ${saludo}
  <p><b>Asunto: Autorización para el pago con abono en cuenta</b></p>
@@ -155,4 +157,39 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  vista.onkeydown=e=>{if(e.key==='Escape')volver.click();};
  window.scrollTo(0,0);
  imprimir.focus();
+}
+
+function solicitudInformacionCtz(denominacionHtml){
+ const titulo=texto=>`<tr><th colspan="12">${texto}</th></tr>`;
+ const campo=(nombre,valor='')=>`<tr><td colspan="4">${nombre}</td><td colspan="8">${valor}</td></tr>`;
+ const pregunta=texto=>`<tr><td colspan="6">${texto}</td><td colspan="2">SÍ</td><td>(　)</td><td colspan="2">NO</td><td>(　)</td></tr>`;
+ const lineas=(texto,n)=>`<tr><td colspan="12" class="lineas">${texto}${'<div></div>'.repeat(n)}</td></tr>`;
+ return `<article class="info-ctz"><table><tbody>
+ ${titulo('<strong>SOLICITUD DE INFORMACIÓN</strong><br>PARA LA INTERACCIÓN CON EL MERCADO<br>PARA PROCEDIMIENTO DE SELECCIÓN')}
+ <tr><th colspan="12" class="rotulo">DENOMINACIÓN DE LA CONTRATACIÓN:</th></tr>
+ <tr><td colspan="12" class="denom-info">${denominacionHtml}</td></tr>
+ <tr><td colspan="12" class="asunto"><b>ASUNTO:</b><br>Es grato dirigirme a usted, para hacer de su conocimiento que, en atención a la solicitud de interacción con el mercado, luego de haber examinado los documentos proporcionados por la DEC, y conocer todas las condiciones solicitadas, con respecto al objeto de la contratación el (la) suscrito (a) presenta su oferta conforme al siguiente detalle:</td></tr>
+ ${titulo('DATOS DEL PROVEEDOR:')}
+ ${['Nombre, Denominación o Razón Social','RUC:','Representante Legal:','Domicilio Legal:','Teléfono / Celular:','E-mail:','Persona de Contacto:','Celular:'].map(x=>campo(x)).join('')}
+ ${titulo('PARA MARCAR CON ASPA (X)')}
+ ${pregunta('Cuenta con inscripción vigente en el Registro Nacional de Proveedores')}
+ ${pregunta('La actividad económica a la que se dedica es de acuerdo a la Ficha RUC')}
+ ${pregunta('Tiene impedimentos para postular y contratar con el Estado, conforme al artículo 29° y 30° de la Ley 32069.')}
+ ${pregunta('MYPE')}
+ ${titulo('SOBRE EL REQUERIMIENTO (E.T.) O (T.D.R.)')}
+ ${pregunta('Cumple con las características técnicas del bien y/o servicio:')}
+ ${lineas('Sugerencias a las características técnicas del bien y/o servicio:',3)}
+ ${titulo('REQUISITOS DE CALIFICACIÓN')}
+ ${pregunta('Cuenta con experiencia del postor en la especialidad por el monto facturado acumulado según EE.TT. y/o TDR')}
+ ${pregunta('CAPACIDAD LEGAL - de corresponder')}
+ ${lineas('Sugerencias del proveedor:',2)}
+ ${titulo('CONDICIONES DE LA CONTRATACIÓN')}
+ ${campo('Plazo de la Garantía Comercial','…………… Meses')}
+ ${campo('Plazo de Validez de la Oferta','…………… Días calendarios')}
+ ${campo('Compromiso de la Gestión del Riesgo','Respecto a los posibles riesgos identificados, me comprometo a coadyuvar con la mitigación y/o prevenir negativos que puedan afectar el cumplimiento de la finalidad pública.')}
+ ${campo('Solución de Controversias','Manifiesto mi conformidad para la solución de controversias se pueda recurrir al mecanismo de Conciliación, de conformidad al numeral 81.3 del art. 81º LGCP, en un Centro de Conciliación de la jurisdicción de la Región Cusco.')}
+ ${titulo('ANOTACIÓN ADICIONAL DEL PROVEEDOR')}
+ ${lineas('',2)}
+ <tr><td colspan="12" class="sello"><b>FIRMA Y SELLO DEL PROVEEDOR</b></td></tr>
+ </tbody></table></article>`;
 }

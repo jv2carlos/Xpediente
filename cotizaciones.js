@@ -122,6 +122,7 @@
  async function seleccionar(e){
    if(modo!=='consulta'||ocupado){if(modo!=='consulta')msg('Guarde o cancele los cambios antes de cambiar de expediente.');return;}
    if(detalleSucio){msg('Guarde o cancele los cambios del detalle antes de cambiar de expediente.');return;}
+   $('para-procesos').checked=false;
    const seq=++carga;seleccionado=e||null;actual=null;filasDetalle=[];respaldoDetalle=[];detalleListo=false;detalleBloqueado=false;tieneOfertas=false;mostrar();botones();
    if(!e)return;
    cargaContactos=cargarContactos(e);
@@ -251,7 +252,7 @@
      directorio[k]=[...new Set(valores)];
    }
    const detalle=(actual.items||[]).map(it=>({...it,item:claveItem(it.item)}));
-   mostrarImpresionCtz(seleccionado,{...actual,...directorio,items:detalle},ctx.perfil);
+   mostrarImpresionCtz(seleccionado,{...actual,...directorio,items:detalle},ctx.perfil,$('para-procesos').checked);
  };
  $('comparativo').onclick=()=>{if(actual)location.href='./cuadro-comparativo.html?exp='+encodeURIComponent(seleccionado.id);};
  const dlg=$('contacto-dialogo'), valor=$('contacto-valor'), aviso=$('ct-aviso');

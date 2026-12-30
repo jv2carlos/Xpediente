@@ -66,3 +66,23 @@
  #vista-ctz article+article{break-before:page}
  #vista-ctz tr,.firma-ctz,.firmantes,.condiciones-ctz{break-inside:avoid}
 }
+
+.ctz-panel .botones .opcion-procesos{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;cursor:pointer;font:bold 12px Arial}
+#para-procesos{width:15px;height:15px;min-height:0;margin:0;cursor:pointer}
+#vista-ctz .siga span{float:right;font-size:8pt}
+#vista-ctz .info-ctz{padding:5mm 14mm 4mm}
+#vista-ctz .info-ctz table{border:2px solid;font:8pt/1.12 Arial}
+#vista-ctz .info-ctz :is(th,td){padding:0.55mm;height:6.6mm}
+#vista-ctz .info-ctz th{background:#00b0e9;font-size:10pt;text-align:center;height:6mm}
+#vista-ctz .info-ctz strong{font-size:12pt}
+#vista-ctz .info-ctz .rotulo{background:#69c7e6;text-align:left;height:5mm}
+#vista-ctz .info-ctz .denom-info{height:14mm;vertical-align:top;font-size:9pt}
+#vista-ctz .info-ctz :is(.asunto,td[colspan="8"]){font-size:7.5pt;text-align:justify}
+#vista-ctz .info-ctz .asunto{height:14mm}
+#vista-ctz .info-ctz :is(td[colspan="4"],td[colspan="6"],td[colspan="2"]){background:#91e1fa}
+#vista-ctz .info-ctz :is(td[colspan="2"],td:not([colspan])){text-align:center}
+#vista-ctz .info-ctz .lineas{font-size:7pt}
+#vista-ctz .lineas div{height:4.6mm;border-bottom:1px dotted}
+#vista-ctz .lineas div:first-child{height:3.5mm}
+#vista-ctz .info-ctz .sello{height:23mm;text-align:center;vertical-align:bottom;padding-bottom:3mm}
+#vista-ctz .sello b{display:inline-block;border-top:1px solid;width:65mm;padding-top:1mm}
