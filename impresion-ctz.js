@@ -19,7 +19,7 @@ function mostrarImpresionCtz(exp,ctz,perfil){
  vista.innerHTML=`<nav><button class="azul">Imprimir / Guardar PDF</button><button class="rojo">Volver a Cotizaciones</button></nav>
  <article class="mercado">
  <h2>INDAGACIÓN DE MERCADO<br>DE ${objeto}</h2>
- <h3>SEGÚN COTIZACIÓN N° ${numero}</h3>
+ <h3>SEGÚN EXPEDIENTE Nº ${h(exp.expediente)}</h3>
  <h4>DENOMINACIÓN: ${denom}</h4>
  <table><tbody>
  <tr><th>Fecha de Publicación:</th><td>${fecha(ctz.publicacion)}</td></tr>
