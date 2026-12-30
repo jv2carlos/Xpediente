@@ -56,7 +56,7 @@ function BuildRestore($source,$output){
    $writer.WriteLine("IF (SELECT count(*) FROM pg_tables WHERE schemaname IN ('public','xped_acceso','xped_adjudicacion')) <> 34 OR (SELECT count(*) FROM pg_proc WHERE pronamespace='xped_adjudicacion'::regnamespace)<4 THEN RAISE EXCEPTION 'Estructura incompatible';END IF;")
    for($i=0;$i -lt $tables.Count;$i++){
      $t=$tables[$i]
-     if($i -lt 9){
+     if($i -lt 9 -or $t -eq 'public."CalendarioNoHabil"'){
        $filter=if($i -eq 5){"to_jsonb(a)-'nroproceso'"}else{'to_jsonb(a)'}
        $writer.WriteLine("IF EXISTS(SELECT $filter FROM $t a EXCEPT SELECT $filter FROM pg_temp.xr$i a) THEN RAISE EXCEPTION 'Catalogo distinto en $t'; END IF;")
      } else {
@@ -69,7 +69,7 @@ function BuildRestore($source,$output){
    $writer.WriteLine('CREATE TEMP TABLE xr_bp AS SELECT "Id","BuenaProId" FROM xr21 WHERE "BuenaProId" IS NOT NULL;UPDATE xr21 SET "BuenaProId"=NULL;')
    for($i=0;$i -lt $tables.Count-1;$i++){
      $t=$tables[$i]
-     $conflict=if($i -lt 9){' ON CONFLICT DO NOTHING'}else{''}
+     $conflict=if($i -lt 9 -or $t -eq 'public."CalendarioNoHabil"'){' ON CONFLICT DO NOTHING'}else{''}
      $writer.WriteLine("INSERT INTO $t ($($seen[$t])) OVERRIDING SYSTEM VALUE SELECT $($seen[$t]) FROM pg_temp.xr$i$conflict;")
    }
    $writer.WriteLine('UPDATE public.tipo_procedimientos t SET nroproceso=b.nroproceso FROM xr5 b WHERE t.id=b.id;')

@@ -32,6 +32,8 @@
       if (error.code === '42501' || error.code === 'PGRST303') {
         salir();
         mensaje('Acceso denegado o vencido. Ingrese la contraseña del propietario.');
+      } else if (error.message === 'REVISAR_TABLAS_LIMPIEZA') {
+        mensaje('La estructura de la base cambió. Revise las tablas antes de limpiar.');
       } else if (error.message === 'DATOS_CAMBIARON') {
         copia = null;
         mensaje('Los datos cambiaron. Descargue un respaldo actualizado antes de continuar.');
@@ -57,7 +59,7 @@
   }
   function cifras(info) {
     const t = info.tablas;
-    $('ht-cifras').textContent = t['public.entidad']+' entidades · '+t['public.usuarios']+' usuarios · '+t['public.datos']+' expedientes · '+info.contadores+' contadores por reiniciar';
+    $('ht-cifras').textContent = t['public.entidad']+' entidades · '+t['public.usuarios']+' usuarios · '+t['public.datos']+' expedientes · '+info.contadores+' contadores de procesos por reiniciar';
   }
   $('abrir-herramientas').onclick = () => {
     mensaje('');
@@ -191,19 +193,23 @@
     });
   }
   async function confirmarLimpieza() {
-    const info = await consultar('resumen');
+    const info = await consultar('previsualizar_limpieza');
     cifras(info);
     const t = info.tablas;
     const palabra = 'LIMPIAR';
     const detalle =
-      '¿Desea limpiar TODAS las entidades? Se borrarán '+t['public.datos']+' expedientes, '+t['public.usuarios']+' usuarios, sus claves y vínculos, '+(t['public.entidad']-info.conservar)+' entidades sin tipos y todos los registros de certificación, evaluadores, adjudicaciones, segmentaciones PAC, dependencias y nomenclaturas.\n\nSe conservarán '+info.conservar+' entidades vinculadas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ y objeto_conv. Los contadores quedarán en cero. No se puede deshacer.';
+      'Se eliminarán los datos de TODAS las entidades. Esta acción es irreversible. Guarde un respaldo completo antes de continuar.\n\n'+
+      'Se borrarán '+t['public.datos']+' procedimientos, '+t['public."Expedientes"']+' expedientes de contratación, sus cotizaciones, contactos, ofertas, cuadros comparativos y buenas pro.\n\n'+
+      'También se eliminarán certificaciones, evaluadores, adjudicaciones, segmentaciones PAC, dependencias, nomenclaturas, días no hábiles particulares, '+t['public.usuarios']+' usuarios de Xpediente con sus claves, sesiones y vínculos, y '+(t['public.entidad']-info.conservar)+' entidades sin tipos.\n\n'+
+      'Los contadores de procesos, cotizaciones (CTZ) y cuadros comparativos (CC) volverán a cero.\n\n'+
+      'Se conservarán tipo_procedimientos, ModalidadPago, Segmentacion, f_financ, objeto_conv, '+info.conservar+' entidades vinculadas, el calendario general y el acceso del propietario de Supabase.';
     const acepta = await preguntar(palabra,'Advertencia de eliminación permanente',detalle);
     if (!acepta || !cliente) { mensaje('Operación cancelada.'); return; }
     mensaje('Procesando…');
-    const res = await consultar('limpiar',info.revision,palabra);
+    await consultar('limpiar',info.revision,palabra);
     copia = null;
     sessionStorage.removeItem('xped-perfil');
-    const resultado = 'Limpieza completada. Contadores reiniciados: '+res.modificados+'.';
+    const resultado = 'Limpieza completada. Contadores de procesos, CTZ y CC en cero.';
     mensaje(resultado);
     try { cifras(await consultar('resumen')); } catch { mensaje(resultado+' Vuelva a abrir Herramientas para actualizar las cifras.'); }
   }
