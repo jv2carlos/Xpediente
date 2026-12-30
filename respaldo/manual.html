@@ -5,7 +5,7 @@
 <aside><b>Antes de comenzar</b> · Extrae todo el ZIP en una carpeta privada. Contiene datos personales y de autenticación. El ZIP no está cifrado. No lo subas a GitHub, a una IA ni a una carpeta pública. Para trabajar con otro desarrollador comparte únicamente una copia revisada del código y datos ficticios. Nunca publiques la carpeta BD ni la raíz del paquete.</aside>
 <h2>1. Identificar y comprobar la copia</h2>
 <ul><li><b>WEB/</b> contiene los {{ARCHIVOS}} archivos de la rama revision-web, versión <code>{{VERSION}}</code>, sin historial Git. Incluye las funciones Edge y las migraciones locales.</li>
-<li><b>BD/Xpediente.dump</b> es la copia lógica nueva de la base postgres creada con pg_dump -Fc por el asistente local de Xpediente. Incluye datos, estructura, funciones, políticas, secuencias y los esquemas exportables de la base, incluidos auth y supabase_migrations. No es el ZIP que importa Herramientas. Usa pg_restore.</li>
+<li><b>BD/Xpediente.dump</b> es la copia lógica nueva de la base postgres creada con pg_dump -Fc por el asistente local de Xpediente. Incluye datos, estructura, funciones, políticas, secuencias y los esquemas exportables de la base, incluidos auth y supabase_migrations. Mantén el ZIP intacto para usar Restaurar DB.</li>
 <li><b>BD/validar.sql</b> comprueba la estructura y los recuentos. <b>BD/inventario.txt</b> lista los objetos del respaldo. La carpeta de migraciones del código no sustituye al dump. No vuelvas a ejecutar la limpieza ni todas las migraciones sobre la base restaurada.</li></ul>
 <p>Abre PowerShell en la carpeta extraída. Con PostgreSQL 17 instalado, estos comandos comprueban los archivos y leen el respaldo sin conectarse a ninguna base. Si aparece un error, detente.</p>
 <pre>$ErrorActionPreference = 'Stop'
@@ -15,6 +15,9 @@ Get-Content .\SHA256SUMS.txt -Encoding UTF8 | ForEach-Object {
 }
 pg_restore --list .\BD\Xpediente.dump | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Archivo no válido' }</pre>
+<h2>Recuperar datos con Herramientas</h2>
+<p>Para recuperar los registros en la instalación original de Xpediente, utiliza Herramientas → Restaurar DB. Selecciona el ZIP de confianza sin extraer, escribe RESTAURAR y confirma con Sí. En Windows abre Restaurar-Xpediente.cmd, selecciona exactamente el mismo ZIP y verifica el proyecto de destino antes de volver a escribir RESTAURAR. Ingresa la contraseña de PostgreSQL solo en la consola local. Espera la confirmación y vuelve a iniciar sesión.</p>
+<p>El asistente requiere PostgreSQL 17 o posterior, las 34 tablas compatibles, los catálogos coincidentes y los datos operativos vacíos. Restaura la información de Xpediente, incluidas las claves de perfiles, y los contadores. Omite sesiones y mantiene la estructura, funciones y cuentas Auth existentes. Si detecta datos operativos, no los borra. No limpies producción para hacer una prueba. Para migrar el esquema, las cuentas Auth o la web a un proyecto independiente, sigue los pasos siguientes y actualiza también las referencias de proyecto y servidor de los asistentes en WEB/respaldo.</p>
 <h2>2. Elegir el destino</h2>
 <p>Para continuar con la misma base, basta con la web. No restaures el dump. La web apunta al proyecto original y los cambios que guardes afectarán a producción. Para una copia independiente, crea un proyecto de pruebas vacío y mantén la web desconectada hasta completar el paso 4.</p>
 <p>El dump de una base no incluye contraseñas de conexión, roles globales del clúster, claves API, secretos de funciones, archivos físicos de Storage ni configuración del panel. Comprueba los archivos de Storage por separado. Las cuentas de Auth y las credenciales internas del aplicativo requieren protección. No copies sesiones activas a un entorno de pruebas accesible.</p>
@@ -25,7 +28,7 @@ $env:PGUSER='postgres'
 $env:PGPORT='5432'
 createdb -T template0 -E UTF8 xpediente_prueba
 psql -X -v ON_ERROR_STOP=1 -d xpediente_prueba -f .\BD\preparar_local.sql
-pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -n auth -n public -n xped_acceso -n supabase_migrations -d xpediente_prueba .\BD\Xpediente.dump
+pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -n auth -n public -n xped_acceso -n xped_adjudicacion -n supabase_migrations -d xpediente_prueba .\BD\Xpediente.dump
 psql -X -v ON_ERROR_STOP=1 -d xpediente_prueba -f .\BD\validar.sql</pre>
 <p>Cierra esta consola al terminar. Elimina la instancia temporal cuando ya no sea necesaria. No utilices preparar_local.sql en un proyecto administrado por Supabase.</p>
 <h2>4. Migrar a otro proyecto Supabase</h2>
@@ -35,9 +38,9 @@ psql -X -v ON_ERROR_STOP=1 -d xpediente_prueba -f .\BD\validar.sql</pre>
 <li>Si el origen sigue disponible, usa la <a href="https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore">guía de migración de Supabase</a> para exportar roles, esquema y datos compatibles con el servicio. Comprueba si existen cambios posteriores a esta copia. No mezcles instantáneas.</li>
 <li>Si solo dispones del ZIP o necesitas el estado exacto de este respaldo, comienza por el ensayo local. Para revisar el esquema original y sus permisos, genera un SQL de inspección con el comando siguiente. No ejecutes el archivo sin revisar. El inventario permite elegir entradas específicas mediante pg_restore -L.</li>
 </ol>
-<pre>pg_restore --schema-only -n public -n xped_acceso -f esquema-revision.sql .\BD\Xpediente.dump</pre>
+<pre>pg_restore --schema-only -n public -n xped_acceso -n xped_adjudicacion -f esquema-revision.sql .\BD\Xpediente.dump</pre>
 <ol start="4">
-<li>Conéctate al destino desde Connect → Session pooler usando el host, puerto y usuario del proyecto nuevo, TLS y contraseña solicitada en local. Confirma el identificador del proyecto antes de escribir. Crea el esquema privado xped_acceso sin exponerlo en la API. Revisa propietarios de funciones SECURITY DEFINER, permisos de anon y authenticated, extensiones y dependencias. Aplica en orden pre-data, datos y post-data de public y xped_acceso. Conserva la configuración de seguridad y los valores de secuencias del dump. No copies los permisos simplificados de la prueba local.</li>
+<li>Conéctate al destino desde Connect → Session pooler usando el host, puerto y usuario del proyecto nuevo, TLS y contraseña solicitada en local. Confirma el identificador del proyecto antes de escribir. Crea los esquemas privados xped_acceso y xped_adjudicacion sin exponerlos en la API. Revisa propietarios de funciones SECURITY DEFINER, permisos de anon y authenticated, extensiones y dependencias. Aplica en orden pre-data, datos y post-data de public, xped_acceso y xped_adjudicacion. Conserva la configuración de seguridad y los valores de secuencias del dump. No copies los permisos simplificados de la prueba local.</li>
 <li>Antes de validar las claves foráneas, migra la cuenta de Auth y las identidades mediante el procedimiento compatible del destino. Mantén los UUID a los que apunta usuarios.cuenta_auth_id o reasigna los enlaces de forma controlada. No sobrescribas la estructura de auth, storage, vault o realtime. Revisa el historial supabase_migrations antes de reconciliarlo con la CLI. Compara el historial de la base con los archivos de migración del repositorio. Evita reproducir cargas iniciales y migraciones ya aplicadas.</li>
 <li>Revisa los atributos administrativos de Auth, la cuenta propietaria y los permisos por entidad. Invalida las sesiones heredadas en el destino. Configura URL del sitio, redirecciones de recuperación, correo, proveedores de acceso y secretos del nuevo proyecto. Si usas Storage, copia los archivos aparte.</li>
 <li>Desde WEB, despliega las funciones al proyecto nuevo con la CLI de Supabase. Revisa supabase/config.toml y conserva los controles internos de autorización. Verifica las variables de servidor SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY. Nunca pongas la clave de servicio en archivos públicos.</li>

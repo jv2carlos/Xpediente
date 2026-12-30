@@ -232,6 +232,33 @@
     }
     return {datos,resumen};
   }
+  async function prepararCompleto(archivo,zip) {
+    const dumps = Object.keys(zip.files).filter(n=>/^BD\/Xpediente(?:-93)?\.dump$/.test(n));
+    if(dumps.length!==1 || !zip.file('WEB/index.html') || !zip.file('LEEME-Migracion.html')) throw Error();
+    const manifest=zip.file('SHA256SUMS.txt');
+    const dump=zip.file(dumps[0]);
+    if(!manifest || manifest._data.uncompressedSize>4*1024*1024 || dump._data.uncompressedSize>512*1024*1024) throw Error();
+    const filas=(await manifest.async('string')).split(/\r?\n/).filter(x=>x.slice(66)===dumps[0]);
+    const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    const bytes=await dump.async('uint8array');
+    if(filas.length!==1 || String.fromCharCode(...bytes.slice(0,5))!=='PGDMP' ||
+       await digest(bytes)!==filas[0].slice(0,64).toLowerCase()) throw Error();
+    const hash=await digest(await archivo.arrayBuffer());
+    const acepta=await preguntar('RESTAURAR','Advertencia de restauración completa',
+      archivo.name+'\n\nSe recuperarán los datos de todas las entidades, usuarios, claves, expedientes, cotizaciones y contadores en la base de Xpediente. El destino debe estar vacío o recién limpiado y tener la misma estructura. Se conservarán las cuentas de Supabase Auth. No se reactivarán sesiones.\n\nUtilice únicamente copias propias de confianza. ¿Desea descargar el asistente de restauración para Windows?');
+    if(!acepta || !cliente){ mensaje('Restauración cancelada.');return; }
+    const respuesta=await fetch('./respaldo/Restaurar-Xpediente.cmd',{cache:'no-store'});
+    if(!respuesta.ok) throw Error();
+    const plantilla=await respuesta.text();
+    if(!plantilla.startsWith('@echo off') || !plantilla.includes('__ZIP_SHA256__')) throw Error();
+    const url=URL.createObjectURL(new Blob([plantilla.replace('__ZIP_SHA256__',hash).replace(/\r?\n/g,'\r\n')],{type:'application/octet-stream'}));
+    const enlace=document.createElement('a');
+    enlace.href=url;
+    enlace.download='Restaurar-Xpediente.cmd';
+    enlace.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    mensaje('Abra Restaurar-Xpediente.cmd en Descargas y elija el mismo ZIP. Confirme el destino en la ventana local. La descarga no modifica la base.');
+  }
   $('ht-restaurar').onclick = () => {
     $('ht-respaldo').value = '';
     $('ht-respaldo').click();
@@ -243,6 +270,14 @@
     mensaje('Comprobando el ZIP y la base de destino…');
     const info = await consultar('resumen');
     cifras(info);
+    try {
+      const zip=await JSZip.loadAsync(archivo);
+      if(zip.file('SHA256SUMS.txt') || Object.keys(zip.files).some(n=>n.endsWith('.dump'))){
+        mensaje('Verificando el respaldo completo en este equipo…');
+        await prepararCompleto(archivo,zip);
+        return;
+      }
+    } catch {mensaje('No se pudo validar el ZIP o descargar el asistente. Compruebe el archivo y la conexión. La base sigue intacta.');return;}
     let respaldo;
     try { respaldo = await leerRespaldo(archivo,Object.keys(info.tablas)); }
     catch { mensaje('Seleccione un ZIP válido de Xpediente, completo y de hasta 64 MB de datos.'); return; }

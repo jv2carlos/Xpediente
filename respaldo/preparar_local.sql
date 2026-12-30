@@ -11,3 +11,4 @@ CREATE SCHEMA extensions;
 CREATE EXTENSION pgcrypto WITH SCHEMA extensions;
 CREATE SCHEMA auth;
 CREATE SCHEMA supabase_migrations;
+CREATE SCHEMA xped_adjudicacion;
