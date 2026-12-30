@@ -20,3 +20,7 @@
 .ht-acciones {display:flex;flex-direction:column;gap:10px;align-items:stretch}
 #ht-descarga {grid-column:1 / -1;color:#126793;font-weight:bold;margin-top:2px}
 #ht-descarga[hidden] {display:none}
+#herramientas #ht-backup{background:#08634f;font-weight:700}
+#ht-panel summary{cursor:pointer;color:#15587e;font-weight:bold;padding:8px 0 14px}
+#herramientas .ht-completo{border-bottom:1px solid #b5cdda;margin-bottom:6px}
+#ht-estado{overflow-wrap:anywhere}

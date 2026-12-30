@@ -112,6 +112,24 @@
     return Array.from(new Uint8Array(bytes)).join('-');
   }
   $('ht-backup').onclick = () => ejecutar(async () => {
+    if (!cliente) return;
+    cifras(await consultar('resumen'));
+    mensaje('Descargando el asistente para Windows…');
+    try {
+      const respuesta = await fetch('./respaldo/Backup-Xpediente.cmd', {cache:'no-store'});
+      if (!respuesta.ok) throw Error();
+      const contenido = await respuesta.text();
+      if (!contenido.startsWith('@echo off') || !contenido.includes('pg_dump.exe')) throw Error();
+      const url = URL.createObjectURL(new Blob([contenido.replace(/\r?\n/g,'\r\n')],{type:'application/octet-stream'}));
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = 'Backup-Xpediente.cmd';
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(url),60000);
+      mensaje('Abra Backup-Xpediente.cmd desde Descargas. Espere «Respaldo listo y verificado» en la ventana local. El ZIP se guarda en esa misma carpeta.');
+    } catch { mensaje('No se pudo descargar el asistente. Revise la conexión y vuelva a intentarlo.'); }
+  });
+  $('ht-parcial').onclick = () => ejecutar(async () => {
     mensaje('Preparando respaldo…');
     let etapa = 'consultar la base';
     try {
