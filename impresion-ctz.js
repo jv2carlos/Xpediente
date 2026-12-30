@@ -18,7 +18,7 @@ function mostrarImpresionCtz(exp,ctz,perfil,procesos=false){
  vista.id='vista-ctz';
  vista.innerHTML=`<nav><button class="azul">Imprimir / Guardar PDF</button><button class="rojo">Volver a Cotizaciones</button></nav>
  <article class="mercado">
- <h2>${procesos?'INTERACCIÓN CON EL MERCADO PARA OBTENCIÓN DE LA CUANTÍA':'INDAGACIÓN DE MERCADO'}<br>DE ${objeto}</h2>
+ <h2>${procesos?'INTERACCIÓN CON EL MERCADO PARA OBTENCIÓN DE LA CUANTÍA':'INTERACCIÓN CON EL MERCADO'}<br>DE ${objeto}</h2>
  <h3>SEGÚN EXPEDIENTE Nº ${h(exp.expediente)}</h3>
  <h4>DENOMINACIÓN: ${denom}</h4>
  <table><tbody>
