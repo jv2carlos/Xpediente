@@ -3,7 +3,7 @@ const db = conectarSupabase();
 const token = sessionStorage.getItem('xped-perfil');
 const form = $('ficha');
 const inputs = Array.from(form.querySelectorAll('input,textarea,select'));
-const columnas = ['tipo_procedimiento_abr','nro_procedimiento','convocatoria','denominacion','cuantia','objeto_contractual','nro_rq','meta'];
+const columnas = ['tipo_procedimiento_abr','nro_procedimiento','convocatoria','denominacion','cuantia','objeto_contractual','nro_rq','meta','etapa_seleccion'];
 let panel, actual, modo='consulta', solicitud, ocupado=false;
 const moneda=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const importe=form.elements.cuantia;
@@ -106,6 +106,7 @@ function listar(preferido) {
     for (const campo of columnas) {
       const celda = tr.insertCell();
       const valor = r[campo];
+      if (campo === 'denominacion' || campo === 'etapa_seleccion') celda.title = String(valor ?? '');
       if (campo === 'tipo_procedimiento_abr' || campo === 'cuantia') {
         const texto = document.createElement('span');
         texto.className = 'valor-destacado';

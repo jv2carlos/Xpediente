@@ -38,28 +38,15 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .botones button { min-width: 0; }
 
 .layout > section { min-width: 0; }
-.tabla table { table-layout: auto; }
-.tabla th, .tabla td {
-  width: 1%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.tabla .procedimientos-grid { table-layout: fixed; width:100%; }
+.tabla .procedimientos-grid th, .tabla .procedimientos-grid td {
+  width:auto; min-width:0; max-width:none; overflow:hidden; text-overflow:ellipsis;
 }
-.tabla :is(th, td):nth-child(4) { width: 100%; max-width: 0; }
-.tabla :is(th, td):nth-child(5) { text-align: center; font-variant-numeric: tabular-nums; }
-.tabla td:nth-child(6) { max-width: clamp(10ch, 14vw, 23ch); }
-@media (max-width: 1000px) {
-  .tabla table { table-layout: fixed; }
-  .tabla th { white-space: normal; overflow-wrap: anywhere; }
-  .tabla th:nth-child(1) { width: 8%; }
-  .tabla th:nth-child(2) { width: 7%; }
-  .tabla th:nth-child(3) { width: 12%; }
-  .tabla th:nth-child(4) { width: 30%; max-width: none; }
-  .tabla th:nth-child(5) { width: 14%; }
-  .tabla th:nth-child(6) { width: 13%; }
-  .tabla th:nth-child(7) { width: 10%; }
-  .tabla th:nth-child(8) { width: 6%; }
-}
+.tabla .procedimientos-grid th { white-space:normal; overflow-wrap:anywhere; }
+.tabla .procedimientos-grid td:nth-child(4) { white-space:nowrap; }
+.tabla .procedimientos-grid :is(th,td):nth-child(5) { text-align:center; font-variant-numeric:tabular-nums; }
+.tabla .procedimientos-grid td:last-child { white-space:normal; overflow-wrap:anywhere; }
+
 .tabla { scroll-padding-top: 3em; }
 .pie .derivacion-registro { display:grid;gap:4px;flex:0 1 16ch;min-width:12ch; }
 .pie .derivacion-registro label { min-width:0; }
@@ -90,7 +77,7 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 }
 
 @media (max-width: 1000px) {
-  .tabla td:first-child, .tabla td:nth-child(5) {
+  .tabla .procedimientos-grid td:first-child, .tabla .procedimientos-grid td:nth-child(5) {
     white-space: normal;
     overflow-wrap: anywhere;
   }
