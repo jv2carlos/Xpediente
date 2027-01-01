@@ -198,18 +198,17 @@
     const t = info.tablas;
     const palabra = 'LIMPIAR';
     const detalle =
-      'Se eliminarán los datos de TODAS las entidades. Esta acción es irreversible. Guarde un respaldo completo antes de continuar.\n\n'+
+      'Se eliminarán TODAS las entidades, incluida UNSAAC, y sus catálogos propios. Esta acción es irreversible. Guarde un respaldo completo antes de continuar.\n\n'+
       'Se borrarán '+t['public.datos']+' procedimientos, '+t['public."Expedientes"']+' expedientes de contratación, sus cotizaciones, contactos, ofertas, cuadros comparativos y buenas pro.\n\n'+
-      'También se eliminarán certificaciones, evaluadores, adjudicaciones, segmentaciones PAC, dependencias, nomenclaturas, días no hábiles particulares, '+t['public.usuarios']+' usuarios de Xpediente con sus claves, sesiones y vínculos, y '+(t['public.entidad']-info.conservar)+' entidades sin tipos.\n\n'+
-      'Los contadores de procesos, documentos, cotizaciones (CTZ) y cuadros comparativos (CC) volverán a cero.\n\n'+
-      'Se conservarán los tipos de documento de las entidades retenidas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ, objeto_conv, '+info.conservar+' entidades vinculadas, el calendario general y el acceso del propietario de Supabase.';
+      'También se eliminarán certificaciones, evaluadores, adjudicaciones, segmentaciones PAC, dependencias, nomenclaturas, días no hábiles particulares, '+t['public.usuarios']+' usuarios de Xpediente con sus claves, sesiones y vínculos, y '+t['public.entidad']+' entidades.\n\n'+
+      'Se conservarán los catálogos generales, las plantillas de procesos y documentos, el calendario general y la cuenta del propietario en Supabase Auth. Las entidades nuevas recibirán sus catálogos con correlativos en cero.';
     const acepta = await preguntar(palabra,'Advertencia de eliminación permanente',detalle);
     if (!acepta || !cliente) { mensaje('Operación cancelada.'); return; }
     mensaje('Procesando…');
     await consultar('limpiar',info.revision,palabra);
     copia = null;
     sessionStorage.removeItem('xped-perfil');
-    const resultado = 'Limpieza completada. Contadores de procesos, documentos, CTZ y CC en cero.';
+    const resultado = 'Limpieza completada. Entidades y registros operativos eliminados. Plantillas base conservadas.';
     mensaje(resultado);
     try { cifras(await consultar('resumen')); } catch { mensaje(resultado+' Vuelva a abrir Herramientas para actualizar las cifras.'); }
   }
