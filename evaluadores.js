@@ -37,7 +37,7 @@
     $('ev-cerrar').disabled = ocupado;
     for (const [clave,form] of Object.entries(formularios)) {
       const activo = edicion === clave, existe = !!guardados[clave];
-      for (const campo of form.querySelectorAll('input')) campo.readOnly = campo.name === 'nomenclatura' || !activo || ocupado;
+      for (const campo of form.querySelectorAll('input')) campo.readOnly = campo.name === 'oficio' || campo.name === 'nomenclatura' || !activo || ocupado;
       for (const combo of form.querySelectorAll('select')) combo.disabled = !activo || ocupado;
       form.classList.toggle('ev-creando',activo && !existe);
       const permite = selector => form.querySelector(selector);
@@ -229,7 +229,7 @@
   $('ev-cerrar').onclick = cerrar;
   dialog.oncancel = e => { e.preventDefault(); cerrar(); };
   function iniciar(clave) {
-    edicion = clave; aviso.textContent = ''; controles(); formularios[clave].elements.oficio.focus();
+    edicion = clave; aviso.textContent = ''; controles(); formularios[clave].elements.nomenclatura.focus();
   }
   const comboComite = formularios.propuesta.elements.conformacion;
   let desplegarComite = false;
@@ -256,7 +256,8 @@
       e.preventDefault();
       if (ocupado || edicion !== clave || !form.reportValidity()) return;
       const ficha = Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim().toLocaleUpperCase("es-PE")]));
-      ficha.oficio = guardados[clave]?.ficha.oficio || '0';
+      // El número lo asigna Supabase al guardar y se conserva al actualizar.
+      delete ficha.oficio;
       if (clave === 'propuesta') {
         for (const combo of combos) {
           referencias.propuesta[combo.name] = combo.value;
@@ -278,7 +279,6 @@
         else delete referencias.propuesta.nomenclatura_conformacion;
       }
       ficha._catalogo = referencias[clave];
-      if (!/^[0-9]+$/.test(ficha.oficio)) { aviso.textContent = 'Ingrese el número de documento.'; form.elements.oficio.focus(); return; }
       ocupado = true; controles();
       try {
         const revision = guardados[clave]?.version ?? null;
@@ -463,7 +463,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   const nomenComite = (propuesta.nomenclatura ?? '').replace(/^\d{4}-/, '').trim().replace(/[\s-]+/g, '-');
   const fechaRecepcion = fechaCorta(expediente.fecha_recepcion);
   const codigoDocumento = conformacion ? 'Conform_Comite' : au ? 'Solic_AU' : 'Solic_Comite';
-  const rotulo = rotuloDocumento(numeros,codigoDocumento,conformacion ? 'RESOLUCION' : au ? 'CARTA' : 'MEMORANDUM');
+  const rotulo = rotuloDocumento(numeros,codigoDocumento,conformacion ? 'RESOLUCION' : au ? 'CARTA' : 'MEMORANDUM') + ' N°';
   const oficio = conformacion
     ? (nomenComite ? [numeroDocumento(numeros,codigoDocumento,String(expediente.nro_procedimiento).padStart(3,'0')), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
     : [numeroDocumento(numeros,codigoDocumento,propuesta.oficio), propuesta.nomenclatura].filter(Boolean).join('-');
