@@ -17,6 +17,8 @@
     if (!combo.value && historico) {
       combo.add(new Option(nomenclaturaFormulario(historico),''));
       combo.selectedIndex = combo.options.length-1;
+    } else if (campo === 'nomenclatura' && !combo.value && combo.options.length === 2) {
+      combo.selectedIndex = 1;
     } else if (campo === 'conformacion' && !combo.value && combo.options.length > 1) {
       combo.selectedIndex = 1;
     }
@@ -365,8 +367,15 @@
       const {data,error} = await db.rpc(rpc,parametros);
       if (error) throw error;
       if (tipo === 'nomenclatura') {
-        nomenclaturas[campoCatalogo === 'conformacion' ? campoCatalogo : claveCatalogo] = data.filas;
-        opcionesNomen(claveCatalogo,formularios[claveCatalogo].elements[campoCatalogo].value,null,campoCatalogo);
+        if (campoCatalogo === 'conformacion') {
+          nomenclaturas.conformacion = data.filas;
+          opcionesNomen(claveCatalogo,formularios[claveCatalogo].elements[campoCatalogo].value,null,campoCatalogo);
+        } else {
+          nomenclaturas.propuesta = nomenclaturas.comite = data.filas;
+          for (const clave of ['propuesta','comite']) {
+            opcionesNomen(clave,formularios[clave].elements.nomenclatura.value,null);
+          }
+        }
       }
       if (tipo === 'dependencia') {
         dependencias = data.filas;
@@ -470,7 +479,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   const nomenComite = (propuesta.nomenclatura ?? '').replace(/^\d{4}-/, '').trim().replace(/[\s-]+/g, '-');
   const fechaRecepcion = fechaCorta(expediente.fecha_recepcion);
   const codigoDocumento = conformacion ? 'Conform_Comite' : au ? 'Solic_AU' : 'Solic_Comite';
-  const rotulo = rotuloDocumento(numeros,codigoDocumento,conformacion ? 'RESOLUCION' : au ? 'CARTA' : 'MEMORANDUM') + ' N°';
+  const rotulo = rotuloDocumento(numeros,codigoDocumento,conformacion ? 'RESOLUCION' : au ? 'CARTA' : 'MEMORANDUM');
   const oficio = conformacion
     ? (nomenComite ? [numeroDocumento(numeros,codigoDocumento,String(expediente.nro_procedimiento).padStart(3,'0')), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
     : [numeroDocumento(numeros,codigoDocumento,propuesta.oficio), propuesta.nomenclatura].filter(Boolean).join('-');
@@ -542,6 +551,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     .miembro-dec {height:calc(2 * 1.2em + 6px);line-height:1.2}
     .au {font: bold 8pt Arial,sans-serif;border:1px solid black}
     .au header {background:#00afe3;font-size:11pt;padding:2mm 12mm}
+    .au header small {font-size:7pt}
     .au h2 {background:#93e5f7;font-size:11pt;padding:3mm}
     .au th {background:#93e5f7}
     .au td,.au th {padding:1.1mm .7mm}
