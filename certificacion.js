@@ -2,6 +2,19 @@
   const ventana = $('cert');
   const formulario = $('cert-form');
   const campos = formulario.elements;
+  function entradaMayuscula(evento) {
+    const campo = evento.target;
+    if (!campo.matches('input:not([type]),input[type="text"],textarea') || campo.readOnly) return;
+    const valor = campo.value, mayuscula = valor.toLocaleUpperCase('es-PE');
+    if (valor === mayuscula) return;
+    const inicio = campo.selectionStart, fin = campo.selectionEnd;
+    campo.value = mayuscula;
+    if (inicio !== null && fin !== null) {
+      campo.setSelectionRange(valor.slice(0,inicio).toLocaleUpperCase('es-PE').length,valor.slice(0,fin).toLocaleUpperCase('es-PE').length);
+    }
+  }
+  formulario.addEventListener('input',entradaMayuscula);
+  $('cert-alta').addEventListener('input',entradaMayuscula);
   const selector = $('cert-opciones');
   let registro, datos, editando, esperando;
 
@@ -90,7 +103,8 @@
   ventana.querySelectorAll('[data-cerrar]').forEach(boton => boton.onclick = cerrar);
   $('cert-nuevo').onclick = () => {
     llenar({informe:'', fecha:datos.fecha_previa ?? datos.hoy});
-    editando = true; controlesCert(); campos.informe.focus();
+    editando = true; controlesCert();
+    (oficial ? campos.informe : campos.nomenclatura).focus();
   };
   $('cert-editar').onclick = () => {
     if (editando && !datos.solicitud) {
