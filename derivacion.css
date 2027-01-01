@@ -82,3 +82,12 @@
 #der-previa header b{margin-right:auto}#der-volver{background:#a82931;color:white}
 #der-hoja{display:block;width:100%;height:80vh;border:0}
 #der-alerta{background:#e6f3f8;border:2px solid #193e5c}
+
+.der-titulo-postores { margin:0 0 8px; font:700 15px/1.2 Arial,sans-serif; color:#193e5c; }
+.der-datos { grid-template-columns:18% 21% 23%; }
+.der-acciones { align-content:start; justify-items:center; min-width:0; }
+.der-acciones #der-preparar { width:110px; min-width:0; margin:0; padding:5px; font:600 12px/1.2 Arial,sans-serif; background:#155e7b; color:white; }
+@media (max-width:580px) {
+  .der-datos { grid-template-columns:1fr 1fr; }
+  .der-acciones #der-preparar { width:84px; }
+}
