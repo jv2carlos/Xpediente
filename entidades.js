@@ -72,10 +72,12 @@ function datosFormulario() {
 }
 
 function errorOperacion(error) {
+  if (error.message === 'ENTIDAD_CON_USUARIOS') return 'La entidad tiene usuarios asignados. Retire las asignaciones antes de eliminarla.';
+  if (error.message === 'ENTIDAD_CON_NUMERACION') return 'La entidad tiene numeración de documentos registrada. Revísela antes de eliminarla.';
   if (error.message === 'ENTIDAD_CON_DATOS') return 'No se puede eliminar la entidad porque tiene información en la tabla Datos.';
   if (error.message === 'SIGLA_HISTORICA_AMBIGUA') return 'Revise la entidad de los datos históricos antes de cambiar estas siglas.';
   if (error.code === '23505') return 'Ya existe una entidad con ese RUC.';
-  if (error.code === '23503') return 'La entidad tiene usuarios asignados. Retire las asignaciones antes de eliminarla.';
+  if (error.code === '23503') return 'La entidad tiene otros registros vinculados. Revise sus documentos, contactos, calendario y segmentación.';
   if (error.code === '42501') return 'Su cuenta no tiene permiso para esa operación.';
   return 'No se pudo completar la operación.';
 }
