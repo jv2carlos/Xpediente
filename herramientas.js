@@ -36,7 +36,7 @@
         mensaje('La estructura de la base cambió. Revise las tablas antes de limpiar.');
       } else if (error.message === 'DATOS_CAMBIARON') {
         copia = null;
-        mensaje('Los datos cambiaron. Descargue un respaldo actualizado antes de continuar.');
+        mensaje('Los registros operativos cambiaron. Pulse Limpiar DB otra vez para revisar la confirmación actualizada.');
       } else if (error.message === 'USUARIO_CON_DATOS' || error.message === 'ENTIDAD_CON_DATOS') {
         mensaje('La limpieza fue rechazada por registros vinculados. No se completó la operación.');
       } else if (error.code === '55P03' || error.code === '57014') {
@@ -201,15 +201,15 @@
       'Se eliminarán los datos de TODAS las entidades. Esta acción es irreversible. Guarde un respaldo completo antes de continuar.\n\n'+
       'Se borrarán '+t['public.datos']+' procedimientos, '+t['public."Expedientes"']+' expedientes de contratación, sus cotizaciones, contactos, ofertas, cuadros comparativos y buenas pro.\n\n'+
       'También se eliminarán certificaciones, evaluadores, adjudicaciones, segmentaciones PAC, dependencias, nomenclaturas, días no hábiles particulares, '+t['public.usuarios']+' usuarios de Xpediente con sus claves, sesiones y vínculos, y '+(t['public.entidad']-info.conservar)+' entidades sin tipos.\n\n'+
-      'Los contadores de procesos, cotizaciones (CTZ) y cuadros comparativos (CC) volverán a cero.\n\n'+
-      'Se conservarán tipo_procedimientos, ModalidadPago, Segmentacion, f_financ, objeto_conv, '+info.conservar+' entidades vinculadas, el calendario general y el acceso del propietario de Supabase.';
+      'Los contadores de procesos, documentos, cotizaciones (CTZ) y cuadros comparativos (CC) volverán a cero.\n\n'+
+      'Se conservarán los tipos de documento de las entidades retenidas, tipo_procedimientos, ModalidadPago, Segmentacion, f_financ, objeto_conv, '+info.conservar+' entidades vinculadas, el calendario general y el acceso del propietario de Supabase.';
     const acepta = await preguntar(palabra,'Advertencia de eliminación permanente',detalle);
     if (!acepta || !cliente) { mensaje('Operación cancelada.'); return; }
     mensaje('Procesando…');
     await consultar('limpiar',info.revision,palabra);
     copia = null;
     sessionStorage.removeItem('xped-perfil');
-    const resultado = 'Limpieza completada. Contadores de procesos, CTZ y CC en cero.';
+    const resultado = 'Limpieza completada. Contadores de procesos, documentos, CTZ y CC en cero.';
     mensaje(resultado);
     try { cifras(await consultar('resumen')); } catch { mensaje(resultado+' Vuelva a abrir Herramientas para actualizar las cifras.'); }
   }
