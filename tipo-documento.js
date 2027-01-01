@@ -7,6 +7,8 @@
   function controles() {
     const consulta = modo === 'consulta';
     campos.disabled = ocupado || consulta;
+    form.elements.documento.readOnly = modo === 'editar';
+    form.elements.documento.setAttribute('aria-readonly', String(modo === 'editar'));
     entidad.disabled = ocupado || !consulta;
     porId('nuevo').disabled = ocupado || !consulta || !entidad.value;
     porId('editar').disabled = ocupado || !consulta || !seleccionado;

@@ -20,3 +20,8 @@
 #tipo-doc-guardar { background:#27834f; color:white; }
 #tipo-doc-aviso { min-height:1.2em; margin:8px 0 0; }
 @media(max-width:500px) { #tipo-doc-campos { grid-template-columns:1fr; } }
+
+/* Documento permanece protegido después de su creación. */
+.tipo-doc-grid tbody td:first-child { background:#246b9b; color:#fff; }
+.tipo-doc-grid tbody tr[aria-selected=true] td:first-child { background:#153f62; color:#fff; }
+#tipo-doc-campos input[name="documento"]:read-only { background:#e3eaf0; color:#40586a; }
