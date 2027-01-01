@@ -130,3 +130,10 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .estado-seleccion label:has([name="fecha_estado"]) { flex:0 0 169px; min-width:0; }
 .pie .derivacion-registro { margin-left:0; }
 .acciones-desierto #abrir-derivar-desierto { grid-column:1 / -1; min-height:49px; padding:9px; }
+
+/* El ancho del grid se limita al espacio disponible. */
+.layout > section { min-width:0; }
+.tabla:has(.procedimientos-grid) { width:100%; min-width:0; max-width:100%; overflow-x:hidden; overflow-y:auto; }
+.tabla .procedimientos-grid { width:100%; max-width:100%; min-width:0; table-layout:fixed; }
+.tabla .procedimientos-grid th { background:#183b5b; color:#fff; border-color:#54728e; }
+.tabla .procedimientos-grid td:nth-child(4) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
