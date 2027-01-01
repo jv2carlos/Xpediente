@@ -17,7 +17,7 @@
     }
   }
   function controlesCert() {
-    for (const campo of formulario.querySelectorAll('input,textarea')) campo.readOnly = !editando || esperando;
+    for (const campo of formulario.querySelectorAll('input,textarea')) campo.readOnly = campo.name === 'informe' || !editando || esperando;
     for (const combo of combos) combo.disabled = !editando || esperando;
     for (const boton of formulario.querySelectorAll('[data-lista]')) boton.disabled = esperando || !datos;
     $('cert-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
@@ -58,6 +58,7 @@
     $('propuesta-oficial').hidden = !oficial;
     $('propuesta-oficial').disabled = !oficial;
     $('cert-titulo').textContent = oficial ? tituloOficial : 'Solicitud de Certificación';
+    $('cert-rotulo-numero').textContent = oficial ? 'Número de oficio' : 'Número de informe';
     $('previa-titulo').textContent = 'Vista previa · ' + $('cert-titulo').textContent;
     formulario.querySelector('.cert-prevision').style.display = oficial ? 'none' : '';
     campos.informe.pattern = oficial ? '[0-9]{1,100}' : '.*';
@@ -88,7 +89,7 @@
   ventana.oncancel = evento => { evento.preventDefault(); cerrar(); };
   ventana.querySelectorAll('[data-cerrar]').forEach(boton => boton.onclick = cerrar);
   $('cert-nuevo').onclick = () => {
-    llenar({informe:datos.informe_previo, fecha:datos.fecha_previa ?? datos.hoy});
+    llenar({informe:'', fecha:datos.fecha_previa ?? datos.hoy});
     editando = true; controlesCert(); campos.informe.focus();
   };
   $('cert-editar').onclick = () => {
@@ -105,7 +106,7 @@
     controlesCert();
     campos.informe.focus();
   };
-  function formatoOficial(sol, designacion) {
+  function formatoOficial(sol, designacion, numeros = {}) {
     const e = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fecha = fechaCorta;
     const nro = String(actual.nro_procedimiento).padStart(3,'0');
@@ -115,7 +116,9 @@
     const titulo = designacion ? 'DESIGNACIÓN DE OFICIAL DE COMPRAS' : tituloOficial;
     const convocatoria = $('codigo').textContent.split('-').pop();
     const proceso = tipo+' N° '+e([nro,anio,'OC',sigla,convocatoria].join('-'));
-    const informe = designacion ? [nro,anio,'OC',actual.tipo_procedimiento_abr,sigla].join('-') :
+    const numeroDesignacion = numeroDocumento(numeros,'Desig_OC',nro);
+    const rotulo = rotuloDocumento(numeros,designacion ? 'Desig_OC' : 'Sol_OficialC',designacion ? 'INFORME' : 'OFICIO');
+    const informe = designacion ? [numeroDesignacion,anio,'OC',actual.tipo_procedimiento_abr,sigla].join('-') :
       [String(sol.informe).padStart(3,'0'),fechaCorta(sol.fecha).slice(-4),sol.nomenclatura.replace(/^\d{4}-/,'')].join('-');
     const monto = e($('cert-cuantia').value);
     const seccion = (n,cuerpo) => '<section><aside>'+n+'</aside><div>'+cuerpo+'</div></section>';
@@ -125,7 +128,7 @@
     const legal = 'Artículo 56. Evaluadores 56.1. Los procedimientos de selección competitivos se encuentran a cargo de evaluadores, conforme a los siguientes tipos: a) Oficial de compra: comprador público de la DEC. b) Comité: conformado por tres integrantes de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación. c) Jurado: conformado por tres o cinco expertos en el objeto de contratación.';
     const ficha = (rotulo,filas) => '<div class="ficha"><b>'+rotulo+'</b><div>'+filas+'</div></div>';
     const firma = cargo => '<div class="firma"></div><h3 class="pie">'+cargo+'</h3>';
-    const documento = seccion(1,ficha('DATOS DEL DOCUMENTO',fila(designacion?'N°':'DOCUMENTO N°',e(informe))+
+    const documento = seccion(1,ficha('DATOS DEL DOCUMENTO',fila(rotulo,e(informe))+
       (designacion?'':fila('REFERENCIA:',e(actual.nro_rq)))+
       fila('Fecha',designacion ? fechaCortaHoy() : fecha(sol.fecha))));
     const base = n => seccion(n,banda('BASE LEGAL')+'<p class="legal">'+legal+'</p>');
@@ -148,7 +151,7 @@
       seccion(6,banda('SOLICITUD DE PROPUESTA')+'<p>Por medio de la presente, se solicita proponer al OFICIAL DE COMPRA, de los cuales es comprador público de la DEC.</p>')+base(7)+obs(8)+
       seccion(9,firma('NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES'));
     const css = '@page{size:letter portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd;font:8.5pt Arial;color:#111}.papel{background:white;width:215.9mm;min-height:279.4mm;margin:auto;padding:19mm 25mm 12mm 22mm}.marco{border:1.5pt solid black}header{background:#ffda68;text-align:center;position:relative;padding:2mm 7mm}header i{position:absolute;right:2px;top:3mm;font:bold 6pt Arial}h1,h2,h3,h4,p{margin:0}h1,h2{font-size:12pt;text-align:center;padding:2mm}header h2{font-size:10.5pt;margin-top:2mm;padding-inline:0}h3,b,aside{background:#fff2cc}h3,h4,small{display:block;padding:1mm;font-size:8.5pt}h4,small{background:#eee}small{font-size:7pt}section{display:grid;grid-template-columns:5% 1fr;border-top:1.2pt solid black}section>div{min-width:0}aside{text-align:center;font-weight:bold;border-right:1px solid;padding-top:1mm}.fila,.persona,.ficha{display:grid;border-top:1px solid}.fila{grid-template-columns:37% 1fr}.ficha{grid-template-columns:37% 1fr}.ficha .fila{grid-template-columns:33% 1fr}.fila>*,.persona>*,.ficha>b{padding:1mm;overflow-wrap:anywhere}.fila>b,.persona>*+*,.ficha>b{border-right:1px solid}.persona{grid-template-columns:23% 53% 24%;align-items:stretch;text-align:center;font-weight:bold;min-height:8mm}.persona>*{align-content:center;border-right:1px solid}.persona>:last-child{border:0}.den{min-height:13mm}.destino span{color:#b00000;font-weight:bold;text-align:center}p{padding:1.3mm;text-align:justify}.legal{color:#1744a5;min-height:16mm}.observaciones{height:4mm}.firma{height:30mm}.pie{text-align:center;border-top:1px solid}.columnas{min-height:6mm}@media print{body{background:white}}';
-    return {informe,html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>'+titulo+'</title><style>'+css+'</style><main class="papel"><div class="marco"><header><h1>'+titulo+'</h1><i>'+e(panel.iniciales)+'</i><h2>'+proceso+'</h2></header>'+cuerpo+'</div></main></html>'};
+    return {informe,rotulo,html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>'+titulo+'</title><style>'+css+'</style><main class="papel"><div class="marco"><header><h1>'+titulo+'</h1><i>'+e(panel.iniciales)+'</i><h2>'+proceso+'</h2></header>'+cuerpo+'</div></main></html>'};
   }
   const previa = $('cert-previa');
   const hoja = $('previa-hoja');
@@ -164,9 +167,12 @@
     vistaComite('anexo-oficial', actual, {oficial_nombre, oficial_dni}, codigoExpediente(actual), panel.iniciales);
   };
   $('oc-designacion').onclick = () => mostrarImpresion(true);
-  function mostrarImpresion(designacion) {
+  async function mostrarImpresion(designacion) {
     if (!datos?.solicitud || editando || esperando || actual?.id !== registro) return;
-    const formato = oficial ? formatoOficial(datos.solicitud, designacion) : formatoCertificacion(actual, datos.solicitud, panel);
+    let numeros;
+    try { numeros = await consultarNumeracionDocumento(registro); }
+    catch { $('cert-aviso').textContent = 'No se pudo consultar la numeración. Vuelva a intentar.'; return; }
+    const formato = oficial ? formatoOficial(datos.solicitud, designacion, numeros) : formatoCertificacion(actual, datos.solicitud, panel, numeros);
     abrirPrevia(designacion ? 'Designación de Oficial de Compras' : $('cert-titulo').textContent, formato, oficial ? 'Carta' : 'A4', !oficial);
   }
   previa.addEventListener('acta-bases', evento => abrirPrevia(evento.detail.titulo, evento.detail, 'A4'));
@@ -176,7 +182,7 @@
     $('previa-informe').nextElementSibling.textContent = 'Revisa el formato y presiona Imprimir / Guardar PDF. Usa papel ' + papel + ' en orientación vertical.';
     hoja.title = titulo;
     urlFormato = URL.createObjectURL(new Blob([formato.html], {type:'text/html;charset=utf-8'}));
-    $('previa-informe').textContent = 'Documento N° ' + formato.informe;
+    $('previa-informe').textContent = (formato.rotulo || 'Documento N°') + ' ' + formato.informe;
     $('previa-abrir').href = urlFormato;
     $('previa-imprimir').disabled = true;
     hoja.onload = () => { if (urlFormato && hoja.contentDocument?.querySelector('.papel')) $('previa-imprimir').disabled = false; };
@@ -326,6 +332,7 @@
     evento.preventDefault();
     if (!editando || esperando || !formulario.reportValidity()) return;
     const ficha = Object.fromEntries(new FormData(formulario));
+    ficha.informe = datos.solicitud?.informe || '0';
     if (oficial) ficha.oficial_dependencia = datos.solicitud?.oficial_dependencia || ficha.solicitante;
     esperando = true; controlesCert();
     try {

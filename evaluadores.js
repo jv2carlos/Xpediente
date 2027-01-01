@@ -256,6 +256,7 @@
       e.preventDefault();
       if (ocupado || edicion !== clave || !form.reportValidity()) return;
       const ficha = Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim().toLocaleUpperCase("es-PE")]));
+      ficha.oficio = guardados[clave]?.ficha.oficio || '0';
       if (clave === 'propuesta') {
         for (const combo of combos) {
           referencias.propuesta[combo.name] = combo.value;
@@ -401,7 +402,7 @@
   $('ev-cat-elegir').onclick = () => { if (elegido) { usar(elegido); catalogo.close(); } };
   $('ev-cat-cerrar').onclick = () => catalogo.close();
   catalogo.oncancel = e => { if (trabajando) e.preventDefault(); };
-  function previsualizar(formato) {
+  async function previsualizar(formato) {
     const clave = formato === 'comite' ? 'comite' : 'propuesta';
     const form = formularios[clave];
     const propuesta = Object.fromEntries([...form.elements].filter(c => c.name).map(c => [c.name,
@@ -410,7 +411,10 @@
     if (formato === 'conformacion') propuesta.nomenclatura = form.elements.conformacion.value ? propuesta.conformacion : '';
     propuesta.nomenclatura = nomenclaturaConAnio(propuesta.nomenclatura, clave);
     const cuantia = actual.cuantia == null ? '' : moneda.format(actual.cuantia);
-    vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, cuantia);
+    let numeros;
+    try { numeros = await consultarNumeracionDocumento(id); }
+    catch { aviso.textContent = 'No se pudo consultar la numeración. Vuelva a intentar.'; return; }
+    vistaComite(formato, actual, propuesta, $('ev-codigo').textContent, panel.iniciales, cuantia, numeros);
   }
   function mostrarAviso(titulo, mensaje) {
     $('ev-aux-titulo').textContent = titulo;
@@ -437,7 +441,7 @@
   };
 })();
 
-function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe) {
+function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe, numeros = {}) {
   const conformacion = formato === 'conformacion';
   const au = formato === 'comite';
   const anexoOficial = formato === 'anexo-oficial';
@@ -458,9 +462,11 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   const fecha = fechaCorta;
   const nomenComite = (propuesta.nomenclatura ?? '').replace(/^\d{4}-/, '').trim().replace(/[\s-]+/g, '-');
   const fechaRecepcion = fechaCorta(expediente.fecha_recepcion);
+  const codigoDocumento = conformacion ? 'Conform_Comite' : au ? 'Solic_AU' : 'Solic_Comite';
+  const rotulo = rotuloDocumento(numeros,codigoDocumento,conformacion ? 'RESOLUCION' : au ? 'CARTA' : 'MEMORANDUM');
   const oficio = conformacion
-    ? (nomenComite ? [String(expediente.nro_procedimiento).padStart(3,'0'), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
-    : [propuesta.oficio, propuesta.nomenclatura].filter(Boolean).join('-');
+    ? (nomenComite ? [numeroDocumento(numeros,codigoDocumento,String(expediente.nro_procedimiento).padStart(3,'0')), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
+    : [numeroDocumento(numeros,codigoDocumento,propuesta.oficio), propuesta.nomenclatura].filter(Boolean).join('-');
   const tipo = expediente.tipo_procedimiento;
   const tramite = [tipo, 'N°', codigo.replace(/^[^-]+(?:-[A-Z]+)*-(?=\d)/,'').split('-').slice(0,-1).join('-')].join(' ');
   const titulo = anexo ? 'ANEXO N° 3' : au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'CONFORMACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ';
@@ -481,10 +487,10 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
       : [0,2,4,1,3,5].map(i => [propuesta['integrante_'+i], propuesta['dni_'+i]]);
     paginas = personas.map(([nombre,dni]) => hojaAnexo03(esc(nombre),esc(dni),fechaAnexo));
   } else if (au) {
-    paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha,fechaRecepcion})];
+    paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha,fechaRecepcion,rotulo})];
   } else if (conformacion) {
     paginas=[encabezado+tabla(
-      banda(1,'DATOS DEL DOCUMENTO',3)+fila(null,'Documento N°',oficio)+fila(null,'Fecha',fecha(propuesta.fecha))+
+      banda(1,'DATOS DEL DOCUMENTO',3)+fila(null,rotulo,oficio)+fila(null,'Fecha',fecha(propuesta.fecha))+
       banda(2,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',6)+
       fila(null,'TIPO DE PROCEDIMIENTO',tipo)+fila(null,'OBJETO CONTRACTUAL',expediente.objeto_contractual)+
       fila(null,'DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion,'den-convocatoria')+fila(null,'CUANTÍA DE LA CONTRATACIÓN',importe)+fila(null,'NÚMERO DE REFERENCIA DEL PAC',expediente.nro_ref_pac)+
@@ -496,7 +502,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
       firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
   } else {
     paginas=[encabezado+'<h3>SOLICITUD DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</aside>'+tabla(
-      banda(1,'DATOS DEL DOCUMENTO',4)+fila(null,'Documento N°',oficio)+fila(null,'REFERENCIA',expediente.nro_rq)+fila(null,'Fecha',fecha(propuesta.fecha))+
+      banda(1,'DATOS DEL DOCUMENTO',4)+fila(null,rotulo,oficio)+fila(null,'REFERENCIA',expediente.nro_rq)+fila(null,'Fecha',fecha(propuesta.fecha))+
       fila(2,'DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA',propuesta.destino)+fila(3,'DEPENDENCIA QUE SOLICITA LA PROPUESTA',propuesta.solicitante)+
       fila(4,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',codigo)+
       banda(5,'PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD',4)+miembros([0,1],['Presidente Titular','Presidente Suplente'])+
@@ -557,7 +563,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe)
   return true;
 }
 
-function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,esc,fecha,fechaRecepcion}) {
+function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,esc,fecha,fechaRecepcion,rotulo = 'CARTA N°'}) {
   const area = String(solicitud.area ?? '');
   const separador = /\s-\s*|-\s+/.test(area) ? /(\s-|-(?=\s))[ \t]*(?=\S)/ : /(-)(?=\S)/;
   const destinatario = area.replace(separador, '$1\n');
@@ -567,7 +573,7 @@ function hojaSolicitudAU({titulo,tramite,oficio,solicitud,expediente,iniciales,e
   return `<div class="au">
     <header>${titulo}<small>${esc(iniciales)}</small></header><h2>${esc(tramite)}</h2>
     <table><colgroup><col style="width:4.5%"><col style="width:20.5%"><col style="width:14.5%"><col style="width:20.5%"><col style="width:12.5%"><col style="width:27.5%"></colgroup>
-    <tr>${numeral(1,3)}<th rowspan="3">DATOS DEL DOCUMENTO</th><th colspan="3" class="derecha">DOCUMENTO N°</th><td>${esc(oficio)}</td></tr>
+    <tr>${numeral(1,3)}<th rowspan="3">DATOS DEL DOCUMENTO</th><th colspan="3" class="derecha">${esc(rotulo)}</th><td>${esc(oficio)}</td></tr>
     <tr><th colspan="3" class="derecha">REFERENCIA</th><td>${esc(expediente.nro_rq)}</td></tr>
     <tr><th colspan="3" class="derecha">Fecha</th><td class="centro">${esc(fecha(solicitud.fecha))}</td></tr>
     <tr><td colspan="6" class="destinatario">${esc(destinatario)}<p>Presente. -</p></td></tr>

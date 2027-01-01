@@ -1,6 +1,7 @@
 // Las coordenadas de las casillas se expresan sobre una hoja de referencia de 580 × 820.
 const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["procedimiento",36,41,552,70],
+    ["rotuloDocumento",186,100,325,117],
     ["documento",327,101,552,117],
     ["ref",327,118,552,139],
     ["fecha",327,140,552,161],
@@ -85,7 +86,7 @@ function tablaCertificacionAnexo(valores) {
   return tabla;
 }
 
-function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto, certificaciones = []) {
+function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, iniciales, clasificadorGasto, certificaciones = [], numeros = {}) {
   const vista = $('ap-previa');
   const hoja = $('ap-papel');
   const boton = $('ap-imprimir-pdf');
@@ -99,7 +100,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
   const anio = fechaCorta(solicitud.fecha).slice(-4);
   const documento = [solicitud.numero, nomenclaturaCertificacion(nombre('nomenclatura'), anio)].filter(Boolean).join('-');
   const valores = {
-    numeroVisacion:'9', numeroFirma:'10',
+    numeroVisacion:'9', numeroFirma:'10', rotuloDocumento:rotuloDocumento(numeros,'Sol_AprobExp','INFORME'),
     tituloAnexo:'ANEXO 02', subtituloAnexo:'FORMATO DE APROBACIÓN DE EXPEDIENTE DE CONTRATACIÓN', inicial:iniciales, procedimiento, procedimiento2:procedimiento, documento,
     ref:expediente.nro_rq, fecha:fecha(solicitud.fecha),
     dependencia:nombre('dependencia'), den:expediente.denominacion, alcance:expediente.denominacion,
@@ -165,6 +166,11 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     Object.assign(celda.style,{left:x/580*100+'%',top:y/820*100+'%',width:(derecha-x)/580*100+'%',height:(abajo-y)/820*100+'%'});
     if (['den','ref','documento','alcance','area'].includes(clave)) celda.classList.add('izquierda');
     if (modelo === 'anx' && ['den','alcance'].includes(clave)) celda.classList.add('ap-' + clave);
+    if (clave === 'rotuloDocumento') {
+      celda.style.background = '#c9ecfa';
+      celda.style.textAlign = 'right';
+      celda.style.fontWeight = 'bold';
+    }
     if (clave === 'numeroVisacion' || clave === 'numeroFirma') celda.classList.add('ap-numero-solicitud');
     if (clave === 'procedimiento') celda.classList.add('principal');
     if (clave === 'subtituloAnexo') celda.classList.add('subtitulo-anexo');

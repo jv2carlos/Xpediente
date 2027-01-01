@@ -154,6 +154,7 @@
     const certificaciones = validarCertificaciones();
     if (!certificaciones || !form.reportValidity()) return;
     const ficha = Object.fromEntries(new FormData(form));
+    ficha.numero = datos.valores.numero || '0';
     const primera = certificaciones[0];
     Object.assign(ficha,{certificaciones,ccp:primera.ccp,fecha_ccp:primera.fecha,clasificador_gasto:primera.clasificador});
     ficha.designacion = ficha.designacion.toUpperCase();
@@ -169,8 +170,12 @@
       aviso.textContent = error.code === '40001' ? 'El expediente cambió. Cierre y vuelva a abrir la solicitud.' : 'No se pudo guardar la solicitud. Revise los campos.';
     } finally { esperando = false; controles(); }
   };
-  function abrirImpresion(modelo) {
-    if (datos?.existe && !esperando && !editando) mostrarFormatoAprobacion(modelo, actual, datos.valores, datos.catalogos, panel.iniciales, datos.clasificador_gasto, datos.certificaciones);
+  async function abrirImpresion(modelo) {
+    if (!datos?.existe || esperando || editando) return;
+    let numeros;
+    try { numeros = await consultarNumeracionDocumento(registro); }
+    catch { aviso.textContent = 'No se pudo consultar la numeración. Vuelva a intentar.'; return; }
+    mostrarFormatoAprobacion(modelo, actual, datos.valores, datos.catalogos, panel.iniciales, datos.clasificador_gasto, datos.certificaciones, numeros);
   }
   $('ap-imprimir').onclick = () => abrirImpresion('sol');
   $('ap-anexo').onclick = () => abrirImpresion('anx');

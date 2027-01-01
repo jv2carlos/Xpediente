@@ -1,10 +1,11 @@
-function informeDesierto(r, usuario, fechaDocumento) {
+function informeDesierto(r, usuario, fechaDocumento, numeros = {}) {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const codigo = codigoExpediente(r);
   const abrev = r.tipo_procedimiento_abr || '';
   const identificador = abrev && codigo.startsWith(abrev+'-') ? codigo.slice(abrev.length+1) : codigo;
   const procedimiento = esc(r.tipo_procedimiento)+' N° '+esc(identificador);
-  const oficio = [String(r.nro_procedimiento ?? '').padStart(3,'0'),r.anio_expediente || fechaCorta(r.fecha_recepcion).slice(-4),abrev,'DESIERTO',r.sigla || usuario.entidad,numeroConvocatoria(r)].filter(Boolean).join('-');
+  const rotulo = rotuloDocumento(numeros,'Inf_Desierto','OFICIO');
+  const oficio = [numeroDocumento(numeros,'Inf_Desierto',String(r.nro_procedimiento ?? '').padStart(3,'0')),r.anio_expediente || fechaCorta(r.fecha_recepcion).slice(-4),abrev,'DESIERTO',r.sigla || usuario.entidad,numeroConvocatoria(r)].filter(Boolean).join('-');
   const fecha = campoFechaImpresion('Fecha del documento', fechaDocumento);
   const edit = ' contenteditable="plaintext-only" title="Editar antes de imprimir"';
   const cols = '<colgroup>'+[6,7,11.5,10,25,32,8.5].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>';
@@ -16,7 +17,7 @@ function informeDesierto(r, usuario, fechaDocumento) {
   const opcion = (g,n,t)=>'<tr><td class="clave">'+n+'</td><td colspan="4">'+t+'</td>'+marca(g,n)+'</tr>';
   const otras = (g,n,t)=>'<tr><td class="clave">'+n+'</td><td class="clave">Otras</td><td class="amarillo" colspan="3"'+edit+'>'+t+'</td>'+marca(g,n)+'</tr>';
   const otrasTexto = 'Los postores no estructuraron adecuadamente sus ofertas, pues la no admisión o descalificación de las mismas deriva de errores en las ofertas y a la vez el monto ofertado supera la cuantía de contratación.';
-  const p1 = `<tr>${num(1,2)}<th rowspan="2" colspan="3">DATOS DEL DOCUMENTO</th><td class="rotulo">Documento</td><td class="dato" colspan="2"${edit}>${esc(oficio)}</td></tr>
+  const p1 = `<tr>${num(1,2)}<th rowspan="2" colspan="3">DATOS DEL DOCUMENTO</th><td class="rotulo">${rotulo}</td><td class="dato" colspan="2">${esc(oficio)}</td></tr>
 <tr><td class="rotulo">Fecha del Documento</td><td colspan="2" class="dato">${fecha}</td></tr>
 <tr>${num(2)}<th colspan="3">FUNCIONARIO A LA QUE SE DIRIGE EL INFORME</th><td colspan="3" class="dato destinatario"><select id="destino" aria-label="Dependencia destinataria" disabled><option>Cargando dependencias…</option></select><span id="destino-papel"></span></td></tr>
 ${seccion(3,'ANTECEDENTES',2)}<tr><td colspan="6" ${edit}></td></tr>
@@ -105,7 +106,10 @@ th,.clave,.rotulo{background:#ccecf8}th{text-align:left;vertical-align:top}.num,
         combo.replaceChildren(new Option('No se pudieron cargar las dependencias. Vuelva a abrir el informe.', ''));
       }
     };
-    hoja.srcdoc = informeDesierto(expediente,panel,resultado.fecha_documento);
+    let numeros;
+    try { numeros = await consultarNumeracionDocumento(expediente.id); }
+    catch { $('estado').textContent = 'El informe se guardó. No se pudo consultar su numeración; vuelva a abrirlo.'; return; }
+    hoja.srcdoc = informeDesierto(expediente,panel,resultado.fecha_documento,numeros);
     vista.showModal();
   };
   imprimir.onclick = () => {
