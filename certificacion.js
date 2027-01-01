@@ -34,10 +34,10 @@
     for (const combo of combos) combo.disabled = !editando || esperando;
     for (const boton of formulario.querySelectorAll('[data-lista]')) boton.disabled = esperando || !datos;
     $('cert-modo').textContent = esperando ? 'Procesando…' : editando ? 'Edición' : 'Solo lectura';
-    $('cert-nuevo').disabled = esperando || editando || !datos || !!datos.solicitud;
-    const nueva = editando && !datos?.solicitud;
-    $('cert-editar').textContent = nueva ? 'Cancelar' : 'Editar';
-    $('cert-editar').disabled = esperando || (!nueva && (editando || !datos?.solicitud));
+    $('cert-nuevo').textContent = editando ? 'Cancelar' : 'Nuevo';
+    $('cert-nuevo').disabled = esperando || !datos || (!editando && !!datos.solicitud);
+    $('cert-editar').textContent = 'Editar';
+    $('cert-editar').disabled = esperando || editando || !datos?.solicitud;
     $('cert-guardar').disabled = esperando || !editando;
     $('cert-imprimir').disabled = esperando || editando || !datos?.solicitud;
     $('oc-designacion').hidden = !oficial;
@@ -102,23 +102,26 @@
   ventana.oncancel = evento => { evento.preventDefault(); cerrar(); };
   ventana.querySelectorAll('[data-cerrar]').forEach(boton => boton.onclick = cerrar);
   $('cert-nuevo').onclick = () => {
-    llenar({informe:'', fecha:datos.fecha_previa ?? datos.hoy});
-    editando = true; controlesCert();
-    (oficial ? campos.informe : campos.nomenclatura).focus();
-  };
-  $('cert-editar').onclick = () => {
-    if (editando && !datos.solicitud) {
+    if (esperando || !datos) return;
+    if (editando) {
       editando = false;
-      llenar(null);
+      if (oficial) opcionesCert();
+      llenar(datos.solicitud || null);
       $('cert-aviso').textContent = '';
       controlesCert();
-      $('cert-nuevo').focus();
+      $(datos.solicitud ? 'cert-editar' : 'cert-nuevo').focus();
       return;
     }
+    llenar({informe:'', fecha:datos.fecha_previa ?? datos.hoy});
+    editando = true; controlesCert();
+    campos.nomenclatura.focus();
+  };
+  $('cert-editar').onclick = () => {
+    if (esperando || !datos?.solicitud) return;
     editando = true;
     if (oficial) opcionesCert();
     controlesCert();
-    campos.informe.focus();
+    campos.nomenclatura.focus();
   };
   function formatoOficial(sol, designacion, numeros = {}) {
     const e = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
