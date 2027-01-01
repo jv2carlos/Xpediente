@@ -61,8 +61,8 @@
     const mensajes = {
       '40001':'El registro cambió. Cierre y vuelva a abrir el formulario.',
       '23505':'Ya existe ese código para la entidad.',
-      '23503':'El documento tiene números asignados y no se puede eliminar ni cambiar su código.',
-      '22023':'Revise el código, el tipo y el contador. El contador no puede ser menor al número ya asignado.',
+      '23503':'El documento tiene números asignados y no se puede eliminar.',
+      '22023':'Revise el documento, el tipo y el contador. El contador no puede ser menor al número ya asignado.',
       '42501':'No tiene permiso para esta entidad.'
     };
     aviso.textContent = mensajes[error?.code] || 'No se pudo completar la operación. Vuelva a intentar.';
