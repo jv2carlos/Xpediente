@@ -137,3 +137,10 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .tabla .procedimientos-grid { width:100%; max-width:100%; min-width:0; table-layout:fixed; }
 .tabla .procedimientos-grid th { background:#183b5b; color:#fff; border-color:#54728e; }
 .tabla .procedimientos-grid td:nth-child(4) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Acciones junto a los datos de derivación */
+.pie .pie-acciones { display:flex; align-items:stretch; gap:16px; margin-left:auto; }
+.pie .pie-acciones button { width:90px; min-height:54px; padding:5px; line-height:1.2; }
+.pie .pie-acciones #reporte-principal { margin-left:0; align-self:stretch; background:#f4ca42; color:#28200d; }
+.pie .pie-acciones #abrir-tipo-documento { background:#d8e9f5; color:#173c5d; }
+@media(max-width:750px) { .pie .pie-acciones { flex-wrap:wrap; gap:8px; } }
