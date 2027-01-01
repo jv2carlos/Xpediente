@@ -267,12 +267,12 @@
           referencias.propuesta[combo.name] = combo.value;
           ficha[combo.name] = combo.selectedOptions[0].text;
         }
-        for (const campo of form.querySelectorAll('input[required]')) {
+        for (const campo of form.querySelectorAll('input[required]:not([name="oficio"]):not(:disabled)')) {
           if (!campo.value.trim()) { aviso.textContent = 'Complete el campo '+(campo.getAttribute('aria-label') || campo.name)+'.'; campo.focus(); return; }
         }
       }
       if (clave === 'comite') {
-        for (const campo of form.querySelectorAll('input[required]')) {
+        for (const campo of form.querySelectorAll('input[required]:not([name="oficio"]):not(:disabled)')) {
           if (!campo.value.trim()) { aviso.textContent = 'Complete el campo '+campo.name+'.'; campo.focus(); return; }
         }
       }
