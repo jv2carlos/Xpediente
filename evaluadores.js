@@ -82,7 +82,7 @@
       if (campo.name === 'referencia') {
         campo.value = String(valor || actual.nro_rq || '').replace(/\D/g, '');
       } else {
-        campo.value = campo.name === 'nomenclatura' ? nomenclaturaFormulario(valor) : valor;
+        campo.value = campo.name === 'nomenclatura' ? nomenclaturaFormulario(valor) : campo.name === 'oficio' && valor ? String(valor).padStart(3,'0') : valor;
       }
     }
   }
@@ -209,13 +209,12 @@
     $('ev-den').value = actual.denominacion ?? '';
     aviso.textContent = ''; llenar('propuesta'); llenar('comite'); controles(); dialog.showModal();
     try {
-      const [fichas,catalogoDependencias,catalogoComite,catalogoDec,catalogoConformacion] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('gestionar_nomenclatura_comite',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null}),db.rpc('gestionar_nomenclatura_dec',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null}),db.rpc('gestionar_nomenclatura_conformacion',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
-      if (catalogoComite.error) throw catalogoComite.error;
-      nomenclaturas.comite = catalogoComite.data.filas;
+      const [fichas,catalogoDependencias,catalogoEvaluador,catalogoConformacion] = await Promise.all([consultar(),db.rpc('gestionar_catalogo_certificacion',{token,entidad:panel.ruc,tipo:'dependencia',accion:'listar'}),db.rpc('nomenclaturas_evaluador',{token,entidad:panel.ruc}),db.rpc('gestionar_nomenclatura_conformacion',{token,entidad:panel.ruc,accion:'listar',registro:null,anterior:null,valor:null})]);
+      if (catalogoEvaluador.error) throw catalogoEvaluador.error;
+      nomenclaturas.comite = catalogoEvaluador.data.comite;
+      nomenclaturas.propuesta = catalogoEvaluador.data.propuesta;
       if (catalogoConformacion.error) throw catalogoConformacion.error;
       nomenclaturas.conformacion = catalogoConformacion.data.filas;
-      if (catalogoDec.error) throw catalogoDec.error;
-      nomenclaturas.propuesta = catalogoDec.data.filas;
       if (catalogoDependencias.error) throw catalogoDependencias.error;
       dependencias = catalogoDependencias.data.filas;
       guardados = fichas; llenar('propuesta'); llenar('comite'); listo = true;
@@ -252,6 +251,11 @@
   $('ev-aux-volver').onclick = () => auxiliar.close();
   for (const [clave,form] of Object.entries(formularios)) {
     form.elements.nomenclatura.onchange = () => { referencias[clave][clavesNomen[clave]] = form.elements.nomenclatura.value; };
+    form.addEventListener('invalid', () => {
+      const campo = form.querySelector(':invalid');
+      const etiquetas = {nomenclatura:'Nomenclatura',area:'Área usuaria',referencia:'Referencia',fecha:'Fecha',destino:'Dependencia destino',solicitante:'Dependencia origen'};
+      if (campo) aviso.textContent = 'Complete el campo '+(etiquetas[campo.name] || campo.getAttribute('aria-label') || campo.name)+'.';
+    }, true);
     form.onsubmit = async e => {
       e.preventDefault();
       if (ocupado || edicion !== clave || !form.reportValidity()) return;
@@ -292,7 +296,10 @@
           mostrar(actual);
           $('ev-codigo').textContent = codigoExpediente(actual);
         }
-        edicion = null; llenar('propuesta'); llenar('comite'); aviso.textContent = 'Sección guardada.';
+        edicion = null; llenar('propuesta'); llenar('comite');
+        const numero = guardados.numero_documento;
+        if (numero != null) form.elements.oficio.value = String(numero).padStart(3,'0');
+        aviso.textContent = numero != null ? 'Solicitud guardada. Documento N° '+String(numero).padStart(3,'0')+'.' : 'Sección guardada.';
       } catch(error) {
         aviso.textContent = error.code === '40001' ? 'La sección cambió en otra sesión. Vuelva a abrir el formulario.' : 'No se pudo guardar. Revise los datos e intente nuevamente.';
       } finally { ocupado = false; controles(); }
