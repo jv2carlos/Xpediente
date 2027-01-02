@@ -61,7 +61,7 @@ function controles() {
   const lectura=modo==='consulta';
   $('reporte-principal').disabled = !panel || !lectura || ocupado;
   form.className=modo;
-  $('abrir-tipos').disabled = $('abrir-nomen').disabled = modo !== 'nuevo' || ocupado;
+  $('abrir-tipos').disabled = $('abrir-nomen').disabled = lectura || ocupado;
   $('abrir-derivar-desierto').disabled = $('abrir-informe-desierto').disabled = $('abrir-contrato-publicado').disabled = $('abrir-derivacion').disabled = $('abrir-no-objecion').disabled = $('abrir-pliego').disabled = $('abrir-bases').disabled = $('abrir-aprobacion').disabled = $('abrir-evaluadores').disabled = $('abrir-cert').disabled = !lectura || !actual || ocupado;
   inputs.forEach(input => {
     if(input.tagName==='SELECT') input.disabled=lectura || ocupado;
@@ -336,7 +336,7 @@ async function gestionarNomen(accion) {
   } finally { cargandoNomen = false; controlesNomen(); }
 }
 function abrirCatalogo(tipos) {
-  if (modo !== 'nuevo' || !panel) return;
+  if (!['nuevo','editar'].includes(modo) || ocupado || !panel) return;
   gestionTipos = tipos;
   const titulo = tipos ? 'Tipos de procedimiento' : 'Nomenclaturas';
   altaNomen.querySelector('.nomen-barra').textContent = titulo;
