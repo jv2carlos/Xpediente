@@ -462,7 +462,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   const au = formato === 'comite';
   const anexoOficial = formato === 'anexo-oficial';
   const anexo = formato === 'anexo' || anexoOficial;
-  const a4 = au || conformacion || anexo;
+  const a4 = true;
   const previa = document.createElement('dialog');
   previa.setAttribute('aria-label', 'Vista previa · ' + codigo);
   previa.style.cssText = 'width:min(1000px,96vw);height:92vh;padding:0;border:2px solid #193f61;background:#dde5eb';
@@ -517,13 +517,10 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
       bloque(8,'DECISIÓN QUE SE ADOPTA','Procédase a designar a los miembros titulares y suplentes del procedimiento mencionado en el numeral 2, de acuerdo con el detalle del numeral 4 (titulares) y del numeral 5 (suplentes).')+
       firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
   } else {
-    paginas=[encabezado+'<h3>SOLICITUD DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</aside>'+tabla(
-      banda(1,'DATOS DEL DOCUMENTO',4)+fila(null,rotulo,oficio)+fila(null,'REFERENCIA',expediente.nro_rq)+fila(null,'Fecha',fecha(propuesta.fecha))+
-      fila(2,'DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA',propuesta.destino)+fila(3,'DEPENDENCIA QUE SOLICITA LA PROPUESTA',propuesta.solicitante)+
-      fila(4,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',codigo)+
-      banda(5,'PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD',4)+miembros([0,1],['Presidente Titular','Presidente Suplente'])+
-      bloque(6,'SOLICITUD DE PROPUESTA','Por medio de la presente, se solicita proponer a los miembros que van a integrar el comité, de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación. Se debe proponer también a los miembros suplentes, precisando a qué titular reemplazará en caso de ausencia.')+
-      bloque(7,'BASE LEGAL',`<div class="legal">${legal}</div>`)+bloque(8,'OBSERVACIONES','&nbsp;')+firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES')),
+    const tipoCompleto = [tipo, ...(!/\bPARA\b/i.test(tipo || '') ? [({BIEN:'PARA BIENES','SERVICIO EN GENERAL':'PARA SERVICIOS EN GENERAL','CONSULTORIA DE OBRA':'PARA CONSULTORÍA DE OBRA',OBRA:'PARA OBRAS'})[expediente.objeto_contractual] || ''] : [])].filter(Boolean).join(' ');
+    const codigoCompleto = String(codigo).replace(/^[A-Z-]+(?=\d)/,'');
+    const tituloProcedimiento = tipoCompleto+' N° '+codigoCompleto;
+    paginas=[hojaSolicitudDEC({tramite:tituloProcedimiento,oficio,rotulo,solicitud:propuesta,expediente,importe,iniciales,fecha,esc,legal}),
       '<h3>PROPUESTA DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÁREA USUARIA O ÁREA COMPETENTE)</aside>'+tabla(banda(10,'PROPUESTA DE MIEMBRO(S) TITULAR(ES) Y SUPLENTE(S)',7)+'<tr><td colspan="3">Sobre la base del pedido formulado por la dependencia encargada de las contrataciones, se propone lo siguiente:</td></tr>'+miembros([2,3,4,5],['Primer miembro','Suplente','Segundo miembro','Suplente'])+bloque(11,'OBSERVACIONES','&nbsp;')+firma(12,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO RESPONSABLE DEL ÁREA USUARIA O DEL ÁREA COMPETENTE'))];
   }
   const css=`@page{size:${a4?'A4':'letter'} portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#dde5eb;color:#111;font:10pt Arial,sans-serif}nav{position:sticky;top:0;background:#193f61;color:white;padding:12px;z-index:1}button{padding:7px 12px;margin:0 5px}article{background:white;width:${a4?'210mm':'215.9mm'};height:${a4?'297mm':'279.4mm'};padding:${a4?'8mm 11mm':'10mm 17mm'};margin:10px auto;display:flex;flex-direction:column;break-after:page}article:last-child{break-after:auto}main{flex:1;min-height:0}section{font-size:${a4?'9':'9.2'}pt}header,h2,h3,aside{border:1px solid black;margin:0;padding:4px}header,h2{text-align:center;background:#83daee;font-weight:bold;font-size:13pt}header{position:relative}small{position:absolute;right:3px;bottom:2px;font-size:6pt}h2{background:#c9ebf6;font-size:12pt}h3,aside{background:#eee}aside{font-size:7pt}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #222;padding:2.5px 4px;overflow-wrap:anywhere;vertical-align:middle}th{background:#c9ebf6;text-align:left}th.num,.centro{text-align:center}.legal{color:#153dad;font-size:.9em}.firma{height:${conformacion?'38mm':a4?'19mm':'calc(30mm + 16.25pt)'}}footer{text-align:center;font-size:8pt;margin-top:2mm}@media print{body{background:white}nav{display:none}article{margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
@@ -542,6 +539,34 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     .anexo03 .nota-anexo{position:absolute;bottom:3mm;left:0;right:0;font-size:9pt}
     .nota-anexo:before{content:'';display:block;width:50mm;border-top:1px solid;margin-bottom:1.5mm}
     .anexo03 main{position:relative}.anexo03 footer{display:none}
+    article.solicitud-dec {padding:12mm 12.5mm 8mm}
+    .solicitud-dec section {font:8.5pt Arial,sans-serif;color:#111}
+    .solicitud-dec header {display:grid;place-items:center;min-height:10.5mm;background:#89d8f3;color:#8b0000;font-size:10.5pt;padding:2mm 10mm}
+    .solicitud-dec header small {font-size:7pt;color:#111}
+    .solicitud-dec h2 {min-height:10mm;display:grid;place-items:center;background:#c6eaf6;font-size:10.5pt;padding:1mm 2mm}
+    .solicitud-dec h3 {margin-top:1mm;background:linear-gradient(#fff,#aaa);font-size:10pt;padding:1.5mm 1mm}
+    .solicitud-dec aside {font-size:6.8pt;padding:1mm;background:#eee}
+    .solicitud-dec table {margin-top:1mm;table-layout:fixed}
+    .solicitud-dec th,.solicitud-dec td {border:1px solid #111;padding:1mm;overflow-wrap:break-word;vertical-align:top}
+    .solicitud-dec th {background:#c6eaf6}
+    .solicitud-dec td {background:#fff;font-size:8.5pt}
+    .solicitud-dec .num {text-align:center}
+    .solicitud-dec .derecha {text-align:right;font-weight:normal}
+    .solicitud-dec .centro {text-align:center;vertical-align:middle;font-weight:bold}
+    .solicitud-dec .dato {vertical-align:middle;font-weight:bold}
+    .solicitud-dec .detalle {background:#c6eaf6}
+    .solicitud-dec .banda {background:#c6eaf6}
+    .solicitud-dec .denominacion {height:23mm}
+    .solicitud-dec .tipo {height:12mm;font-size:12pt;font-weight:bold}
+    .solicitud-dec .cargo {height:11mm;vertical-align:middle;padding-left:3mm}
+    .solicitud-dec .parrafo {text-align:justify;line-height:1.15;padding:1mm}
+    .solicitud-dec .legal {color:#153dad;font-size:8pt}
+    .solicitud-dec .observaciones {height:5mm}
+    .solicitud-dec .firma {height:36mm}
+    .solicitud-dec .miembros-celda {padding:0}
+    .solicitud-dec .miembros-tabla {margin:0;width:100%;border-collapse:collapse}
+    .solicitud-dec .miembros-tabla td {font-weight:bold}
+    .solicitud-dec table tr {break-inside:avoid}
     .den-convocatoria td {line-height:1.2;height:calc(5lh + 6px)}
     nav.conformacion #cerrar {background:#841c2d;color:white;border:1px solid #631523}
     .titulo-comite {height:calc(2lh + 20px);display:grid;place-items:center;padding-inline:3em}
@@ -564,7 +589,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     .au .destinatario p {margin:5mm 0 0}
     .au .miembro {height:6mm}
     .au .centro th {text-align:center}
-    </style><nav${conformacion ? ' class="conformacion"' : ''}>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article${anexo?' class="anexo03"':''}><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
+    </style><nav${conformacion ? ' class="conformacion"' : ''}>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article${anexo?' class="anexo03"': !au && !conformacion && i===0 ? ' class="solicitud-dec"' : ''}><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
   doc.close();
   function ajustar() {
     for(const main of doc.querySelectorAll('main')) {
@@ -629,4 +654,36 @@ function hojaAnexo03(nombre,dni,fecha) {
   <p class="firma-anexo">FIRMA DIGITAL O MANUSCRITA<sup>1</sup>: ______________________________</p>
   <p class="fecha-anexo">${fecha}</p>
   <div class="nota-anexo"><sup>1</sup> Firmar digitalmente si cuenta con Certificado digital, emitido por una entidad autorizada o acreditada según la normativa de firmas y certificados digitales, caso contrario, realizar la firma manuscrita.</div>`;
+}
+
+function hojaSolicitudDEC({tramite,oficio,rotulo,solicitud,expediente,importe,iniciales,fecha,esc,legal}) {
+  const celda=(valor,clase='')=>`<td${clase?` class="${clase}"`:''}>${esc(valor)}</td>`;
+  const num=(n,filas=1)=>`<th class="num" rowspan="${filas}">${n}</th>`;
+  const banda=(texto)=>`<th colspan="5" class="banda">${texto}</th>`;
+  const miembro=(i,cargo)=>`<tr><th class="cargo">${cargo}</th>${celda([solicitud['integrante_'+i],solicitud['dni_'+i]].filter(Boolean).join(' - '),'centro')}${celda(solicitud['dependencia_'+i],'centro')}</tr>`;
+  const partes=String(importe??'');
+  return `<header>SOLICITUD Y PROPUESTA DE MIEMBROS PARA INTEGRAR EL COMITÉ <small>${esc(iniciales)}</small></header>
+  <h2>${esc(tramite)}</h2><h3>SOLICITUD DE MIEMBROS DEL COMITÉ</h3>
+  <aside>(PARA SER LLENADO POR LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD)</aside>
+  <table><colgroup><col style="width:4.65%"><col style="width:4.65%"><col style="width:28.85%"><col style="width:18.65%"><col style="width:16.95%"><col style="width:26.25%"></colgroup>
+  <tr>${num(1,3)}<th colspan="2" rowspan="3">DATOS DEL DOCUMENTO</th><th class="derecha detalle">${esc(rotulo)}</th><td colspan="2" class="dato">${esc(oficio)}</td></tr>
+  <tr><th class="derecha detalle">REFERENCIA:</th><td colspan="2" class="dato">${esc(solicitud.referencia)}</td></tr>
+  <tr><th class="derecha detalle">Fecha</th><td colspan="2" class="centro dato">${esc(fecha(solicitud.fecha))}</td></tr>
+  <tr>${num(2)}<th colspan="2">DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA</th><td colspan="3" class="centro dato">${esc(solicitud.destino)}</td></tr>
+  <tr>${num(3)}<th colspan="2">DEPENDENCIA QUE SOLICITA LA PROPUESTA</th><td colspan="3" class="centro dato">${esc(solicitud.solicitante)}</td></tr>
+  <tr>${num(4,6)}${banda('DATOS DEL PROCEDIMIENTO DE SELECCIÓN')}</tr>
+  <tr class="denominacion"><th>4.1</th><th>DENOMINACIÓN DE LA CONVOCATORIA</th><td colspan="3">${esc(expediente.denominacion)}</td></tr>
+  <tr><th rowspan="2">4.2</th><th colspan="4" class="banda">TIPO DE PROCEDIMIENTO DE SELECCIÓN</th></tr>
+  <tr><td colspan="4" class="centro tipo">${esc(tramite.split(' N° ')[0])}</td></tr>
+  <tr><th>4.3</th><th>NOMENCLATURA DEL PROCEDIMIENTO</th><td colspan="3" class="centro dato">${esc(tramite)}</td></tr>
+  <tr><th>4.4</th><th>CUANTÍA DE LA CONTRATACIÓN</th><th colspan="2" class="derecha">CUANTÍA:</th>${celda(partes,'centro dato')}</tr>
+  <tr>${num(5,2)}${banda('PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD')}</tr>
+  <tr><td colspan="5" class="miembros-celda"><table class="miembros-tabla"><colgroup><col style="width:21.5%"><col style="width:51.2%"><col style="width:27.3%"></colgroup>${miembro(0,'Presidente Público Titular')}${miembro(1,'Comprador Público Suplente')}</table></td></tr>
+  <tr>${num(6,2)}${banda('SOLICITUD DE PROPUESTA')}</tr>
+  <tr><td colspan="5" class="parrafo">Por medio de la presente, se solicita proponer a los miembros que van a integrar el comité, de los cuales al menos uno es comprador público de la DEC y uno es experto o profesional que cuente con conocimiento técnico y/o experiencia en el objeto de contratación, se debe proponer también a los miembros suplentes, precisando a qué titular reemplazará en caso de ausencia.</td></tr>
+  <tr>${num(7,2)}${banda('BASE LEGAL')}</tr><tr><td colspan="5" class="legal parrafo">${esc(legal)}</td></tr>
+  <tr>${num(8,2)}${banda('OBSERVACIONES')}</tr><tr><td colspan="5" class="observaciones">&nbsp;</td></tr>
+  <tr>${num(9,2)}<td colspan="5" class="firma"></td></tr>
+  <tr><th colspan="5" class="centro">NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES</th></tr>
+  </table>`;
 }
