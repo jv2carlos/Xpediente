@@ -66,6 +66,9 @@
   }
   function llenar(clave) {
     referencias[clave] = {...guardados[clave]?.ficha._catalogo};
+    if (clave === 'propuesta') {
+      for (let i=0;i<6;i++) delete referencias[clave]['dependencia_'+i];
+    }
     opcionesNomen(clave,referencias[clave][clavesNomen[clave]],guardados[clave]?.ficha.nomenclatura);
     if (clave === 'propuesta') {
       opcionesNomen(clave,referencias.propuesta.nomenclatura_conformacion,guardados.propuesta?.ficha.conformacion,'conformacion');
@@ -283,6 +286,9 @@
       if (clave === 'propuesta') {
         if (form.elements.conformacion.value) referencias.propuesta.nomenclatura_conformacion = form.elements.conformacion.value;
         else delete referencias.propuesta.nomenclatura_conformacion;
+      }
+      if (clave === 'propuesta') {
+        for (let i=0;i<6;i++) delete referencias[clave]['dependencia_'+i];
       }
       ficha._catalogo = referencias[clave];
       ocupado = true; controles();
