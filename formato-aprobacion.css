@@ -82,5 +82,5 @@
 }
 #ap-papel .ap-titulo-seccion-anexo {
   position:absolute;left:8.5%;width:85.7%;display:flex;align-items:center;justify-content:center;
-  background:#000;color:#fff;font:bold 8pt/1 Arial,sans-serif;text-align:center;print-color-adjust:exact;
+  background:#000;color:#fff;font:bold 7pt/1 Arial,sans-serif;text-align:center;print-color-adjust:exact;
 }
