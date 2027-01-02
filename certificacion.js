@@ -101,7 +101,7 @@
   }
   ventana.oncancel = evento => { evento.preventDefault(); cerrar(); };
   ventana.querySelectorAll('[data-cerrar]').forEach(boton => boton.onclick = cerrar);
-  $('cert-nuevo').onclick = () => {
+  $('cert-nuevo').onclick = async () => {
     if (esperando || !datos) return;
     if (editando) {
       editando = false;
@@ -111,6 +111,21 @@
       controlesCert();
       $(datos.solicitud ? 'cert-editar' : 'cert-nuevo').focus();
       return;
+    }
+    if (oficial) {
+      esperando = true; controlesCert();
+      try {
+        datos = await consultar();
+        opcionesCert();
+        if (datos.solicitud) {
+          llenar(datos.solicitud);
+          $('cert-aviso').textContent = 'La solicitud ya existe. Use Editar.';
+          return;
+        }
+      } catch {
+        $('cert-aviso').textContent = 'No se pudo cargar la nomenclatura. Vuelva a intentar.';
+        return;
+      } finally { esperando = false; controlesCert(); }
     }
     llenar({informe:'', fecha:datos.fecha_previa ?? datos.hoy});
     editando = true; controlesCert();
@@ -349,8 +364,10 @@
     evento.preventDefault();
     if (!editando || esperando || !formulario.reportValidity()) return;
     const ficha = Object.fromEntries(new FormData(formulario));
-    ficha.informe = datos.solicitud?.informe || '0';
-    if (oficial) ficha.oficial_dependencia = datos.solicitud?.oficial_dependencia || ficha.solicitante;
+    if (oficial) {
+      delete ficha.informe;
+      ficha.oficial_dependencia = datos.solicitud?.oficial_dependencia || ficha.solicitante;
+    } else ficha.informe = datos.solicitud?.informe || '0';
     esperando = true; controlesCert();
     try {
       datos = await consultar(ficha);
@@ -367,7 +384,9 @@
       editando = false;
       $('cert-aviso').textContent = 'Solicitud guardada.';
     } catch (error) {
-      $('cert-aviso').textContent = error.code === '40001' ? 'La solicitud cambió en otra sesión. Cierre y vuelva a abrirla.' : 'No se pudo guardar. Revise los campos y vuelva a intentarlo.';
+      $('cert-aviso').textContent = error.code === '40001' ? 'La solicitud cambió en otra sesión. Cierre y vuelva a abrirla.' :
+        oficial && error.code === 'P0002' ? 'Seleccione una nomenclatura y dependencias vigentes de la entidad.' :
+        oficial && error.code === '22023' ? 'Revise los datos y la configuración del tipo de documento.' : 'No se pudo guardar. Revise los campos y vuelva a intentarlo.';
     } finally { esperando = false; controlesCert(); }
   };
 })();
