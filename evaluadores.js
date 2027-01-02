@@ -517,7 +517,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   } else if (au) {
     paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha,fechaRecepcion,rotulo})];
   } else if (conformacion) {
-    paginas=[hojaResolucionComite({tramite:tituloProcedimiento,oficio,rotulo,solicitud:propuesta,expediente,importe,fecha,fechaRecepcion,esc,legal,legal59})];
+    paginas=[hojaResolucionComite({tramite:tituloProcedimiento,oficio,rotulo,solicitud:propuesta,expediente,importe,fecha,fechaRecepcion,esc,legal,legal59,iniciales})];
   } else {
     paginas=[hojaSolicitudDEC({tramite:tituloProcedimiento,oficio,rotulo,solicitud:propuesta,expediente,importe,iniciales,fecha,esc,legal}),
       '<h3>PROPUESTA DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÁREA USUARIA O ÁREA COMPETENTE)</aside>'+tabla(banda(10,'PROPUESTA DE MIEMBRO(S) TITULAR(ES) Y SUPLENTE(S)',7)+'<tr><td colspan="3">Sobre la base del pedido formulado por la dependencia encargada de las contrataciones, se propone lo siguiente:</td></tr>'+miembros([2,3,4,5],['Primer miembro','Suplente','Segundo miembro','Suplente'])+bloque(11,'OBSERVACIONES','&nbsp;')+firma(12,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO RESPONSABLE DEL ÁREA USUARIA O DEL ÁREA COMPETENTE'))];
@@ -569,7 +569,8 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     article.resolucion-comite {padding:7.5mm 12.5mm 8mm}
     .resolucion-comite section {font:9pt Arial,sans-serif;color:#111}
     .resolucion-comite header,.resolucion-comite h2 {background:#61c5ed;border:1px solid #111;text-align:center;display:grid;place-items:center;padding:1mm}
-    .resolucion-comite header {height:7mm;font-size:12pt;border-bottom:0}
+    .resolucion-comite header {height:7mm;font-size:12pt;border-bottom:0;position:relative;padding-inline:12mm}
+    .resolucion-comite header small {position:absolute;right:2mm;top:50%;bottom:auto;transform:translateY(-50%);font:normal 8pt Arial,sans-serif;color:#111}
     .resolucion-comite h2 {min-height:7mm;font-size:11.5pt}
     .resolucion-comite table {table-layout:fixed;border-collapse:collapse;width:100%}
     .resolucion-comite th,.resolucion-comite td {border:1px solid #111;padding:.9mm .8mm;vertical-align:top;overflow-wrap:break-word}
@@ -718,14 +719,14 @@ function hojaSolicitudDEC({tramite,oficio,rotulo,solicitud,expediente,importe,in
   </table>`;
 }
 
-function hojaResolucionComite({tramite,oficio,rotulo,solicitud,expediente,importe,fecha,fechaRecepcion,esc,legal,legal59}) {
+function hojaResolucionComite({tramite,oficio,rotulo,solicitud,expediente,importe,fecha,fechaRecepcion,esc,legal,legal59,iniciales}) {
   const num=(n,filas=1)=>`<th class="num" rowspan="${filas}">${n}</th>`;
   const banda=t=>`<th colspan="3" class="banda">${t}</th>`;
   const sub=(n,t)=>`<th><span class="subnum">${n}</span>${t}</th>`;
   const miembros=(indices,cargos,conCabecera)=>`<table class="miembros-tabla"><colgroup><col style="width:23.4%"><col style="width:48.2%"><col style="width:28.4%"></colgroup>
   ${conCabecera?'<tr><th class="centro cab-miembro">CARGO</th><th class="centro cab-miembro">NOMBRES Y APELLIDOS</th><th class="centro cab-miembro">DEPENDENCIA</th></tr>':''}
   ${indices.map((i,j)=>`<tr><th class="cargo">${cargos[j]}</th><td class="miembro">${esc([solicitud['integrante_'+i],solicitud['dni_'+i]].filter(Boolean).join(' - '))}</td><td class="miembro-dep">${esc(solicitud['dependencia_'+i])}</td></tr>`).join('')}</table>`;
-  return `<header>DESIGNACIÓN DE COMITÉ</header><h2>${esc(tramite)}</h2>
+  return `<header>DESIGNACIÓN DE COMITÉ<small>${esc(iniciales)}</small></header><h2>${esc(tramite)}</h2>
   <table class="resolucion-tabla"><colgroup><col style="width:5.8%"><col style="width:43%"><col style="width:24.5%"><col style="width:26.7%"></colgroup>
   <tr>${num(1,2)}<th rowspan="2">DATOS DEL DOCUMENTO</th><th class="derecha">${esc(rotulo)}</th><td class="dato codigo-resolucion">${String(oficio).match(/^\d+/)?.[0] ? '<span class="numero-resolucion">'+esc(String(oficio).match(/^\d+/)[0])+'</span>'+esc(String(oficio).replace(/^\d+/,'')) : esc(oficio)}</td></tr>
   <tr><th class="derecha">Fecha</th><td class="centro dato">${esc(fecha(solicitud.fecha))}</td></tr>
