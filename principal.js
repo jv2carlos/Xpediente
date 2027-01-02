@@ -7,6 +7,17 @@ const columnas = ['tipo_procedimiento_abr','nro_procedimiento','convocatoria','d
 let panel, actual, modo='consulta', solicitud, ocupado=false;
 const moneda=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const importe=form.elements.cuantia;
+const referenciaPac=form.elements.nro_ref_pac;
+function mayusculasReferenciaPac() {
+  const valor=referenciaPac.value;
+  const mayusculas=valor.toLocaleUpperCase('es-PE');
+  if(valor===mayusculas) return;
+  const inicio=referenciaPac.selectionStart, fin=referenciaPac.selectionEnd;
+  referenciaPac.value=mayusculas;
+  if(inicio!==null) referenciaPac.setSelectionRange(inicio,fin);
+}
+referenciaPac.addEventListener('input',e=>{if(!e.isComposing) mayusculasReferenciaPac();});
+referenciaPac.addEventListener('compositionend',mayusculasReferenciaPac);
 function numeroCuantia(texto) {
   const valor=texto.trim();
   if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(valor)) return null;
@@ -87,7 +98,7 @@ function mostrar(r) {
         historico.dataset.historico='1';input.add(historico);
       }
     }
-    input.value=input===importe ? (valor===''?(modo==='nuevo'?'0.00':''):moneda.format(valor)) : input.type==='date'?String(valor).slice(0,10):valor;
+    input.value=input===importe ? (valor===''?(modo==='nuevo'?'0.00':''):moneda.format(valor)) : input===referenciaPac ? String(valor).toLocaleUpperCase('es-PE') : input.type==='date'?String(valor).slice(0,10):valor;
   }
   importe.setCustomValidity('');
   $('codigo').textContent=r ? codigoExpediente(r) : modo==='nuevo'?'Nuevo expediente':'Seleccione un procedimiento';
@@ -178,6 +189,7 @@ form.onsubmit=async event=>{
   if(ocupado||modo==='consulta'||!form.reportValidity())return;
   const ficha=Object.fromEntries(inputs.filter(x=>!x.readOnly).map(x=>[x.name,x.value.trim()||null]));
   ficha.denominacion = form.elements.denominacion.value.trim().toLocaleUpperCase('es-PE');
+  ficha.nro_ref_pac = referenciaPac.value.trim().toLocaleUpperCase('es-PE') || null;
   ficha.cuantia=numeroCuantia(importe.value);
   if(ficha.cuantia===null){importe.setCustomValidity('Ingrese una cuantía con hasta dos decimales.');importe.reportValidity();return;}
   ficha.tipo_procedimiento_abr=panel.tipos?.[ficha.tipo_procedimiento] || (actual?.tipo_procedimiento===ficha.tipo_procedimiento?actual.tipo_procedimiento_abr:null);
