@@ -105,6 +105,48 @@ function mostrar(r) {
   $('codigo').textContent=r ? codigoExpediente(r) : modo==='nuevo'?'Nuevo expediente':'Seleccione un procedimiento';
   controles();
 }
+// Ajusta las columnas numéricas al contenido visible sin ampliar el grid.
+const medirColumnas = document.createElement('canvas').getContext('2d');
+const tablaProcedimientos = document.querySelector('.procedimientos-grid');
+const contenedorProcedimientos = tablaProcedimientos.closest('.tabla');
+let ajustePendiente = false;
+function ajustarColumnasProcedimientos() {
+  if (!medirColumnas || !contenedorProcedimientos.clientWidth) return;
+  const columnasHtml = [...tablaProcedimientos.querySelectorAll('col')];
+  const indices = [1, 4, 6, 7];
+  function anchoCelda(celda) {
+    const estilo = getComputedStyle(celda);
+    const texto = celda.firstElementChild || celda;
+    const fuente = getComputedStyle(texto);
+    medirColumnas.font = [fuente.fontWeight, fuente.fontSize, fuente.fontFamily].join(' ');
+    return Math.ceil(medirColumnas.measureText(celda.textContent).width +
+      parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight) +
+      parseFloat(estilo.borderLeftWidth) + parseFloat(estilo.borderRightWidth) + 2);
+  }
+  const cabeceras = indices.map(i => anchoCelda(tablaProcedimientos.tHead.rows[0].cells[i]));
+  const anchos = indices.map((i, posicion) => Math.max(cabeceras[posicion],
+    ...[...$('filas').rows].map(fila => anchoCelda(fila.cells[i]))));
+  // Reserva espacio para Denominación y las demás columnas.
+  const limite = contenedorProcedimientos.clientWidth * 0.42;
+  const base = cabeceras.reduce((a,b) => a+b, 0);
+  const total = anchos.reduce((a,b) => a+b, 0);
+  const factor = total <= limite ? 1 : Math.max(0, (limite - base) / Math.max(1, total - base));
+  indices.forEach((i, posicion) => {
+    columnasHtml[i].style.width = Math.ceil(cabeceras[posicion] + (anchos[posicion] - cabeceras[posicion]) * factor) + 'px';
+  });
+}
+function programarAjusteColumnas() {
+  if (ajustePendiente) return;
+  ajustePendiente = true;
+  requestAnimationFrame(() => { ajustePendiente = false; ajustarColumnasProcedimientos(); });
+}
+if (typeof ResizeObserver !== 'undefined') {
+  let anchoAnterior = 0;
+  new ResizeObserver(() => {
+    const ancho = contenedorProcedimientos.clientWidth;
+    if (ancho !== anchoAnterior) { anchoAnterior = ancho; programarAjusteColumnas(); }
+  }).observe(contenedorProcedimientos);
+} else window.addEventListener('resize', programarAjusteColumnas);
 function listar(preferido) {
   if(!panel || modo!=='consulta') return;
   const buscar=document.querySelector('[name=buscar]:checked').value;
@@ -153,6 +195,7 @@ function listar(preferido) {
       }
     };
   }
+  programarAjusteColumnas();
   mostrar(actual);
   $('estado').textContent=filas.length?'':texto?'Sin coincidencias.':'Aún no tiene procedimientos registrados.';
 }
