@@ -144,3 +144,6 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 .pie .pie-acciones #reporte-principal { margin-left:0; align-self:stretch; background:#f4ca42; color:#28200d; }
 .pie .pie-acciones #abrir-tipo-documento { background:#d8e9f5; color:#173c5d; }
 @media(max-width:750px) { .pie .pie-acciones { flex-wrap:wrap; gap:8px; } }
+
+/* Columna Estado del grid de procedimientos. */
+.tabla .procedimientos-grid :is(th,td):last-child { font-size:calc(13px - 2pt); }
