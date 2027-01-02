@@ -70,7 +70,8 @@ function controles() {
   $('guardar').disabled=lectura || ocupado;
   $('editar').textContent = modo === 'nuevo' ? 'Cancelar' : 'Editar';
   $('editar').disabled = ocupado || (modo !== 'nuevo' && (!lectura || !actual));
-  $('nuevo').disabled=!panel || !lectura || ocupado;
+  $('nuevo').textContent=modo === 'editar' ? 'Cancelar' : 'Nuevo';
+  $('nuevo').disabled=!panel || ocupado || modo === 'nuevo';
   $('guardar').textContent = modo === 'editar' ? 'Actualizar' : 'Guardar';
 }
 function numeroConvocatoria(r) {
@@ -169,7 +170,17 @@ async function cargar(preferido) {
 }
 $('consulta').oninput=()=>listar(actual?.id);
 document.querySelectorAll('[name=buscar]').forEach(el=>el.onchange=()=>listar(actual?.id));
-$('nuevo').onclick=()=>{modo='nuevo';solicitud=crypto.randomUUID();mostrar(null);form.elements.tipo_procedimiento.focus();};
+$('nuevo').onclick=()=>{
+  if (ocupado || !panel) return;
+  if (modo === 'editar') {
+    modo='consulta';
+    listar(actual?.id);
+    $('editar').focus();
+    return;
+  }
+  if (modo !== 'consulta') return;
+  modo='nuevo';solicitud=crypto.randomUUID();mostrar(null);form.elements.tipo_procedimiento.focus();
+};
 $('editar').onclick = () => {
   if (ocupado) return;
   if (modo === 'nuevo') {
