@@ -480,8 +480,17 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   const fechaRecepcion = fechaCorta(expediente.fecha_recepcion);
   const codigoDocumento = conformacion ? 'Conform_Comite' : au ? 'Solic_AU' : 'Solic_Comite';
   const rotulo = rotuloDocumento(numeros,codigoDocumento,conformacion ? 'RESOLUCION' : au ? 'CARTA' : 'MEMORANDUM');
+  const partesNomen = nomenComite.split('-').filter(Boolean);
+  const siglaEntidad = partesNomen.length > 1 ? partesNomen.pop() : (nomenComite === expediente.sigla ? nomenComite : '');
+  const prefijoComite = partesNomen.join('-') || 'COMITÉ';
+  const tipoAbreviado = expediente.tipo_procedimiento_abr || String(codigo).match(/^([A-Z-]+)-\d/)?.[1] || '';
+  const nombreResolucion = ('-'+prefijoComite+'-').includes('-'+tipoAbreviado+'-')
+    ? [prefijoComite,siglaEntidad].filter(Boolean).join('-')
+    : [prefijoComite,tipoAbreviado,siglaEntidad].filter(Boolean).join('-');
+  const numeroProceso = String(expediente.nro_procedimiento ?? String(codigo).match(/\d+/)?.[0] ?? '').padStart(3,'0');
+  const anioProceso = expediente.anio_expediente || String(codigo).match(/-(\d{4})-/)?.[1] || '';
   const oficio = conformacion
-    ? (nomenComite ? [numeroDocumento(numeros,codigoDocumento,String(expediente.nro_procedimiento).padStart(3,'0')), expediente.anio_expediente, expediente.tipo_procedimiento_abr, nomenComite].join('-') : '')
+    ? (nomenComite ? [numeroProceso,anioProceso,nombreResolucion].filter(Boolean).join('-') : '')
     : [numeroDocumento(numeros,codigoDocumento,propuesta.oficio), propuesta.nomenclatura].filter(Boolean).join('-');
   const tipo = expediente.tipo_procedimiento;
   const tramite = [tipo, 'N°', codigo.replace(/^[^-]+(?:-[A-Z]+)*-(?=\d)/,'').split('-').slice(0,-1).join('-')].join(' ');
@@ -496,6 +505,9 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   const legal59 = 'Artículo 59. Comité 59.1. La autoridad de la gestión administrativa designa a los integrantes titulares y suplentes de los comités. Los suplentes solo actúan en ausencia de los titulares, tomando su lugar en adelante. En dicho caso, la autoridad de la gestión administrativa evalúa el motivo de la ausencia del titular a efectos de determinar su responsabilidad, si la hubiere.';
   const encabezado = `<header${conformacion ? ' class="titulo-comite"' : a4 ? '' : ' class="titulo-dec"'}>${titulo}${au?'':`<small>${esc(iniciales)}</small>`}</header><h2>${esc(tramite)}</h2>`;
   const tabla = cuerpo => `<table><colgroup><col style="width:6%"><col style="width:${conformacion ? 32 : 31}%"><col style="width:${conformacion ? 36 : 34}%"><col style="width:${conformacion ? 26 : 29}%"></colgroup>${cuerpo}</table>`;
+  const tipoCompleto = [tipo, ...(!/\bPARA\b/i.test(tipo || '') ? [({BIEN:'PARA BIENES','SERVICIO EN GENERAL':'PARA SERVICIOS EN GENERAL','CONSULTORIA DE OBRA':'PARA CONSULTORÍA DE OBRA',OBRA:'PARA OBRAS'})[expediente.objeto_contractual] || ''] : [])].filter(Boolean).join(' ');
+  const codigoCompleto = String(codigo).replace(/^[A-Z-]+(?=\d)/,'');
+  const tituloProcedimiento = tipoCompleto+' N° '+codigoCompleto;
   let paginas;
   if (anexo) {
     const fechaAnexo = fechaCortaHoy();
@@ -505,21 +517,8 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   } else if (au) {
     paginas = [hojaSolicitudAU({titulo,tramite,oficio,solicitud:propuesta,expediente,iniciales,esc,fecha,fechaRecepcion,rotulo})];
   } else if (conformacion) {
-    paginas=[encabezado+tabla(
-      banda(1,'DATOS DEL DOCUMENTO',3)+fila(null,rotulo,oficio)+fila(null,'Fecha',fecha(propuesta.fecha))+
-      banda(2,'DATOS DEL PROCEDIMIENTO DE SELECCIÓN',6)+
-      fila(null,'TIPO DE PROCEDIMIENTO',tipo)+fila(null,'OBJETO CONTRACTUAL',expediente.objeto_contractual)+
-      fila(null,'DENOMINACIÓN DE LA CONVOCATORIA',expediente.denominacion,'den-convocatoria')+fila(null,'CUANTÍA DE LA CONTRATACIÓN',importe)+fila(null,'NÚMERO DE REFERENCIA DEL PAC',expediente.nro_ref_pac)+
-      banda(3,'DATOS DEL REQUERIMIENTO',3)+fila(null,'Nro. requerimiento / expediente',expediente.nro_rq)+fila(null,'Fecha de recepción',fechaRecepcion)+
-      banda(4,'DATOS DE LOS MIEMBROS TITULARES DEL COMITÉ DE SELECCIÓN',5)+miembros([0,2,4],['Presidente','Primer miembro','Segundo miembro'])+
-      banda(5,'DATOS DE LOS MIEMBROS SUPLENTES DEL COMITÉ DE SELECCIÓN',5)+miembros([1,3,5],['Suplente del presidente','Suplente del primer miembro','Suplente del segundo miembro'])+
-      bloque(6,'BASE LEGAL',`<div class="legal">${legal}<br>${legal59}</div>`)+bloque(7,'OBSERVACIONES','&nbsp;')+
-      bloque(8,'DECISIÓN QUE SE ADOPTA','Procédase a designar a los miembros titulares y suplentes del procedimiento mencionado en el numeral 2, de acuerdo con el detalle del numeral 4 (titulares) y del numeral 5 (suplentes).')+
-      firma(9,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE'))];
+    paginas=[hojaResolucionComite({tramite:tituloProcedimiento,oficio,rotulo,solicitud:propuesta,expediente,importe,fecha,fechaRecepcion,esc,legal,legal59})];
   } else {
-    const tipoCompleto = [tipo, ...(!/\bPARA\b/i.test(tipo || '') ? [({BIEN:'PARA BIENES','SERVICIO EN GENERAL':'PARA SERVICIOS EN GENERAL','CONSULTORIA DE OBRA':'PARA CONSULTORÍA DE OBRA',OBRA:'PARA OBRAS'})[expediente.objeto_contractual] || ''] : [])].filter(Boolean).join(' ');
-    const codigoCompleto = String(codigo).replace(/^[A-Z-]+(?=\d)/,'');
-    const tituloProcedimiento = tipoCompleto+' N° '+codigoCompleto;
     paginas=[hojaSolicitudDEC({tramite:tituloProcedimiento,oficio,rotulo,solicitud:propuesta,expediente,importe,iniciales,fecha,esc,legal}),
       '<h3>PROPUESTA DE MIEMBROS DEL COMITÉ</h3><aside>(PARA SER LLENADO POR EL ÁREA USUARIA O ÁREA COMPETENTE)</aside>'+tabla(banda(10,'PROPUESTA DE MIEMBRO(S) TITULAR(ES) Y SUPLENTE(S)',7)+'<tr><td colspan="3">Sobre la base del pedido formulado por la dependencia encargada de las contrataciones, se propone lo siguiente:</td></tr>'+miembros([2,3,4,5],['Primer miembro','Suplente','Segundo miembro','Suplente'])+bloque(11,'OBSERVACIONES','&nbsp;')+firma(12,'NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO RESPONSABLE DEL ÁREA USUARIA O DEL ÁREA COMPETENTE'))];
   }
@@ -567,6 +566,37 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     .solicitud-dec .miembros-tabla {margin:0;width:100%;border-collapse:collapse}
     .solicitud-dec .miembros-tabla td {font-weight:bold}
     .solicitud-dec table tr {break-inside:avoid}
+    article.resolucion-comite {padding:7.5mm 12.5mm 8mm}
+    .resolucion-comite section {font:9pt Arial,sans-serif;color:#111}
+    .resolucion-comite header,.resolucion-comite h2 {background:#61c5ed;border:1px solid #111;text-align:center;display:grid;place-items:center;padding:1mm}
+    .resolucion-comite header {height:7mm;font-size:12pt;border-bottom:0}
+    .resolucion-comite h2 {min-height:7mm;font-size:11.5pt}
+    .resolucion-comite table {table-layout:fixed;border-collapse:collapse;width:100%}
+    .resolucion-comite th,.resolucion-comite td {border:1px solid #111;padding:.9mm .8mm;vertical-align:top;overflow-wrap:break-word}
+    .resolucion-comite th {background:#c4eaf7;text-align:left;font-size:8.5pt}
+    .resolucion-comite td {background:#fff;font-size:8.5pt}
+    .resolucion-comite .num {text-align:center}
+    .resolucion-comite .centro {text-align:center;vertical-align:middle}
+    .resolucion-comite .derecha {text-align:right;font-weight:normal;vertical-align:middle}
+    .resolucion-comite .dato {font-weight:bold;vertical-align:middle}
+    .resolucion-comite .numero-resolucion {color:#b00000}
+    .resolucion-comite .codigo-resolucion {font-size:7pt;white-space:nowrap;letter-spacing:-.1pt}
+    .resolucion-comite .tipo {font-size:12pt;font-weight:bold;height:7mm}
+    .resolucion-comite .subnum {display:inline-block;min-width:12mm;text-align:center}
+    .resolucion-comite .denominacion {height:22mm}
+    .resolucion-comite .area {height:19mm}
+    .resolucion-comite .texto-largo {font-size:7pt;text-align:justify}
+    .resolucion-comite .miembros-celda {padding:0}
+    .resolucion-comite .miembros-tabla {margin:0}
+    .resolucion-comite .miembros-tabla th,.resolucion-comite .miembros-tabla td {vertical-align:middle}
+    .resolucion-comite .cab-miembro {background:#eee;text-align:center}
+    .resolucion-comite .cargo {font-weight:normal;padding-left:3mm;height:8mm}
+    .resolucion-comite .miembro,.resolucion-comite .miembro-dep {font-size:8pt}
+    .resolucion-comite .legal {font-size:8pt;color:#153dad;height:32mm}
+    .resolucion-comite .parrafo {text-align:justify;line-height:1.15;padding:1mm}
+    .resolucion-comite .observaciones {height:5mm}
+    .resolucion-comite .firma {height:29mm}
+    .resolucion-comite tr {break-inside:avoid}
     .den-convocatoria td {line-height:1.2;height:calc(5lh + 6px)}
     nav.conformacion #cerrar {background:#841c2d;color:white;border:1px solid #631523}
     .titulo-comite {height:calc(2lh + 20px);display:grid;place-items:center;padding-inline:3em}
@@ -589,7 +619,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     .au .destinatario p {margin:5mm 0 0}
     .au .miembro {height:6mm}
     .au .centro th {text-align:center}
-    </style><nav${conformacion ? ' class="conformacion"' : ''}>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article${anexo?' class="anexo03"': !au && !conformacion && i===0 ? ' class="solicitud-dec"' : ''}><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
+    </style><nav${conformacion ? ' class="conformacion"' : ''}>Vista previa · ${esc(codigo)} <button id="imprimir">Imprimir / Guardar PDF</button><button id="cerrar">Cerrar</button></nav>${paginas.map((p,i)=>`<article${anexo?' class="anexo03"': conformacion ? ' class="resolucion-comite"' : !au && i===0 ? ' class="solicitud-dec"' : ''}><main><section>${p}</section></main><footer>${i+1} de ${paginas.length}</footer></article>`).join('')}</html>`);
   doc.close();
   function ajustar() {
     for(const main of doc.querySelectorAll('main')) {
@@ -685,5 +715,40 @@ function hojaSolicitudDEC({tramite,oficio,rotulo,solicitud,expediente,importe,in
   <tr>${num(8,2)}${banda('OBSERVACIONES')}</tr><tr><td colspan="5" class="observaciones">&nbsp;</td></tr>
   <tr>${num(9,2)}<td colspan="5" class="firma"></td></tr>
   <tr><th colspan="5" class="centro">NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES</th></tr>
+  </table>`;
+}
+
+function hojaResolucionComite({tramite,oficio,rotulo,solicitud,expediente,importe,fecha,fechaRecepcion,esc,legal,legal59}) {
+  const num=(n,filas=1)=>`<th class="num" rowspan="${filas}">${n}</th>`;
+  const banda=t=>`<th colspan="3" class="banda">${t}</th>`;
+  const sub=(n,t)=>`<th><span class="subnum">${n}</span>${t}</th>`;
+  const miembros=(indices,cargos,conCabecera)=>`<table class="miembros-tabla"><colgroup><col style="width:23.4%"><col style="width:48.2%"><col style="width:28.4%"></colgroup>
+  ${conCabecera?'<tr><th class="centro cab-miembro">CARGO</th><th class="centro cab-miembro">NOMBRES Y APELLIDOS</th><th class="centro cab-miembro">DEPENDENCIA</th></tr>':''}
+  ${indices.map((i,j)=>`<tr><th class="cargo">${cargos[j]}</th><td class="miembro">${esc([solicitud['integrante_'+i],solicitud['dni_'+i]].filter(Boolean).join(' - '))}</td><td class="miembro-dep">${esc(solicitud['dependencia_'+i])}</td></tr>`).join('')}</table>`;
+  return `<header>CONFORMACIÓN DE COMITÉ</header><h2>${esc(tramite)}</h2>
+  <table class="resolucion-tabla"><colgroup><col style="width:5.8%"><col style="width:43%"><col style="width:24.5%"><col style="width:26.7%"></colgroup>
+  <tr>${num(1,2)}<th rowspan="2">DATOS DEL DOCUMENTO</th><th class="derecha">${esc(rotulo)}</th><td class="dato codigo-resolucion">${String(oficio).match(/^\d+/)?.[0] ? '<span class="numero-resolucion">'+esc(String(oficio).match(/^\d+/)[0])+'</span>'+esc(String(oficio).replace(/^\d+/,'')) : esc(oficio)}</td></tr>
+  <tr><th class="derecha">Fecha</th><td class="centro dato">${esc(fecha(solicitud.fecha))}</td></tr>
+  <tr>${num(2,6)}${banda('DATOS DEL PROCEDIMIENTO DE SELECCIÓN:')}</tr>
+  <tr><td colspan="3" class="tipo centro">${esc(tramite.split(' N° ')[0])}</td></tr>
+  <tr>${sub('2.2','OBJETO CONTRACTUAL')}<td colspan="2" class="centro dato">${esc(({BIEN:'BIENES','SERVICIO EN GENERAL':'SERVICIOS EN GENERAL',OBRA:'OBRAS'})[expediente.objeto_contractual] || expediente.objeto_contractual)}</td></tr>
+  <tr class="denominacion">${sub('2.3','DENOMINACIÓN DE LA CONVOCATORIA')}<td colspan="2" class="texto-largo">${esc(expediente.denominacion)}</td></tr>
+  <tr>${sub('2.4','CUANTÍA DE LA CONTRATACIÓN')}<th class="derecha">CUANTÍA:</th><td class="centro dato cuantia">${esc(importe)}</td></tr>
+  <tr>${sub('2.5','NÚMERO DE REFERENCIA DEL PAC')}<td colspan="2" class="centro">${esc(expediente.nro_ref_pac)}</td></tr>
+  <tr class="area"><th>3</th><th>ÁREA USUARIA</th><td colspan="2" class="texto-largo">${esc(expediente.area_usuaria || expediente.denominacion)}</td></tr>
+  <tr>${num(4,2)}<th rowspan="2">DATOS DEL REQUERIMIENTO</th><th class="derecha">Número</th><td class="centro dato">${esc(expediente.nro_rq)}</td></tr>
+  <tr><th class="derecha">Fecha de Recepción</th><td class="centro dato">${esc(fechaRecepcion)}</td></tr>
+  <tr>${num(5,2)}${banda('DATOS DE LOS MIEMBROS TITULARES DEL COMITÉ DE SELECCIÓN')}</tr>
+  <tr><td colspan="3" class="miembros-celda">${miembros([0,2,4],['Presidente','Primer Miembro','Segundo Miembro'],true)}</td></tr>
+  <tr>${num(6,2)}${banda('DATOS DE LOS MIEMBROS SUPLENTES DEL COMITÉ DE SELECCIÓN')}</tr>
+  <tr><td colspan="3" class="miembros-celda">${miembros([1,3,5],['Suplente del Presidente','Suplente del Primer Miembro','Suplente del Segundo Miembro'],false)}</td></tr>
+  <tr>${num(7,2)}${banda('BASE LEGAL')}</tr>
+  <tr><td colspan="3" class="legal parrafo">${esc(legal)}<br><br>${esc(legal59)}</td></tr>
+  <tr>${num(8,2)}${banda('OBSERVACIONES')}</tr>
+  <tr><td colspan="3" class="observaciones">&nbsp;</td></tr>
+  <tr>${num(9,2)}${banda('DECISIÓN QUE SE ADOPTA')}</tr>
+  <tr><td colspan="3" class="parrafo">Procédase a designar a los miembros titulares y suplentes del procedimiento mencionado en el numeral 2, de acuerdo con el detalle de los numerales 5 (titulares) y 6 (suplentes) del presente documento.</td></tr>
+  <tr>${num(10,2)}<td colspan="3" class="firma"></td></tr>
+  <tr><th colspan="3" class="centro">NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE</th></tr>
   </table>`;
 }
