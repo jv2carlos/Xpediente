@@ -147,3 +147,20 @@ textarea[name="denominacion"] { text-transform: uppercase; }
 
 /* Columna Estado del grid de procedimientos. */
 .tabla .procedimientos-grid :is(th,td):last-child { font-size:calc(13px - 2pt); }
+
+/* Ayuda de nomenclaturas al pasar el puntero o usar el teclado. */
+.campo-ayuda-nomenclatura { position:relative; }
+.campo-ayuda-nomenclatura > .nomenclatura-ayuda {
+  display:none;position:absolute;bottom:calc(100% + 5px);left:0;z-index:20;
+  width:340px;max-width:85vw;padding:3px;background:#fff;border:1px solid #172733;
+  box-shadow:0 3px 9px #0003;pointer-events:none;
+}
+@media (hover:hover) {
+  .campo-ayuda-nomenclatura:hover > .nomenclatura-ayuda { display:block; }
+}
+.campo-ayuda-nomenclatura:has(:focus-visible) > .nomenclatura-ayuda { display:block; }
+.nomenclatura-ayuda table { border-collapse:collapse;width:100%;font:13px Arial,sans-serif; }
+.nomenclatura-ayuda :is(th,td) { border:1px solid #172733;padding:3px 5px;white-space:normal;text-align:left; }
+.nomenclatura-ayuda thead th { position:static;background:#fff;color:#a00000;font-weight:bold; }
+.nomenclatura-ayuda tbody th { position:static;background:#89cce8;color:#102739;width:50%;text-align:center;font-weight:normal; }
+.nomenclatura-ayuda tbody td { background:#fff;color:#102739; }
