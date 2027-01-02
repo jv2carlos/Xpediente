@@ -71,3 +71,11 @@
 #ap-form .ap-antecedentes input[name="fecha_designacion"]{background:#fff2b6}
 
 #ap-certificaciones select[data-campo="f_financiamiento"] option{font-size:calc(1em + 2pt)}
+
+/* Tamaño de los rótulos y datos de certificaciones. */
+.ap-presupuesto h4{font-size:calc(13px + 2pt);text-transform:uppercase}
+.ap-presupuesto table{font-size:calc(11px + 2pt)}
+.ap-presupuesto th{font-size:calc(10px + 2pt)}
+#ap-form .ap-presupuesto td :is(input,select){font-size:calc(11px + 2pt)}
+#ap-form .ap-presupuesto td input[type=date]{font-size:calc(10px + 2pt)}
+#ap-certificaciones select[data-campo="f_financiamiento"] option{font-size:inherit}

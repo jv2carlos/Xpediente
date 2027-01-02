@@ -26,6 +26,20 @@
   let datos, registro, editando = false, esperando = false;
   const aviso = $('ap-aviso');
   const listas = ['segmentacion','pagos','dependencia','nomenclatura'];
+  let claseAutomatica = false;
+  function sincronizarClase() {
+    const nombre = campos.segmentacion.selectedOptions[0]?.textContent ?? '';
+    const basica = /basica/i.test(nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    if (basica) {
+      for (const radio of campos.clase) radio.checked = radio.value === 'si';
+      claseAutomatica = true;
+    } else if (claseAutomatica) {
+      for (const radio of campos.clase) radio.checked = false;
+      claseAutomatica = false;
+    }
+  }
+  campos.segmentacion.addEventListener('change', sincronizarClase);
+  for (const radio of campos.clase) radio.addEventListener('change', () => { claseAutomatica = false; });
   function controles() {
     editables.disabled = !editando || esperando;
     $('ap-nuevo').textContent = editando ? 'Cancelar' : 'Nuevo';
@@ -94,6 +108,8 @@
       else if (['poi','referencia','no_objecion','competitivo'].includes(nombre)) campo.selectedIndex = datos.existe ? -1 : 0;
       else campo.value = '';
     }
+    claseAutomatica = false;
+    sincronizarClase();
     cuerpo.replaceChildren();
     const filas = datos.certificaciones?.length ? datos.certificaciones : [{
       ccp:datos.valores.ccp,monto:actual.cuantia,fecha:datos.valores.fecha_ccp,f_financiamiento:'09',meta:actual.meta,clasificador:datos.clasificador_gasto
