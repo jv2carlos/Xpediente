@@ -480,17 +480,11 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
   const fechaRecepcion = fechaCorta(expediente.fecha_recepcion);
   const codigoDocumento = conformacion ? 'Conform_Comite' : au ? 'Solic_AU' : 'Solic_Comite';
   const rotulo = rotuloDocumento(numeros,codigoDocumento,conformacion ? 'RESOLUCION' : au ? 'CARTA' : 'MEMORANDUM');
-  const partesNomen = nomenComite.split('-').filter(Boolean);
-  const siglaEntidad = partesNomen.length > 1 ? partesNomen.pop() : (nomenComite === expediente.sigla ? nomenComite : '');
-  const prefijoComite = partesNomen.join('-') || 'COMITÉ';
   const tipoAbreviado = expediente.tipo_procedimiento_abr || String(codigo).match(/^([A-Z-]+)-\d/)?.[1] || '';
-  const nombreResolucion = ('-'+prefijoComite+'-').includes('-'+tipoAbreviado+'-')
-    ? [prefijoComite,siglaEntidad].filter(Boolean).join('-')
-    : [prefijoComite,tipoAbreviado,siglaEntidad].filter(Boolean).join('-');
   const numeroProceso = String(expediente.nro_procedimiento ?? String(codigo).match(/\d+/)?.[0] ?? '').padStart(3,'0');
   const anioProceso = expediente.anio_expediente || String(codigo).match(/-(\d{4})-/)?.[1] || '';
   const oficio = conformacion
-    ? (nomenComite ? [numeroProceso,anioProceso,nombreResolucion].filter(Boolean).join('-') : '')
+    ? (nomenComite ? [numeroProceso,anioProceso,tipoAbreviado,nomenComite].filter(Boolean).join('-') : '')
     : [numeroDocumento(numeros,codigoDocumento,propuesta.oficio), propuesta.nomenclatura].filter(Boolean).join('-');
   const tipo = expediente.tipo_procedimiento;
   const tramite = [tipo, 'N°', codigo.replace(/^[^-]+(?:-[A-Z]+)*-(?=\d)/,'').split('-').slice(0,-1).join('-')].join(' ');
@@ -570,7 +564,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     .resolucion-comite section {font:9pt Arial,sans-serif;color:#111}
     .resolucion-comite header,.resolucion-comite h2 {background:#61c5ed;border:1px solid #111;text-align:center;display:grid;place-items:center;padding:1mm}
     .resolucion-comite header {height:7mm;font-size:12pt;border-bottom:0;position:relative;padding-inline:12mm}
-    .resolucion-comite header small {position:absolute;right:2mm;top:50%;bottom:auto;transform:translateY(-50%);font:normal 8pt Arial,sans-serif;color:#111}
+    .resolucion-comite header small {position:absolute;right:2mm;top:50%;bottom:auto;transform:translateY(-50%);font:bold 7pt Arial,sans-serif;color:#111}
     .resolucion-comite h2 {min-height:7mm;font-size:11.5pt}
     .resolucion-comite table {table-layout:fixed;border-collapse:collapse;width:100%}
     .resolucion-comite th,.resolucion-comite td {border:1px solid #111;padding:.9mm .8mm;vertical-align:top;overflow-wrap:break-word}
