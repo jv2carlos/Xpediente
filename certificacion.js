@@ -71,7 +71,8 @@
     $('propuesta-oficial').hidden = !oficial;
     $('propuesta-oficial').disabled = !oficial;
     $('cert-titulo').textContent = oficial ? tituloOficial : 'Solicitud de Certificación';
-    $('cert-rotulo-numero').textContent = oficial ? 'Número de oficio' : 'Número de informe';
+    $('cert-rotulo-numero').textContent = oficial ? 'Documento N°' : 'Número de informe';
+    $('cert-rotulo-destino').textContent = oficial ? 'Dependencia encargada de las contrataciones' : 'Dependencia a la que se dirige la solicitud';
     $('previa-titulo').textContent = 'Vista previa · ' + $('cert-titulo').textContent;
     formulario.querySelector('.cert-prevision').style.display = oficial ? 'none' : '';
     campos.informe.pattern = oficial ? '[0-9]{1,100}' : '.*';
@@ -149,7 +150,7 @@
     const convocatoria = $('codigo').textContent.split('-').pop();
     const proceso = tipo+' N° '+e([nro,anio,'OC',sigla,convocatoria].join('-'));
     const numeroDesignacion = numeroDocumento(numeros,'Desig_OC',nro);
-    const rotulo = rotuloDocumento(numeros,designacion ? 'Desig_OC' : 'Sol_OficialC',designacion ? 'INFORME' : 'OFICIO');
+    const rotulo = designacion ? rotuloDocumento(numeros,'Desig_OC','INFORME') : 'DOCUMENTO N°';
     const informe = designacion ? [numeroDesignacion,anio,'OC',actual.tipo_procedimiento_abr,sigla].join('-') :
       [String(sol.informe).padStart(3,'0'),fechaCorta(sol.fecha).slice(-4),sol.nomenclatura.replace(/^\d{4}-/,'')].join('-');
     const monto = e($('cert-cuantia').value);
@@ -175,14 +176,14 @@
       seccion(7,banda('DECISIÓN QUE SE ADOPTA')+'<p>Procédase a designar como <strong>OFICIAL DE COMPRA</strong> para el procedimiento de selección: <strong>'+proceso+'</strong>, de acuerdo con el detalle de los numerales 2 y 4 del presente documento.</p>')+
       seccion(8,firma('NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL FUNCIONARIO COMPETENTE')) :
       '<h4>SOLICITUD DE DESIGNACIÓN DE OFICIAL DE COMPRA</h4><small>(PARA SER LLENADO POR EL ÓRGANO ENCARGADO DE LAS CONTRATACIONES DE LA ENTIDAD)</small>'+documento+
-      seccion(2,fila('DEPENDENCIA A LA CUAL SE SOLICITA LA PROPUESTA',e(sol.destino),'destino'))+
+      seccion(2,fila('DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES',e(sol.destino),'destino'))+
       seccion(3,fila('DEPENDENCIA QUE SOLICITA LA PROPUESTA',e(sol.solicitante)))+
       seccion(4,banda('DATOS DEL PROCEDIMIENTO DE SELECCIÓN')+fila('4.1　 DENOMINACIÓN DE LA CONVOCATORIA',e(actual.denominacion),'den')+
         banda('4.2　 TIPO DE PROCEDIMIENTO DE SELECCIÓN')+'<h2>'+tipo+'</h2>'+fila('4.3　 NOMENCLATURA DEL PROCEDIMIENTO',proceso)+fila('4.4　 CUANTÍA DE LA CONTRATACIÓN',monto))+
       seccion(5,banda('PROPUESTA DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES DE LA ENTIDAD')+persona)+
       seccion(6,banda('SOLICITUD DE PROPUESTA')+'<p>Por medio de la presente, se solicita proponer al OFICIAL DE COMPRA, de los cuales es comprador público de la DEC.</p>')+base(7)+obs(8)+
       seccion(9,firma('NOMBRE, DENOMINACIÓN DEL CARGO Y FIRMA DEL JEFE DE LA DEPENDENCIA ENCARGADA DE LAS CONTRATACIONES'));
-    const css = '@page{size:letter portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd;font:8.5pt Arial;color:#111}.papel{background:white;width:215.9mm;min-height:279.4mm;margin:auto;padding:19mm 25mm 12mm 22mm}.marco{border:1.5pt solid black}header{background:#ffda68;text-align:center;position:relative;padding:2mm 7mm}header i{position:absolute;right:2px;top:3mm;font:bold 6pt Arial}h1,h2,h3,h4,p{margin:0}h1,h2{font-size:12pt;text-align:center;padding:2mm}header h2{font-size:10.5pt;margin-top:2mm;padding-inline:0}h3,b,aside{background:#fff2cc}h3,h4,small{display:block;padding:1mm;font-size:8.5pt}h4,small{background:#eee}small{font-size:7pt}section{display:grid;grid-template-columns:5% 1fr;border-top:1.2pt solid black}section>div{min-width:0}aside{text-align:center;font-weight:bold;border-right:1px solid;padding-top:1mm}.fila,.persona,.ficha{display:grid;border-top:1px solid}.fila{grid-template-columns:37% 1fr}.ficha{grid-template-columns:37% 1fr}.ficha .fila{grid-template-columns:33% 1fr}.fila>*,.persona>*,.ficha>b{padding:1mm;overflow-wrap:anywhere}.fila>b,.persona>*+*,.ficha>b{border-right:1px solid}.persona{grid-template-columns:23% 53% 24%;align-items:stretch;text-align:center;font-weight:bold;min-height:8mm}.persona>*{align-content:center;border-right:1px solid}.persona>:last-child{border:0}.den{min-height:13mm}.destino span{color:#b00000;font-weight:bold;text-align:center}p{padding:1.3mm;text-align:justify}.legal{color:#1744a5;min-height:16mm}.observaciones{height:4mm}.firma{height:30mm}.pie{text-align:center;border-top:1px solid}.columnas{min-height:6mm}@media print{body{background:white}}';
+    const css = '@page{size:letter portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd;font:8.5pt Arial;color:#111}.papel{background:white;width:215.9mm;min-height:279.4mm;margin:auto;padding:19mm 25mm 12mm 22mm}.marco{border:1.5pt solid black}header{background:#ffda68;text-align:center;position:relative;padding:2mm 7mm}header i{position:absolute;right:2px;top:3mm;font:bold 6pt Arial}h1,h2,h3,h4,p{margin:0}h1,h2{font-size:12pt;text-align:center;padding:2mm}header h2{font-size:10.5pt;margin-top:2mm;padding-inline:0}h3,b,aside{background:#fff2cc}h3,h4,small{display:block;padding:1mm;font-size:8.5pt}h4,small{background:#eee}small{font-size:7pt}section{display:grid;grid-template-columns:5% 1fr;border-top:1.2pt solid black}section>div{min-width:0}aside{text-align:center;font-weight:bold;border-right:1px solid;padding-top:1mm}.fila,.persona,.ficha{display:grid;border-top:1px solid}.fila{grid-template-columns:37% 1fr}.ficha{grid-template-columns:37% 1fr}.ficha .fila{grid-template-columns:33% 1fr}.fila>*,.persona>*,.ficha>b{padding:1mm;overflow-wrap:anywhere}.fila>b,.persona>*+*,.ficha>b{border-right:1px solid}.persona{grid-template-columns:23% 53% 24%;align-items:stretch;text-align:center;font-weight:bold;min-height:8mm}.persona>*{align-content:center;border-right:1px solid}.persona>:last-child{border:0}.den{min-height:calc(13mm + 1.2em)}.den>*{padding-bottom:calc(1mm + 1.2em)}.destino span{color:#b00000;font-weight:bold;text-align:center}p{padding:1.3mm;text-align:justify}.legal{color:#1744a5;min-height:16mm}.observaciones{height:4mm}.firma{height:30mm}.pie{text-align:center;border-top:1px solid}.columnas{min-height:6mm}@media print{body{background:white}}';
     return {informe,rotulo,html:'<!doctype html><html lang="es"><meta charset="utf-8"><title>'+titulo+'</title><style>'+css+'</style><main class="papel"><div class="marco"><header><h1>'+titulo+'</h1><i>'+e(panel.iniciales)+'</i><h2>'+proceso+'</h2></header>'+cuerpo+'</div></main></html>'};
   }
   const previa = $('cert-previa');

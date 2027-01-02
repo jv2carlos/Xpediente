@@ -84,3 +84,8 @@
 #cert:not(.solicitud-oficial) .cert-datos label { font-size:calc(11px + 1pt); }
 #cert :is(input[type="text"],input:not([type]),textarea,select),
 #cert-opciones :is(input[type="text"],input:not([type]),textarea,select) { text-transform:uppercase; }
+
+/* Solicitud de Oficial de Compras */
+#cert.solicitud-oficial label { font-size:calc(11px + 2pt); }
+#cert.solicitud-oficial .cert-datos > h3 { color:#800020; font-weight:700; }
+#cert.solicitud-oficial #cert-den { height:calc(47px + 1.2em); }
