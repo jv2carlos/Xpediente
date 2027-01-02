@@ -494,7 +494,7 @@ function vistaComite(formato, expediente, propuesta, codigo, iniciales, importe,
     : [numeroDocumento(numeros,codigoDocumento,propuesta.oficio), propuesta.nomenclatura].filter(Boolean).join('-');
   const tipo = expediente.tipo_procedimiento;
   const tramite = [tipo, 'N°', codigo.replace(/^[^-]+(?:-[A-Z]+)*-(?=\d)/,'').split('-').slice(0,-1).join('-')].join(' ');
-  const titulo = anexo ? 'ANEXO N° 3' : au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'CONFORMACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ';
+  const titulo = anexo ? 'ANEXO N° 3' : au ? 'SOLICITUD DE PROPUESTA PARA CONFORMACIÓN DE MIEMBROS PARA INTEGRAR EL COMITÉ.' : conformacion ? 'DESIGNACIÓN DE COMITÉ' : 'SOLICITUD Y PROPUESTA DE MIEMBROS PARA CONFORMAR EL COMITÉ';
   const banda = (n, nombre, filas = 1) => `<tr><th class="num" rowspan="${filas}">${n}</th><th colspan="3">${nombre}</th></tr>`;
   const fila = (n, nombre, dato, clase = '') => `<tr${clase ? ' class="'+clase+'"' : ''}>${n === null ? '' : `<th class="num">${n}</th>`}<th>${nombre}</th><td colspan="2">${esc(dato)}</td></tr>`;
   const bloque = (n, nombre, cuerpo) => banda(n,nombre,conformacion ? 2 : 1)+`<tr>${conformacion ? '' : '<th></th>'}<td colspan="3">${cuerpo}</td></tr>`;
@@ -725,7 +725,7 @@ function hojaResolucionComite({tramite,oficio,rotulo,solicitud,expediente,import
   const miembros=(indices,cargos,conCabecera)=>`<table class="miembros-tabla"><colgroup><col style="width:23.4%"><col style="width:48.2%"><col style="width:28.4%"></colgroup>
   ${conCabecera?'<tr><th class="centro cab-miembro">CARGO</th><th class="centro cab-miembro">NOMBRES Y APELLIDOS</th><th class="centro cab-miembro">DEPENDENCIA</th></tr>':''}
   ${indices.map((i,j)=>`<tr><th class="cargo">${cargos[j]}</th><td class="miembro">${esc([solicitud['integrante_'+i],solicitud['dni_'+i]].filter(Boolean).join(' - '))}</td><td class="miembro-dep">${esc(solicitud['dependencia_'+i])}</td></tr>`).join('')}</table>`;
-  return `<header>CONFORMACIÓN DE COMITÉ</header><h2>${esc(tramite)}</h2>
+  return `<header>DESIGNACIÓN DE COMITÉ</header><h2>${esc(tramite)}</h2>
   <table class="resolucion-tabla"><colgroup><col style="width:5.8%"><col style="width:43%"><col style="width:24.5%"><col style="width:26.7%"></colgroup>
   <tr>${num(1,2)}<th rowspan="2">DATOS DEL DOCUMENTO</th><th class="derecha">${esc(rotulo)}</th><td class="dato codigo-resolucion">${String(oficio).match(/^\d+/)?.[0] ? '<span class="numero-resolucion">'+esc(String(oficio).match(/^\d+/)[0])+'</span>'+esc(String(oficio).replace(/^\d+/,'')) : esc(oficio)}</td></tr>
   <tr><th class="derecha">Fecha</th><td class="centro dato">${esc(fecha(solicitud.fecha))}</td></tr>
