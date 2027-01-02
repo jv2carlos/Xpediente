@@ -167,6 +167,7 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     if (['den','ref','documento','alcance','area'].includes(clave)) celda.classList.add('izquierda');
     if (modelo === 'anx' && ['den','alcance'].includes(clave)) celda.classList.add('ap-' + clave);
     if (clave === 'rotuloDocumento') {
+      celda.classList.add('ap-rotulo-documento');
       celda.style.background = '#c9ecfa';
       celda.style.textAlign = 'right';
       celda.style.fontWeight = 'bold';
