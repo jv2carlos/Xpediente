@@ -74,3 +74,13 @@
   color: black;
   print-color-adjust: exact;
 }
+
+#ap-papel[data-modelo=anx] .subtitulo-anexo {
+  height:calc(10 / 820 * 100% + 1pt)!important;
+  background:#fefefe;
+  z-index:1;
+}
+#ap-papel .ap-titulo-seccion-anexo {
+  position:absolute;left:8.5%;width:85.7%;display:flex;align-items:center;justify-content:center;
+  background:#000;color:#fff;font:bold 8pt/1 Arial,sans-serif;text-align:center;print-color-adjust:exact;
+}

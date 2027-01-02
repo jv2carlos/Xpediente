@@ -16,7 +16,7 @@ const casillasAprobacion = {"sol":[["inicial",528,20,552,38],
     ["pagos",84,457,552,469],
     ["numeroVisacion",39,670,56,680],
     ["numeroFirma",39,713,56,723]],"anx":[["tituloAnexo",160,20,436,30.5],
-    ["subtituloAnexo",100,30.5,496,40.5],
+    ["subtituloAnexo",50,30.5,546,40.5],
     ["inicial",493,20,545,39],
     ["procedimiento",50,41,546,65],
     ["den",159,83,545,118],
@@ -178,6 +178,24 @@ function mostrarFormatoAprobacion(modelo, expediente, solicitud, catalogos, inic
     if (clave === 'tituloAnexo') celda.classList.add('titulo-anexo');
     if (clave === 'inicial') celda.classList.add('inicial');
     hoja.append(celda);
+  }
+  if (modelo === 'anx') {
+    const titulos = [
+      ['I. DATOS GENERALES',211,244],
+      ['II. DATOS DEL REQUERIMIENTO',782,832],
+      ['III. CUANTÍA DE LA CONTRATACIÓN',1268,1314],
+      ['IV. DESIGNACIÓN DE EVALUADORES',1644,1690],
+      ['V. CERTIFICACIÓN DE CRÉDITO PRESUPUESTARIO Y/O PREVISIÓN PRESUPUESTAL',1790,1838],
+      ['VI. OTRA DOCUMENTACIÓN',2066,2114]
+    ];
+    for (const [nombre,desde,hasta] of titulos) {
+      const titulo = document.createElement('div');
+      titulo.className = 'ap-titulo-seccion-anexo';
+      titulo.textContent = nombre;
+      titulo.style.top = desde / 2526 * 100 + '%';
+      titulo.style.height = (hasta - desde) / 2526 * 100 + '%';
+      hoja.append(titulo);
+    }
   }
   hoja.dataset.modelo = modelo;
   boton.disabled = true;
