@@ -151,7 +151,7 @@
     const proceso = tipo+' N° '+e([nro,anio,'OC',sigla,convocatoria].join('-'));
     const numeroDesignacion = numeroDocumento(numeros,'Desig_OC',nro);
     const rotulo = designacion ? rotuloDocumento(numeros,'Desig_OC','INFORME') : 'DOCUMENTO N°';
-    const informe = designacion ? [numeroDesignacion,anio,'OC',actual.tipo_procedimiento_abr,sigla].join('-') :
+    const informe = designacion ? [numeroDesignacion,anio,actual.tipo_procedimiento_abr,'OC',sigla].join('-') :
       [String(sol.informe).padStart(3,'0'),fechaCorta(sol.fecha).slice(-4),sol.nomenclatura.replace(/^\d{4}-/,'')].join('-');
     const monto = e($('cert-cuantia').value);
     const seccion = (n,cuerpo) => '<section><aside>'+n+'</aside><div>'+cuerpo+'</div></section>';
