@@ -79,3 +79,11 @@
 #ap-form .ap-presupuesto td :is(input,select){font-size:calc(11px + 2pt)}
 #ap-form .ap-presupuesto td input[type=date]{font-size:calc(10px + 2pt)}
 #ap-certificaciones select[data-campo="f_financiamiento"] option{font-size:inherit}
+
+/* Grid de certificaciones y previsiones en azul marino. */
+#ap-form .ap-presupuesto .ap-tabla-scroll :is(th,td){color:#fff;border-color:#7894ac;background:#193e5e}
+#ap-form .ap-presupuesto .ap-tabla-scroll th{background:#102e49;color:#fff}
+#ap-form .ap-presupuesto .ap-tabla-scroll td :is(input,select){color:#fff;-webkit-text-fill-color:#fff;background:transparent;color-scheme:dark}
+#ap-form .ap-presupuesto .ap-tabla-scroll select option{background:#193e5e;color:#fff}
+#ap-form .ap-presupuesto .ap-tabla-scroll td input:focus,
+#ap-form .ap-presupuesto .ap-tabla-scroll td select:focus{background:#285779;outline:2px solid #a6dcff;outline-offset:-2px}
