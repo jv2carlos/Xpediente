@@ -66,6 +66,8 @@
 /* El rótulo recuperado de TipoDocumento cubre el texto de la plantilla. */
 #ap-papel[data-modelo="sol"] .ap-rotulo-documento {
   z-index: 1;
+  justify-content: flex-end;
+  text-align: right;
   box-sizing: border-box;
   padding: 0 2px;
   font: bold 8.5pt Arial, sans-serif;
